@@ -49,6 +49,7 @@ import {
   saveOrder,
   type OrderAction,
 } from "@/operations/purchase";
+import { requestShortage } from "@/operations/manufacturing";
 import { lastPurchaseCost, stockRows } from "@/operations/stock";
 import { run } from "@/operations/store";
 import type { MaterialMaster } from "@/types/masters";
@@ -1029,9 +1030,8 @@ function Editor({
         const allocated = requisition?.stockFulfilledQty?.[l.id] ?? 0;
         const open = qty(l.quantity - allocated - (ordered.get(l.id) ?? 0));
         if (!preferShortage || allocated > 0) return { line: l, open };
-        const factor = l.factor || 1;
-        const availInUnit = (stockMap.get(l.materialId)?.available ?? 0) / factor;
-        const shortage = Math.max(0, qty(l.quantity - availInUnit - (ordered.get(l.id) ?? 0)));
+        const short = requestShortage(data, requisition!, l, stockMap.get(l.materialId)?.available ?? 0);
+        const shortage = Math.max(0, qty(short - (ordered.get(l.id) ?? 0)));
         return { line: l, open: shortage > 0 ? Math.min(open, shortage) : open };
       })
       .filter((x) => x.open > 0)

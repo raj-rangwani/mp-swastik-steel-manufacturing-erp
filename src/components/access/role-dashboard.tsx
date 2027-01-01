@@ -168,18 +168,23 @@ function Work({ data, masters }: Erp) {
             </SectionCard>
           )}
           {stocking && (
-            <SectionCard title="Raw material to reorder" description="Available stock at or below the minimum">
+            <SectionCard title="Raw material to reorder" description="Available stock at or below the reorder level">
               <Grid
                 head={buying ? ["Material", "Available", "Minimum", "Status", ""] : ["Material", "Available", "Minimum", "Status"]}
                 numeric={[1, 2]}
-                empty="Every material is above its minimum."
+                empty="Every material is above its reorder level."
                 rows={work.lowStock.slice(0, 8).map((r) => [
                   <Link key="m" href={`/inventory/stock/view?id=${r.material.id}`} className="font-medium hover:text-copper-dark">
                     {r.material.name}
                     <span className="block font-mono text-[11px] text-steel">{r.material.code}</span>
                   </Link>,
                   `${num(r.available)} ${unitOf(masters, r.material.stockUnitId).symbol}`,
-                  num(Number(r.material.minimumStock) || 0),
+                  <span key="min">
+                    {num(Number(r.material.minimumStock) || 0)}
+                    {Number(r.material.reorderLevel) > (Number(r.material.minimumStock) || 0) && (
+                      <span className="block whitespace-nowrap text-[11px] text-muted">Reorder at {num(Number(r.material.reorderLevel))}</span>
+                    )}
+                  </span>,
                   <StatusPill key="s" status={r.status} />,
                   ...(buying
                     ? [

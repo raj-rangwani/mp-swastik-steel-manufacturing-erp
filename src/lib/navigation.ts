@@ -1,5 +1,6 @@
 import {
   Boxes,
+  Building2,
   ClipboardList,
   Database,
   Factory,
@@ -9,6 +10,7 @@ import {
   MessageSquare,
   Settings,
   ShoppingCart,
+  SlidersHorizontal,
   BarChart3,
   ArrowLeftRight,
   Columns3,
@@ -19,6 +21,8 @@ import {
   ScrollText,
   Undo2,
   UserRound,
+  Users,
+  Wrench,
   ReceiptText,
   Truck,
   type LucideIcon,
@@ -144,7 +148,17 @@ export const utilityNavigation: NavItem[] = [
       ...masterModules.map((module) => ({ label: module.title, href: masterPath(module), icon: module.icon })),
     ],
   },
-  { label: "Settings", href: "/settings", icon: Settings },
+  {
+    label: "Settings",
+    href: "/settings",
+    icon: Settings,
+    children: [
+      { label: "Company & Bank", href: "/settings?tab=company", icon: Building2 },
+      { label: "Users & Access", href: "/settings?tab=users", icon: Users },
+      { label: "Rules & Billing", href: "/settings?tab=rules", icon: SlidersHorizontal },
+      { label: "Advanced", href: "/settings?tab=advanced", icon: Wrench },
+    ],
+  },
   { label: "Profile", href: "/profile", icon: UserRound },
 ];
 

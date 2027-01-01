@@ -181,6 +181,7 @@ function LowStockPanel({ masters, data }: Erp) {
             render: (r) => `${num(Number(r.material.minimumStock) || 0)} ${unitSymbol(masters, r.material.stockUnitId)}`,
             align: "right",
           },
+          { key: "reorder", label: "Reorder Level", value: (r) => Number(r.material.reorderLevel) || 0, align: "right" },
           {
             key: "short",
             label: "Shortage",

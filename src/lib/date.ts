@@ -17,7 +17,8 @@ export function daysBetween(from: string, to: string): number {
 }
 
 export function isIsoDate(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && addDays(value, 0) === value;
+  // An impossible date such as month 13 must be refused, not throw.
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && addDays(value, 0) === value;
 }
 
 export function isWithin(date: string, from: string, to: string): boolean {

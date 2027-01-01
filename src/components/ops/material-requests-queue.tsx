@@ -28,6 +28,7 @@ import {
   requestFulfilment,
   type RequestWorkflowStatus,
 } from "@/operations/purchase";
+import { requestShortage } from "@/operations/manufacturing";
 import { stockRows } from "@/operations/stock";
 import { run } from "@/operations/store";
 import type { Requisition } from "@/types/operations";
@@ -83,9 +84,7 @@ export function MaterialRequestsQueue({ erp }: { erp: Erp }) {
         }, 0);
         const shortageSum = qty(
           req.lines.reduce((acc, l) => {
-            const factor = l.factor || 1;
-            const availInUnit = (stockMap.get(l.materialId)?.available ?? 0) / factor;
-            return acc + Math.max(0, l.quantity - availInUnit);
+            return acc + requestShortage(data, req, l, stockMap.get(l.materialId)?.available ?? 0);
           }, 0),
         );
         const deptName = nameIn(masters.categories, req.departmentId);
@@ -418,7 +417,7 @@ export function MaterialRequestsQueue({ erp }: { erp: Erp }) {
                     {selected.info.lines.map((item) => {
                       const factor = item.line.factor || 1;
                       const avail = qty((stockMap.get(item.line.materialId)?.available ?? 0) / factor);
-                      const short = Math.max(0, qty(item.line.quantity - avail));
+                      const short = requestShortage(data, selected.req, item.line, stockMap.get(item.line.materialId)?.available ?? 0);
                       return (
                         <tr key={item.line.id}>
                           <td className="px-3 py-2.5">

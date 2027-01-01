@@ -79,6 +79,8 @@ export interface InventoryAlert {
   materialName: string;
   availableStock: number;
   minimumStock: number;
+  /** Stock at or below this is Low Stock. Set only when it is above the minimum. */
+  reorderLevel?: number;
   unit: string;
   status: StockStatus;
 }

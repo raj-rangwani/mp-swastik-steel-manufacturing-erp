@@ -4,19 +4,31 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   AlertTriangle,
+  ArrowRight,
   ArrowUpRight,
   CalendarClock,
   CheckCircle2,
   ClipboardCheck,
+  ClipboardList,
   Clock,
-  Eye,
-  EyeOff,
+  Cog,
+  Columns3,
+  Flame,
+  FoldVertical,
+  Grid3x3,
   Layers,
+  LayoutList,
   Package,
+  Paintbrush,
   Plus,
   RefreshCcw,
+  Scissors,
+  Shield,
+  ShieldCheck,
+  Sparkles,
   User,
   Wrench,
+  Zap,
 } from "lucide-react";
 import { ErpGate, nameIn, num, options, StatusPill, type Erp } from "@/components/ops/kit";
 import { Button } from "@/components/ui/button";
@@ -33,6 +45,25 @@ import { InspectButton, qualityPath, ReworkActions } from "./quality";
 import { BASE, ManufacturingHeader, SectionEmpty, todayDate, workOrderPath } from "./common";
 
 const ALL = "__all";
+type BoardView = "console" | "kanban";
+
+/** Renders a crisp, recognizable manufacturing icon for any ERP stage name. */
+function StageGlyph({ name, className, strokeWidth = 1.9 }: { name: string; className?: string; strokeWidth?: number }) {
+  const n = name.toLowerCase();
+  if (/raw|prep|kit|store|issue/.test(n)) return <ClipboardList className={className} strokeWidth={strokeWidth} />;
+  if (/coil/.test(n)) return <Layers className={className} strokeWidth={strokeWidth} />;
+  if (/punch|trim/.test(n)) return <Grid3x3 className={className} strokeWidth={strokeWidth} />;
+  if (/cut/.test(n)) return <Scissors className={className} strokeWidth={strokeWidth} />;
+  if (/bend|form|press|channel|guide/.test(n)) return <FoldVertical className={className} strokeWidth={strokeWidth} />;
+  if (/weld/.test(n)) return <Flame className={className} strokeWidth={strokeWidth} />;
+  if (/grind|deburr/.test(n)) return <Sparkles className={className} strokeWidth={strokeWidth} />;
+  if (/infill|insul|core/.test(n)) return <Shield className={className} strokeWidth={strokeWidth} />;
+  if (/motor|electr|auto/.test(n)) return <Zap className={className} strokeWidth={strokeWidth} />;
+  if (/paint|coat|surface|finish/.test(n)) return <Paintbrush className={className} strokeWidth={strokeWidth} />;
+  if (/hardware|shaft|spring|curtain|assembl/.test(n)) return <Wrench className={className} strokeWidth={strokeWidth} />;
+  if (/quality|qc|inspect/.test(n)) return <ShieldCheck className={className} strokeWidth={strokeWidth} />;
+  return <Cog className={className} strokeWidth={strokeWidth} />;
+}
 
 function initials(name: string) {
   return name
@@ -43,17 +74,100 @@ function initials(name: string) {
     .join("");
 }
 
-function cardAccent(view: OrderView) {
-  if (view.delayed) return { stripe: "border-l-critical", bar: "from-critical to-[#dc8a83]", badge: "bg-critical/10 text-critical-dark" };
-  if (view.status === "on_hold") return { stripe: "border-l-amber", bar: "from-amber to-[#e3b165]", badge: "bg-amber/12 text-[#8a5b1d]" };
-  if (view.status === "ready_for_qc") return { stripe: "border-l-success", bar: "from-success to-[#6eb090]", badge: "bg-success/12 text-[#2b684d]" };
-  if (view.status === "in_progress") return { stripe: "border-l-steel", bar: "from-steel to-steel-light", badge: "bg-steel/12 text-steel" };
-  return { stripe: "border-l-copper", bar: "from-copper to-copper-light", badge: "bg-copper/10 text-copper-dark" };
+function accentFor(view: OrderView) {
+  if (view.delayed) return { color: "#c05a52", track: "#f3d8d5", edge: "border-l-critical", iconBg: "bg-critical/10 text-critical-dark" };
+  if (view.status === "on_hold") return { color: "#c98a32", track: "#f2e2c6", edge: "border-l-amber", iconBg: "bg-amber/12 text-[#8a5b1d]" };
+  if (view.status === "ready_for_qc") return { color: "#3e8766", track: "#d2e7dc", edge: "border-l-success", iconBg: "bg-success/12 text-[#2b684d]" };
+  if (view.status === "in_progress") return { color: "#4e6878", track: "#dce5eb", edge: "border-l-steel", iconBg: "bg-steel/12 text-steel" };
+  return { color: "#c4743f", track: "#f2e0d2", edge: "border-l-copper", iconBg: "bg-copper/10 text-copper-dark" };
 }
 
-function WorkCard({ erp, view, index }: { erp: Erp; view: OrderView; index: number }) {
+/** Compact SVG progress ring used inside each Factory Job Row. */
+function MiniRing({ percent, color, track }: { percent: number; color: string; track: string }) {
+  const size = 46;
+  const stroke = 4;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(100, percent));
+  const offset = c - (clamped / 100) * c;
+  return (
+    <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
+        {clamped > 0 && (
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke={color}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={c}
+            strokeDashoffset={offset}
+            className="transition-[stroke-dashoffset] duration-500 ease-out"
+          />
+        )}
+      </svg>
+      <span className="absolute inset-0 grid place-items-center text-[10.5px] font-bold tabular-nums text-charcoal">
+        {clamped}%
+      </span>
+    </div>
+  );
+}
+
+/** Live mini dot-chain showing where THIS specific Work Order sits along its own routing! */
+function RouteDotChain({ view }: { view: OrderView }) {
+  const ops = view.order.operations;
+  const curIdx = view.current;
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-0.5 overflow-x-auto py-0.5" aria-label={`Route progress: step ${curIdx === -1 ? ops.length + 1 : curIdx + 1} of ${ops.length + 1}`}>
+        {ops.map((op, i) => {
+          const isDone = op.status === "completed";
+          const isCurrent = i === curIdx;
+          return (
+            <div key={op.id} className="flex items-center" title={`${i + 1}. ${op.name} (${op.status})`}>
+              <span
+                className={cn(
+                  "block rounded-full transition-all",
+                  isDone && "size-2.5 bg-success",
+                  isCurrent && "size-3 bg-copper ring-4 ring-copper/20",
+                  !isDone && !isCurrent && "size-2 bg-line",
+                )}
+              />
+              <span className={cn("h-[2px] w-2.5", isDone ? "bg-success/65" : "bg-line/80")} />
+            </div>
+          );
+        })}
+        {/* Final QC node */}
+        <span
+          title="Quality Check"
+          className={cn(
+            "block rounded-full",
+            view.status === "completed"
+              ? "size-2.5 bg-success"
+              : view.status === "ready_for_qc"
+                ? "size-3 bg-success ring-4 ring-success/25"
+                : "size-2 border border-steel-light bg-white",
+          )}
+        />
+      </div>
+      <p className="text-[11px] font-medium text-muted">
+        {curIdx === -1
+          ? "All operations complete → QC"
+          : `Step ${curIdx + 1} of ${ops.length} · ${ops.filter((o) => o.status === "completed").length} done`}
+      </p>
+    </div>
+  );
+}
+
+/* ---------- Console View: Innovative Horizontal Factory Job Row ---------- */
+
+function JobRow({ erp, view, stepNumber, index }: { erp: Erp; view: OrderView; stepNumber: number; index: number }) {
   const { masters } = erp;
   const { order } = view;
+  const accent = accentFor(view);
   const op = view.current === -1 ? undefined : order.operations[view.current];
   const workerName = op?.workerId ? nameIn(masters.employees, op.workerId) : "";
   const hasWorker = Boolean(workerName && workerName !== "—");
@@ -62,123 +176,95 @@ function WorkCard({ erp, view, index }: { erp: Erp; view: OrderView; index: numb
     [nameIn(masters.categories, op.workCentreId), op.machineId && nameIn(masters.machines, op.machineId)]
       .filter((v) => v && v !== "—")
       .join(" · ");
-  const accent = cardAccent(view);
-  const progressWidth = Math.max(0, Math.min(100, view.percent));
 
   return (
-    <Card
-      style={{ animationDelay: `${index * 45}ms` }}
+    <article
+      style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
       className={cn(
-        "group relative animate-rise overflow-hidden border border-line/85 border-l-[3.5px] bg-white p-3.5 shadow-[0_2px_8px_-3px_rgb(19_29_38_/_0.07),0_1px_2px_rgb(19_29_38_/_0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-line hover:shadow-lift",
-        accent.stripe,
-        view.status === "on_hold" && "bg-linear-to-b from-amber/[0.045] to-white",
-        view.delayed && "bg-linear-to-b from-critical/[0.035] to-white",
+        "group relative grid animate-rise gap-4 border-l-[3.5px] bg-white px-5 py-4 transition-colors hover:bg-canvas/35 xl:grid-cols-[minmax(16rem,1.45fr)_minmax(12rem,1fr)_minmax(13rem,1.05fr)_auto] xl:items-center",
+        accent.edge,
       )}
     >
-      {/* Top row: WO number & status */}
-      <div className="flex items-center justify-between gap-2">
-        <Link
-          href={workOrderPath(order.id, "progress")}
-          className="inline-flex items-center gap-1 rounded-md bg-canvas px-2 py-0.5 font-mono text-[11.5px] font-bold tracking-tight text-charcoal ring-1 ring-line/80 transition-colors hover:bg-copper/10 hover:text-copper-dark hover:ring-copper/30"
-        >
-          {order.number}
-          <ArrowUpRight className="size-3 opacity-50 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
-        </Link>
-        <StatusPill status={view.status} />
-      </div>
-
-      {/* Product title & machine/work-centre */}
-      <div className="mt-2.5">
-        <Link
-          href={workOrderPath(order.id, "progress")}
-          className="block text-[14.5px] font-bold leading-snug tracking-tight text-charcoal transition-colors hover:text-copper-dark"
-        >
-          {order.productName}
-        </Link>
-        {place && (
-          <p className="mt-1 inline-flex max-w-full items-center gap-1 truncate rounded-md bg-canvas/80 px-1.5 py-0.5 text-[11px] font-medium text-steel">
-            <Wrench className="size-3 shrink-0 text-steel-light" />
-            <span className="truncate">{place}</span>
+      {/* Zone 1: Stage Icon + WO Identity */}
+      <div className="flex min-w-0 items-start gap-3.5">
+        <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl transition-transform duration-200 group-hover:scale-105", accent.iconBg)}>
+          <StageGlyph name={view.stage} className="size-5" strokeWidth={1.9} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={workOrderPath(order.id, "progress")}
+              className="inline-flex items-center gap-1 rounded-md bg-canvas px-2 py-0.5 font-mono text-[11px] font-bold text-charcoal ring-1 ring-line/80 transition-colors hover:bg-copper/10 hover:text-copper-dark"
+            >
+              {order.number}
+              <ArrowUpRight className="size-3 opacity-60" />
+            </Link>
+            <StatusPill status={view.status} />
+          </div>
+          <Link
+            href={workOrderPath(order.id, "progress")}
+            className="mt-1 block truncate text-[15px] font-bold tracking-tight text-charcoal hover:text-copper-dark"
+          >
+            {order.productName}
+          </Link>
+          <p className="mt-0.5 truncate text-xs text-steel">
+            <span className="font-mono text-[10.5px] font-bold text-muted">STEP {String(stepNumber).padStart(2, "0")}</span>{" "}
+            · <strong className="font-semibold text-charcoal">{view.stage}</strong>
+            {place ? <span className="text-muted"> · {place}</span> : null}
           </p>
-        )}
+        </div>
       </div>
 
-      {/* Clean unboxed inline metrics row — airy, scannable, zero inner box clutter */}
-      <div className="mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t border-line/60 pt-2.5 text-xs">
-        <span className="inline-flex items-center gap-1 font-semibold tabular-nums text-charcoal">
-          <Package className="size-3.5 text-steel-light" />
-          {num(view.finished)}
-          <span className="font-normal text-muted">/ {num(order.quantity)}</span>
-        </span>
-        <span className={cn("inline-flex items-center gap-1 font-medium whitespace-nowrap", view.delayed ? "font-bold text-critical-dark" : "text-steel")}>
-          <CalendarClock className={cn("size-3.5", view.delayed ? "text-critical" : "text-steel-light")} />
-          {formatDate(order.dueDate)}
-          {view.delayed && <span className="size-1.5 animate-pulse-soft rounded-full bg-critical" aria-label="Delayed" />}
-        </span>
-        {op && (
-          <span className="ml-auto inline-flex min-w-0 items-center gap-1.5">
+      {/* Zone 2: Live Routing Dot-Chain */}
+      <div className="min-w-0 border-t border-line/60 pt-3 xl:border-t-0 xl:pt-0">
+        <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted">Live Route</p>
+        <RouteDotChain view={view} />
+      </div>
+
+      {/* Zone 3: Ring Progress + Qty + Due + Operator */}
+      <div className="flex items-center gap-3.5 border-t border-line/60 pt-3 xl:border-t-0 xl:pt-0">
+        <MiniRing percent={view.percent} color={accent.color} track={accent.track} />
+        <div className="min-w-0 space-y-1 text-xs">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+            <span className="inline-flex items-center gap-1 font-bold tabular-nums text-charcoal">
+              <Package className="size-3.5 text-steel-light" />
+              {num(view.finished)}
+              <span className="font-normal text-muted">/ {num(order.quantity)}</span>
+            </span>
+            <span className={cn("inline-flex items-center gap-1 whitespace-nowrap", view.delayed ? "font-bold text-critical-dark" : "text-steel")}>
+              <CalendarClock className={cn("size-3.5", view.delayed ? "text-critical" : "text-steel-light")} />
+              {formatDate(order.dueDate)}
+            </span>
+          </p>
+          <p className="flex items-center gap-1.5 text-[11.5px]">
             {hasWorker ? (
               <>
-                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-linear-to-br from-graphite to-steel text-[9px] font-bold text-white shadow-2xs">
+                <span className="grid size-4.5 place-items-center rounded-full bg-linear-to-br from-graphite to-steel text-[9px] font-bold text-white">
                   {initials(workerName)}
                 </span>
-                <span className="max-w-28 truncate text-[11.5px] font-semibold text-charcoal">{workerName}</span>
+                <span className="truncate font-semibold text-charcoal">{workerName}</span>
               </>
             ) : (
               <>
-                <span className="grid size-5 shrink-0 place-items-center rounded-full border border-dashed border-steel-light/70 bg-canvas/60 text-muted">
+                <span className="grid size-4.5 place-items-center rounded-full border border-dashed border-steel-light text-muted">
                   <User className="size-2.5" />
                 </span>
-                <span className="text-[11px] italic text-muted">Unassigned</span>
+                <span className="italic text-muted">Unassigned</span>
               </>
             )}
-          </span>
-        )}
-      </div>
-
-      {view.status === "ready_for_qc" && (
-        <div className="mt-2.5 flex items-center justify-between rounded-lg border border-success/25 bg-success/[0.08] px-2.5 py-1.5 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-[#2b684d]">
-            <ClipboardCheck className="size-3.5" />
-            Awaiting QC
-          </span>
-          <span className="font-bold tabular-nums text-[#2b684d]">
-            {num(qcPosition(erp.data, order).awaiting)} units
-          </span>
-        </div>
-      )}
-
-      {/* Progress bar */}
-      <div className="mt-3 flex items-center gap-2">
-        <div
-          role="progressbar"
-          aria-label={`${order.number} progress`}
-          aria-valuenow={progressWidth}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="h-2 flex-1 overflow-hidden rounded-full bg-line/85"
-        >
-          <div
-            className={cn(
-              "h-full origin-left animate-grow rounded-full bg-linear-to-r transition-[width] duration-500",
-              accent.bar,
-            )}
-            style={{ width: `${progressWidth}%` }}
-          />
-        </div>
-        <span
-          className={cn(
-            "min-w-[2.4rem] rounded-md px-1.5 py-0.5 text-center text-[11px] font-bold tabular-nums",
-            progressWidth > 0 ? accent.badge : "bg-canvas text-muted",
+          </p>
+          {view.status === "ready_for_qc" && (
+            <p className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2b684d]">
+              <ClipboardCheck className="size-3" />
+              {num(qcPosition(erp.data, order).awaiting)} units awaiting QC
+            </p>
           )}
-        >
-          {progressWidth}%
-        </span>
+        </div>
       </div>
 
-      {/* Action footer */}
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-line/70 pt-2.5 [&_button]:transition-all [&_button]:duration-200 [&_button]:active:scale-[0.97]">
-        <div className="min-w-0 flex-1">
+      {/* Zone 4: Instant Shop-Floor Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-3 xl:justify-end xl:border-t-0 xl:pt-0 [&_button]:transition-all [&_button]:active:scale-[0.97]">
+        <div>
           {view.status === "ready_for_qc" ? (
             <InspectButton erp={erp} order={order} size="sm" />
           ) : (
@@ -187,82 +273,104 @@ function WorkCard({ erp, view, index }: { erp: Erp; view: OrderView; index: numb
         </div>
         <Link
           href={workOrderPath(order.id, "progress")}
-          className="shrink-0 rounded-lg px-2 py-1 text-[11.5px] font-semibold text-muted transition-colors hover:bg-canvas hover:text-copper-dark"
-          title="Open work order details"
+          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-steel transition-colors hover:bg-canvas hover:text-copper-dark"
         >
-          Details
+          Details <ArrowRight className="size-3" />
         </Link>
       </div>
-    </Card>
+    </article>
   );
 }
 
-/** Units sent back from inspection, under the operation that corrects them. */
-function ReworkCard({ erp, inspection, index }: { erp: Erp; inspection: Inspection; index: number }) {
+function ReworkRow({ erp, inspection, index }: { erp: Erp; inspection: Inspection; index: number }) {
   const workerName = inspection.reworkWorkerId ? nameIn(erp.masters.employees, inspection.reworkWorkerId) : "";
   const hasWorker = Boolean(workerName && workerName !== "—");
   return (
-    <Card
-      style={{ animationDelay: `${index * 45}ms` }}
-      className="animate-rise overflow-hidden border border-amber/55 border-l-[3.5px] border-l-amber bg-linear-to-b from-amber/[0.08] to-white p-3.5 shadow-[0_2px_10px_-4px_rgb(201_138_50_/_0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-amber"
+    <article
+      style={{ animationDelay: `${index * 40}ms` }}
+      className="grid animate-rise gap-4 border-l-[3.5px] border-l-amber bg-amber/[0.04] px-5 py-4 xl:grid-cols-[minmax(16rem,1.45fr)_1fr_auto] xl:items-center"
     >
-      <div className="flex items-center justify-between gap-2">
-        <Link
-          href={qualityPath(inspection.workOrderId)}
-          className="inline-flex items-center gap-1 rounded-md bg-white/90 px-2 py-0.5 font-mono text-[11.5px] font-bold text-charcoal ring-1 ring-amber/35 hover:text-copper-dark"
-        >
-          {inspection.workOrderNumber}
-          <ArrowUpRight className="size-3 opacity-60" />
-        </Link>
-        <StatusPill status="rework" />
-      </div>
-
-      <p className="mt-2.5 text-[14.5px] font-bold leading-snug text-charcoal">{inspection.productName}</p>
-
-      <div className="mt-2.5 rounded-xl border border-amber/30 bg-white/80 p-2.5 text-xs">
-        <p className="flex items-center gap-1.5 font-bold text-[#8a5b1d]">
-          <RefreshCcw className="size-3.5 shrink-0" />
-          <span className="tabular-nums">
-            {num(reworkLeft(inspection))} {inspection.unit}
-          </span>{" "}
-          to rework
-        </p>
-        {inspection.reworkReason && (
-          <p className="mt-1 leading-relaxed text-muted">{inspection.reworkReason}</p>
-        )}
-        {inspection.reworkStartedAt && hasWorker && (
-          <p className="mt-2 flex items-center gap-1.5 border-t border-amber/20 pt-2 text-[11.5px] font-medium text-charcoal">
-            <span className="grid size-4.5 place-items-center rounded-full bg-amber/20 text-[9px] font-bold text-[#8a5b1d]">
-              {initials(workerName)}
-            </span>
-            In progress with {workerName}
+      <div className="flex min-w-0 items-start gap-3.5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-amber/15 text-[#8a5b1d]">
+          <RefreshCcw className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={qualityPath(inspection.workOrderId)}
+              className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-charcoal ring-1 ring-amber/35 hover:text-copper-dark"
+            >
+              {inspection.workOrderNumber}
+              <ArrowUpRight className="size-3 opacity-60" />
+            </Link>
+            <StatusPill status="rework" />
+          </div>
+          <p className="mt-1 truncate text-[15px] font-bold text-charcoal">{inspection.productName}</p>
+          <p className="mt-0.5 text-xs text-[#8a5b1d]">
+            {num(reworkLeft(inspection))} {inspection.unit} to rework at <strong>{inspection.reworkOperationName}</strong>
           </p>
+        </div>
+      </div>
+
+      <div className="text-xs text-muted">
+        {inspection.reworkReason && <p className="leading-relaxed text-steel">{inspection.reworkReason}</p>}
+        {inspection.reworkStartedAt && hasWorker && (
+          <p className="mt-1 font-medium text-charcoal">In progress with {workerName}</p>
         )}
       </div>
 
-      <div className="mt-3 border-t border-amber/25 pt-2.5">
+      <div className="flex items-center justify-end">
         <ReworkActions erp={erp} inspection={inspection} />
       </div>
-    </Card>
+    </article>
   );
 }
 
-function laneTopAccent(name: string, total: number) {
-  if (total === 0) return "bg-line/70";
-  if (name === READY_STAGE) return "bg-linear-to-r from-success to-[#6eb090]";
-  if (name.toLowerCase().includes("raw material")) return "bg-linear-to-r from-copper to-copper-light";
-  return "bg-linear-to-r from-steel to-steel-light";
+/* ---------- Compact Kanban Card (used when user switches to Kanban mode) ---------- */
+
+function KanbanCard({ erp, view, index }: { erp: Erp; view: OrderView; index: number }) {
+  const { order } = view;
+  const accent = accentFor(view);
+  return (
+    <article
+      style={{ animationDelay: `${index * 40}ms` }}
+      className={cn("animate-rise border-l-[3px] bg-white px-3.5 py-3 transition-colors hover:bg-canvas/40", accent.edge)}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <Link href={workOrderPath(order.id, "progress")} className="font-mono text-[11px] font-bold text-charcoal hover:text-copper-dark">
+          {order.number}
+        </Link>
+        <StatusPill status={view.status} />
+      </div>
+      <Link href={workOrderPath(order.id, "progress")} className="mt-1 block text-[13.5px] font-bold text-charcoal hover:text-copper-dark">
+        {order.productName}
+      </Link>
+      <div className="mt-2 flex items-center justify-between text-xs text-muted">
+        <span className="tabular-nums font-semibold text-charcoal">{num(view.finished)} / {num(order.quantity)}</span>
+        <span className={cn("tabular-nums", view.delayed && "font-bold text-critical-dark")}>{formatDate(order.dueDate)}</span>
+      </div>
+      <div className="mt-2.5 flex items-center justify-between gap-2 pt-1">
+        {view.status === "ready_for_qc" ? <InspectButton erp={erp} order={order} size="sm" /> : <OperationActions erp={erp} order={order} />}
+        <Link href={workOrderPath(order.id, "progress")} className="text-[11px] font-semibold text-muted hover:text-copper-dark">Details</Link>
+      </div>
+    </article>
+  );
 }
+
+/* ---------- Main Board Component ---------- */
 
 function Board(erp: Erp) {
   const { data, masters } = erp;
   const [product, setProduct] = useState("");
-  // Default to active lanes so idle columns never push cards off-screen.
-  const [hideEmpty, setHideEmpty] = useState(true);
+  const [selectedStage, setSelectedStage] = useState<string>(ALL);
+  const [viewMode, setViewMode] = useState<BoardView>("console");
+
   const today = todayDate();
   const columns = stages(data, today);
   const views = orderViews(data, today);
-  const shown = (name: string) =>
+  const stepOf = new Map(columns.map((c, i) => [c.name, i + 1]));
+
+  const shownAt = (name: string) =>
     views.filter(
       (v) =>
         (name === READY_STAGE ? v.status === "ready_for_qc" : isOpen(v.status) && v.stage === name) &&
@@ -271,24 +379,31 @@ function Board(erp: Erp) {
   const reworkAt = (name: string) =>
     openRework(data).filter((i) => i.reworkOperationName === name && (!product || i.productId === product));
 
+  const activeJobs = views.filter(
+    (v) =>
+      (isOpen(v.status) || v.status === "ready_for_qc") &&
+      (!product || v.order.productId === product) &&
+      (selectedStage === ALL || v.stage === selectedStage),
+  );
+  const activeRework = openRework(data).filter(
+    (i) => (!product || i.productId === product) && (selectedStage === ALL || i.reworkOperationName === selectedStage),
+  );
+
   const visibleOpenViews = views.filter((v) => isOpen(v.status) && (!product || v.order.productId === product));
   const inProgressCount = visibleOpenViews.filter((v) => v.status === "in_progress").length;
   const qcCount = visibleOpenViews.filter((v) => v.status === "ready_for_qc").length;
   const delayedCount = visibleOpenViews.filter((v) => v.delayed).length;
   const reworkCount = openRework(data).filter((i) => !product || i.productId === product).length;
-  const activeStageCount = columns.filter((c) => shown(c.name).length + reworkAt(c.name).length > 0).length;
-  const emptyStageCount = columns.length - activeStageCount;
-  const any = activeStageCount > 0;
 
-  const displayedColumns = columns
-    .map((column, idx) => ({ column, stepNumber: idx + 1 }))
-    .filter(({ column }) => !hideEmpty || shown(column.name).length + reworkAt(column.name).length > 0);
+  const activeColumns = columns.filter((c) => shownAt(c.name).length + reworkAt(c.name).length > 0);
+  const idleColumns = columns.filter((c) => shownAt(c.name).length + reworkAt(c.name).length === 0);
+  const totalLive = visibleOpenViews.length + reworkCount;
 
   return (
     <div className="space-y-4">
       <ManufacturingHeader
         tab="board"
-        description="Track every work order live across its current shop-floor operation."
+        description="Live shop-floor control tower — inspect every active job's route, worker and action."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Select
@@ -301,21 +416,31 @@ function Board(erp: Erp) {
               ]}
               onValueChange={(v) => setProduct(v === ALL ? "" : v)}
             />
-            {emptyStageCount > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setHideEmpty((prev) => !prev)}
+            <div className="inline-flex rounded-xl border border-line/90 bg-white p-0.5 shadow-card" role="group" aria-label="Board view">
+              <button
+                type="button"
+                aria-pressed={viewMode === "console"}
+                onClick={() => setViewMode("console")}
                 className={cn(
-                  "h-9 gap-1.5 transition-all",
-                  hideEmpty && "border-copper/50 bg-copper/10 text-copper-dark hover:bg-copper/15",
+                  "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-all",
+                  viewMode === "console" ? "bg-charcoal text-white shadow-2xs" : "text-steel hover:text-charcoal",
                 )}
               >
-                {hideEmpty ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
-                {hideEmpty ? `Show all (${columns.length})` : `Active only (${activeStageCount})`}
-              </Button>
-            )}
-            <Button asChild size="sm" className="h-9">
+                <LayoutList className="size-3.5" /> Console
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === "kanban"}
+                onClick={() => setViewMode("kanban")}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-all",
+                  viewMode === "kanban" ? "bg-charcoal text-white shadow-2xs" : "text-steel hover:text-charcoal",
+                )}
+              >
+                <Columns3 className="size-3.5" /> Kanban
+              </button>
+            </div>
+            <Button asChild size="sm" className="h-9 shadow-copper">
               <Link href={`${BASE}/work-orders?new=`}>
                 <Plus className="size-3.5" /> Work order
               </Link>
@@ -324,40 +449,97 @@ function Board(erp: Erp) {
         }
       />
 
-      {any && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line/80 bg-white/80 px-3.5 py-2.5 shadow-card backdrop-blur-sm">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-charcoal ring-1 ring-line/80">
-            <Layers className="size-3.5 text-copper" />
-            <span className="tabular-nums">{num(visibleOpenViews.length)}</span> Active
+      {/* Executive Live Floor Status Bar */}
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3 text-white shadow-[0_12px_28px_-14px_rgb(19_29_38_/_0.5)]"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse 60% 100% at 100% 0%, rgb(196 116 63 / 0.22), transparent 60%), linear-gradient(135deg, #1d2934 0%, #16222c 100%)",
+        }}
+      >
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+          <span className="inline-flex items-center gap-2 font-semibold">
+            <Layers className="size-4 text-copper-light" />
+            <strong className="text-base tabular-nums">{num(visibleOpenViews.length)}</strong>
+            <span className="text-white/70">Active</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-steel/10 px-3 py-1 text-xs font-semibold text-steel ring-1 ring-steel/20">
-            <Wrench className="size-3.5" />
-            <span className="tabular-nums">{num(inProgressCount)}</span> In Progress
+          <span className="h-4 w-px bg-white/15" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5">
+            <Wrench className="size-3.5 text-[#a7c2d2]" />
+            <strong className="tabular-nums">{num(inProgressCount)}</strong>
+            <span className="text-white/70">In Progress</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-xs font-semibold text-[#2b684d] ring-1 ring-success/25">
-            <CheckCircle2 className="size-3.5" />
-            <span className="tabular-nums">{num(qcCount)}</span> Ready for QC
+          <span className="inline-flex items-center gap-1.5">
+            <CheckCircle2 className="size-3.5 text-[#86d3ac]" />
+            <strong className="tabular-nums">{num(qcCount)}</strong>
+            <span className="text-white/70">Ready for QC</span>
           </span>
           {reworkCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber/12 px-3 py-1 text-xs font-semibold text-[#8a5b1d] ring-1 ring-amber/30">
+            <span className="inline-flex items-center gap-1.5 text-[#ffd5ab]">
               <RefreshCcw className="size-3.5" />
-              <span className="tabular-nums">{num(reworkCount)}</span> Rework
+              <strong className="tabular-nums">{num(reworkCount)}</strong> Rework
             </span>
           )}
           {delayedCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-critical/10 px-3 py-1 text-xs font-semibold text-critical-dark ring-1 ring-critical/30">
-              <span className="size-1.5 animate-pulse-soft rounded-full bg-critical" />
+            <span className="inline-flex items-center gap-1.5 text-[#ffd0cc]">
               <AlertTriangle className="size-3.5" />
-              <span className="tabular-nums">{num(delayedCount)}</span> Delayed
+              <strong className="tabular-nums">{num(delayedCount)}</strong> Delayed
             </span>
           )}
-          <span className="ml-auto hidden text-xs text-muted sm:inline">
-            {activeStageCount} of {columns.length} stages active
-          </span>
+        </div>
+        <span className="text-xs font-medium text-white/65">
+          {activeColumns.length} of {columns.length} stages running
+        </span>
+      </div>
+
+      {/* Slim Interactive Stage Rail (Zero Giant Empty Vertical Boxes!) */}
+      {totalLive > 0 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-color:#cbd5e1_transparent] [scrollbar-width:thin]">
+          <button
+            type="button"
+            onClick={() => setSelectedStage(ALL)}
+            className={cn(
+              "inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all",
+              selectedStage === ALL
+                ? "border-charcoal bg-charcoal text-white shadow-xs"
+                : "border-line bg-white text-steel hover:border-copper/45 hover:text-charcoal",
+            )}
+          >
+            All Active
+            <span className={cn("rounded-full px-1.5 py-px text-[10px] font-bold tabular-nums", selectedStage === ALL ? "bg-copper text-white" : "bg-canvas text-muted")}>
+              {totalLive}
+            </span>
+          </button>
+
+          {activeColumns.map((col) => {
+            const count = shownAt(col.name).length + reworkAt(col.name).length;
+            const step = stepOf.get(col.name) ?? 0;
+            const active = selectedStage === col.name;
+            return (
+              <button
+                key={col.name}
+                type="button"
+                onClick={() => setSelectedStage(active ? ALL : col.name)}
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
+                  active
+                    ? "border-copper bg-copper/12 text-copper-dark ring-2 ring-copper/20"
+                    : "border-line bg-white text-charcoal hover:border-copper/45",
+                )}
+              >
+                <StageGlyph name={col.name} className={cn("size-3.5", active ? "text-copper-dark" : "text-steel")} />
+                <span className="font-mono text-[10px] text-muted">{String(step).padStart(2, "0")}</span>
+                <span>{col.name}</span>
+                <span className={cn("rounded-full px-1.5 py-px text-[10px] font-bold tabular-nums", active ? "bg-copper text-white" : "bg-charcoal text-white")}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       )}
 
-      {!any ? (
+      {totalLive === 0 ? (
         <Card className="p-8">
           <SectionEmpty>
             No work orders are in production.{" "}
@@ -366,113 +548,87 @@ function Board(erp: Erp) {
             </Link>
           </SectionEmpty>
         </Card>
-      ) : (
-        <>
-          <div
-            className={cn(
-              hideEmpty && displayedColumns.length <= 3
-                ? displayedColumns.length === 1
-                  ? "grid grid-cols-1 gap-4"
-                  : displayedColumns.length === 2
-                    ? "grid grid-cols-1 gap-4 lg:grid-cols-2"
-                    : "grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3"
-                : "flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-4 pt-0.5",
-            )}
-          >
-            {displayedColumns.map(({ column, stepNumber }, colIdx) => {
-              const cards = shown(column.name);
-              const rework = reworkAt(column.name);
-              const total = cards.length + rework.length;
-              const hasPending = column.pending > 0;
-              const gridMode = hideEmpty && displayedColumns.length <= 3;
-
-              return (
-                <section
-                  key={column.name}
-                  aria-label={column.name}
-                  style={{ animationDelay: `${Math.min(colIdx, 6) * 55}ms` }}
-                  className={cn(
-                    "relative flex animate-rise flex-col overflow-hidden rounded-2xl border transition-all duration-200",
-                    gridMode
-                      ? "w-full border-line/90 bg-linear-to-b from-white via-canvas/45 to-canvas/75 shadow-[0_8px_24px_-12px_rgb(19_29_38_/_0.14)]"
-                      : total > 0
-                        ? "w-[19.5rem] shrink-0 snap-start border-line/90 bg-linear-to-b from-white/80 via-canvas/70 to-canvas/90 shadow-[0_6px_20px_-10px_rgb(19_29_38_/_0.14)]"
-                        : "w-44 shrink-0 snap-start border-dashed border-line/90 bg-canvas/50 opacity-85 hover:opacity-100",
-                  )}
-                >
-                  <span className={cn("block h-[3.5px] w-full shrink-0", laneTopAccent(column.name, total))} />
-                  <header className="flex items-start justify-between gap-2 px-3.5 pb-2.5 pt-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted">
-                          Step {String(stepNumber).padStart(2, "0")}
-                        </span>
-                        {total > 0 && (
-                          <span className="size-1.5 animate-pulse-soft rounded-full bg-copper" aria-hidden="true" />
-                        )}
-                      </div>
-                      <h2
-                        className={cn(
-                          "mt-0.5 text-[14px] font-bold leading-snug tracking-tight",
-                          total > 0 ? "text-charcoal" : "text-steel",
-                        )}
-                      >
-                        {column.name}
-                      </h2>
-                    </div>
-                    <span
-                      className={cn(
-                        "grid min-w-6 shrink-0 place-items-center rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
-                        total > 0
-                          ? "bg-linear-to-b from-graphite to-charcoal text-white shadow-[0_3px_8px_-3px_rgb(19_29_38_/_0.45)]"
-                          : "bg-white text-muted ring-1 ring-line",
-                      )}
-                    >
-                      {total}
-                    </span>
-                  </header>
-
-                  <div className="flex flex-1 flex-col gap-3 px-3 pb-3.5">
-                    {cards.map((view, idx) => (
-                      <WorkCard key={view.order.id} erp={erp} view={view} index={idx} />
-                    ))}
-                    {rework.map((inspection, idx) => (
-                      <ReworkCard key={inspection.id} erp={erp} inspection={inspection} index={cards.length + idx} />
-                    ))}
-                    {total === 0 && (
-                      <div className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-line/80 bg-white/45 px-2.5 py-8 text-center">
-                        <span className="grid size-8 place-items-center rounded-full bg-canvas text-steel-light ring-1 ring-line/70">
-                          <Clock className="size-3.5" />
-                        </span>
-                        <p className="text-[11.5px] font-medium text-muted">
-                          {hasPending ? `${num(column.pending)} queued` : "Idle stage"}
-                        </p>
-                        {hasPending && (
-                          <p className="text-[10.5px] text-steel-light">Waiting upstream</p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </section>
-              );
-            })}
+      ) : viewMode === "console" ? (
+        /* ---------- DEFAULT: Control Tower Horizontal Job Feed ---------- */
+        <div className="space-y-3">
+          <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+            <div className="divide-y divide-line/80">
+              {activeJobs.map((view, idx) => (
+                <JobRow
+                  key={view.order.id}
+                  erp={erp}
+                  view={view}
+                  stepNumber={stepOf.get(view.stage) ?? 1}
+                  index={idx}
+                />
+              ))}
+              {activeRework.map((inspection, idx) => (
+                <ReworkRow key={inspection.id} erp={erp} inspection={inspection} index={activeJobs.length + idx} />
+              ))}
+            </div>
           </div>
 
-          {hideEmpty && emptyStageCount > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-line/90 bg-white/60 px-4 py-2 text-xs text-muted">
-              <span>
-                <strong className="font-semibold text-steel">{emptyStageCount} idle stages</strong> hidden for a cleaner view.
+          {/* Compact Idle Stages Reference Strip (zero wasted vertical space!) */}
+          {idleColumns.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-dashed border-line/90 bg-white/65 px-4 py-2.5 text-[11px] text-muted">
+              <span className="mr-1 inline-flex items-center gap-1 font-semibold text-steel">
+                <Clock className="size-3.5 text-steel-light" />
+                {idleColumns.length} idle stages:
               </span>
-              <button
-                type="button"
-                onClick={() => setHideEmpty(false)}
-                className="font-semibold text-copper-dark hover:underline"
-              >
-                Show all {columns.length} stages
-              </button>
+              {idleColumns.map((col) => (
+                <span key={col.name} className="rounded-full bg-canvas px-2 py-0.5 text-muted ring-1 ring-line/65">
+                  <span className="mr-1 font-mono text-[9.5px] text-steel-light">{String(stepOf.get(col.name) ?? 0).padStart(2, "0")}</span>
+                  {col.name}
+                </span>
+              ))}
             </div>
           )}
-        </>
+        </div>
+      ) : (
+        /* ---------- OPTIONAL: Clean Collapsed Kanban Columns ---------- */
+        <div className="flex gap-3 overflow-x-auto pb-4 [scrollbar-color:#cbd5e1_transparent] [scrollbar-width:thin]">
+          {columns.map((col) => {
+            const cards = shownAt(col.name);
+            const rework = reworkAt(col.name);
+            const total = cards.length + rework.length;
+            const step = stepOf.get(col.name) ?? 0;
+
+            if (total === 0) {
+              return (
+                <div
+                  key={col.name}
+                  title={`${col.name} (Idle)`}
+                  className="flex w-11 shrink-0 flex-col items-center gap-2 rounded-xl border border-dashed border-line bg-canvas/55 py-3 text-muted"
+                >
+                  <span className="font-mono text-[10px] font-bold">{String(step).padStart(2, "0")}</span>
+                  <span className="text-[11px] font-medium [writing-mode:vertical-rl]">{col.name}</span>
+                </div>
+              );
+            }
+
+            return (
+              <section
+                key={col.name}
+                className="flex w-[19rem] shrink-0 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card"
+              >
+                <span className="block h-[3px] w-full bg-linear-to-r from-copper to-copper-light" />
+                <header className="flex items-center justify-between gap-2 border-b border-line/80 px-3.5 py-2.5">
+                  <div className="min-w-0">
+                    <p className="font-mono text-[10px] font-bold text-muted">STEP {String(step).padStart(2, "0")}</p>
+                    <h2 className="truncate text-[13.5px] font-bold text-charcoal">{col.name}</h2>
+                  </div>
+                  <span className="grid min-w-6 place-items-center rounded-full bg-charcoal px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">
+                    {total}
+                  </span>
+                </header>
+                <div className="divide-y divide-line/80">
+                  {cards.map((v, i) => <KanbanCard key={v.order.id} erp={erp} view={v} index={i} />)}
+                  {rework.map((insp, i) => <ReworkRow key={insp.id} erp={erp} inspection={insp} index={cards.length + i} />)}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       )}
     </div>
   );

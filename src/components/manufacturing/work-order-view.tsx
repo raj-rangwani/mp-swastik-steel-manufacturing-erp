@@ -8,7 +8,7 @@ import { usePermissions } from "@/auth/use-permissions";
 import { CheckCircle2, ClipboardList, Factory, Package, PackageMinus, PencilLine, Play, ShoppingCart, Truck, Undo2 } from "lucide-react";
 import { ConfirmDialog, type Confirmation } from "@/components/masters/confirm-dialog";
 import { PageHeader } from "@/components/masters/page-header";
-import { ErpGate, Facts, Grid, nameIn, NotFound, num, placeName, SampleTag, StatusPill, type Erp } from "@/components/ops/kit";
+import { ErpGate, Grid, nameIn, NotFound, num, placeName, SampleTag, StatusPill, type Erp } from "@/components/ops/kit";
 import { SectionCard } from "@/components/shared/section-card";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -353,34 +353,72 @@ function NextStep({ erp, order, open }: { erp: Erp; order: WorkOrder; open: (pan
 function Overview({ erp: { data }, order }: { erp: Erp; order: WorkOrder }) {
   const index = currentIndex(order);
   const rejected = order.operations.reduce((total, o) => total + o.rejected, 0);
+  const pct = progressPercent(order);
+  const specs = specSummary(order.specs);
+  const metaRows: [string, React.ReactNode][] = [
+    ["Planned Quantity", <strong key="q" className="tabular-nums">{num(order.quantity)}</strong>],
+    ["Completed Quantity", <strong key="c" className="tabular-nums text-[#2b684d]">{num(finishedUnits(order))}</strong>],
+    ...(rejected > 0 ? ([["Rejected", <strong key="r" className="tabular-nums text-critical-dark">{num(rejected)}</strong>]] as [string, React.ReactNode][]) : []),
+    ["Current Stage", index === -1 ? "All operations complete" : order.operations[index].name],
+    ["Required By", formatDate(order.dueDate)],
+    ["Priority", <StatusPill key="p" status={order.priority} />],
+    ...(order.reference ? ([["Customer / Project", order.reference]] as [string, React.ReactNode][]) : []),
+    ...(order.salesOrderId
+      ? ([["Sales Order", <Link key="so" href={`/sales/orders/view?id=${order.salesOrderId}`} className="font-semibold text-copper-dark hover:underline">{order.salesOrderNumber}</Link>]] as [string, React.ReactNode][])
+      : []),
+    ["BOM", <Link key="b" href={`${BASE}/bom?bom=${order.bomId}`} className="font-semibold text-copper-dark hover:underline">{`${order.bomNumber} · v${order.bomVersion}`}</Link>],
+    ["Routing", order.routingName],
+    ["Status", <StatusPill key="s" status={workOrderStatus(data, order)} />],
+  ];
+
   return (
-    <SectionCard title="Work order">
-      <div className="mb-4">
-        <div className="mb-1 flex justify-between text-xs text-muted">
-          <span>Overall progress</span>
-          <span className="font-semibold tabular-nums text-charcoal">{progressPercent(order)}%</span>
+    <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+      {/* Sleek Progress Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas/45 px-5 py-3">
+        <div className="min-w-0 flex-1">
+          <div className="mb-1 flex items-center justify-between text-xs">
+            <span className="font-bold uppercase tracking-wider text-muted">Overall Progress</span>
+            <span className="text-sm font-bold tabular-nums text-charcoal">{pct}%</span>
+          </div>
+          <ProgressBar percent={pct} label="Overall progress" className="h-2" />
         </div>
-        <ProgressBar percent={progressPercent(order)} label="Overall progress" className="h-2" />
       </div>
-      <Facts
-        items={[
-          ["Product", `${order.productName} (${order.productCode})`],
-          ["Specifications", specSummary(order.specs)],
-          ["Planned quantity", order.quantity],
-          ["Completed quantity", finishedUnits(order)],
-          ["Rejected", rejected || ""],
-          ["Current operation", index === -1 ? "All operations complete" : order.operations[index].name],
-          ["Required by", formatDate(order.dueDate)],
-          ["Priority", <StatusPill key="p" status={order.priority} />],
-          ["Customer / project", order.reference],
-          ["Sales order", order.salesOrderId && <Link key="so" href={`/sales/orders/view?id=${order.salesOrderId}`} className="font-medium text-copper-dark">{order.salesOrderNumber}</Link>],
-          ["BOM", <Link key="b" href={`${BASE}/bom?bom=${order.bomId}`} className="font-medium text-copper-dark">{`${order.bomNumber} · version ${order.bomVersion}`}</Link>],
-          ["Routing", order.routingName],
-          ["Status", <StatusPill key="s" status={workOrderStatus(data, order)} />],
-          ["Special instructions", order.instructions],
-        ]}
-      />
-    </SectionCard>
+
+      {/* Classic 2-Zone Production Spec Sheet */}
+      <div className="grid divide-y divide-line md:grid-cols-[1.2fr_1fr] md:divide-x md:divide-y-0">
+        <div className="p-5">
+          <p className="text-[10.5px] font-bold uppercase tracking-wider text-muted">Product Details</p>
+          <p className="mt-1.5 text-lg font-bold tracking-tight text-charcoal">{order.productName}</p>
+          <p className="mt-0.5 font-mono text-xs font-semibold text-steel">{order.productCode}</p>
+
+          {specs && (
+            <div className="mt-4">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted">Specifications</p>
+              <p className="mt-1 text-xs leading-relaxed text-charcoal">{specs}</p>
+            </div>
+          )}
+
+          {order.instructions && (
+            <div className="mt-4 border-t border-line/70 pt-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted">Special Instructions</p>
+              <p className="mt-1 text-xs leading-relaxed text-steel">{order.instructions}</p>
+            </div>
+          )}
+        </div>
+
+        <div className="p-5">
+          <p className="text-[10.5px] font-bold uppercase tracking-wider text-muted">Order &amp; Routing Ledger</p>
+          <dl className="mt-2 divide-y divide-line/60 text-xs">
+            {metaRows.map(([label, value]) => (
+              <div key={label} className="flex items-center justify-between gap-3 py-1.5">
+                <dt className="shrink-0 text-muted">{label}</dt>
+                <dd className="text-right font-semibold text-charcoal">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </div>
   );
 }
 

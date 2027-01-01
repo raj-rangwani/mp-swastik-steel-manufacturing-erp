@@ -214,26 +214,68 @@ function TransferViewPage({ masters, data }: Erp) {
           </div>
         }
       />
-      <SectionCard title="Materials">
-        <Grid
-          head={["Material", "Batch", "Quantity"]}
-          numeric={[2]}
-          rows={doc.lines.map((l) => [`${l.materialName} (${l.materialCode})`, batchNo(data, l.batchId), `${num(l.quantity)} ${l.unit}`])}
-        />
-        {doc.remarks && <p className="mt-3 text-[13px] text-muted">{doc.remarks}</p>}
-      </SectionCard>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <SectionCard title="Ledger entries">
+      {/* Classic Unified Transfer Sheet (eliminates 3 sparse stacked boxes!) */}
+      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+        {/* Route Strip */}
+        <div className="grid divide-y divide-line border-b border-line bg-canvas/45 text-xs sm:grid-cols-[1fr_auto_1fr] sm:divide-y-0">
+          <div className="px-5 py-3">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-muted">From Warehouse</p>
+            <p className="mt-0.5 text-sm font-bold text-charcoal">{placeName(masters, doc.fromWarehouseId, doc.fromLocationId)}</p>
+          </div>
+          <div className="hidden items-center justify-center px-3 text-copper-dark sm:flex">
+            <ArrowLeftRight className="size-4" />
+          </div>
+          <div className="border-t border-line px-5 py-3 sm:border-l sm:border-t-0">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-muted">To Warehouse</p>
+            <p className="mt-0.5 text-sm font-bold text-charcoal">{placeName(masters, doc.toWarehouseId, doc.toLocationId)}</p>
+          </div>
+        </div>
+
+        {/* Materials Table */}
+        <div className="px-5 py-4">
+          <p className="mb-2 text-[10.5px] font-bold uppercase tracking-wider text-muted">Materials</p>
           <Grid
-            head={["Entry", "Warehouse", "Quantity"]}
-            numeric={[2]}
-            empty="Nothing has been posted yet."
-            rows={entries.map((m) => [m.number, placeName(masters, m.warehouseId, m.locationId), `${m.quantity > 0 ? "+" : ""}${num(m.quantity)} ${m.unit}`])}
+            head={["Material", "Code", "Batch", "Quantity"]}
+            numeric={[3]}
+            rows={doc.lines.map((l) => [
+              <span key="n" className="font-semibold text-charcoal">{l.materialName}</span>,
+              <span key="c" className="font-mono text-xs text-muted">{l.materialCode}</span>,
+              <span key="b" className="font-mono text-xs text-steel">{batchNo(data, l.batchId)}</span>,
+              <span key="q" className="font-bold tabular-nums text-charcoal">{`${num(l.quantity)} ${l.unit}`}</span>,
+            ])}
           />
-        </SectionCard>
-        <SectionCard title="History">
-          <History record={doc} />
-        </SectionCard>
+          {doc.remarks && (
+            <p className="mt-3 border-t border-line/70 pt-2.5 text-xs text-muted">
+              <strong className="text-steel">Remarks:</strong> {doc.remarks}
+            </p>
+          )}
+        </div>
+
+        {/* Balanced Attached Bottom Split: Ledger Entries | History */}
+        <div className="grid divide-y divide-line border-t border-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+          <div className="px-5 py-4">
+            <p className="mb-2 text-[10.5px] font-bold uppercase tracking-wider text-muted">Ledger Entries</p>
+            {entries.length === 0 ? (
+              <p className="py-3 text-xs text-muted">Not posted yet — stock moves once confirmed.</p>
+            ) : (
+              <Grid
+                head={["Entry", "Warehouse", "Quantity"]}
+                numeric={[2]}
+                rows={entries.map((m) => [
+                  <span key="e" className="font-mono text-xs font-semibold text-charcoal">{m.number}</span>,
+                  placeName(masters, m.warehouseId, m.locationId),
+                  <span key="q" className={cn("font-bold tabular-nums", m.quantity > 0 ? "text-[#2b684d]" : "text-critical-dark")}>
+                    {`${m.quantity > 0 ? "+" : ""}${num(m.quantity)} ${m.unit}`}
+                  </span>,
+                ])}
+              />
+            )}
+          </div>
+          <div className="px-5 py-4">
+            <p className="mb-2 text-[10.5px] font-bold uppercase tracking-wider text-muted">History</p>
+            <History record={doc} />
+          </div>
+        </div>
       </div>
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
     </div>

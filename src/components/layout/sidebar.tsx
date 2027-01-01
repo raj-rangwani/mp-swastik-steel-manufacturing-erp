@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { filterNavigation } from "@/auth/permission-check";
 import { usePermissions } from "@/auth/use-permissions";
@@ -58,8 +58,9 @@ function NavLink({ item, collapsed, onNavigate }: { item: NavItem } & SidebarPro
 }
 
 /** Parent section: clicking the row toggles an animated inline dropdown in the sidebar (or a flyout when collapsed). */
-function NavSection({ item, collapsed, onNavigate }: { item: NavItem } & SidebarProps) {
+function NavSectionInner({ item, collapsed, onNavigate }: { item: NavItem } & SidebarProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const inside =
     pathname === item.href ||
     pathname.startsWith(`${item.href}/`) ||
@@ -70,12 +71,28 @@ function NavSection({ item, collapsed, onNavigate }: { item: NavItem } & Sidebar
   const open = toggled?.path === pathname ? toggled.open : inside;
   const Icon = item.icon;
 
+  const isChildActive = (child: NavItem, index: number) => {
+    if (child.href.includes("?")) {
+      const [base, query] = child.href.split("?");
+      if (pathname !== base) return false;
+      const wanted = new URLSearchParams(query);
+      const currentTab = searchParams.get("tab");
+      const wantedTab = wanted.get("tab");
+      if (wantedTab) {
+        return currentTab === wantedTab || (!currentTab && index === 0);
+      }
+      return [...wanted.entries()].every(([k, v]) => searchParams.get(k) === v);
+    }
+    return (
+      pathname === child.href ||
+      (child.href !== item.href && pathname.startsWith(`${child.href}/`)) ||
+      Boolean(child.matchPaths?.some((p) => pathname === p || pathname.startsWith(`${p}/`)))
+    );
+  };
+
   const childLinks = (dark: boolean, after?: () => void) =>
     item.children!.map((child, index) => {
-      const active =
-        pathname === child.href ||
-        (child.href !== item.href && pathname.startsWith(`${child.href}/`)) ||
-        Boolean(child.matchPaths?.some((p) => pathname === p || pathname.startsWith(`${p}/`)));
+      const active = isChildActive(child, index);
       return (
         <li
           key={child.href}
@@ -191,6 +208,14 @@ function NavSection({ item, collapsed, onNavigate }: { item: NavItem } & Sidebar
         </div>
       </div>
     </div>
+  );
+}
+
+function NavSection(props: { item: NavItem } & SidebarProps) {
+  return (
+    <Suspense fallback={null}>
+      <NavSectionInner {...props} />
+    </Suspense>
   );
 }
 

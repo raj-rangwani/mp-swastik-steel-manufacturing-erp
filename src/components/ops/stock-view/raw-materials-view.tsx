@@ -753,6 +753,9 @@ export function RawMaterialsView({ erp, typeLabels, renderSourceLink }: RawMater
                         <td className="whitespace-nowrap px-3.5 py-3 text-right tabular-nums text-muted">
                           {num(Number(row.material.minimumStock) || 0)}{" "}
                           <span className="text-[11px] uppercase">{unit}</span>
+                          {Number(row.material.reorderLevel) > (Number(row.material.minimumStock) || 0) && (
+                            <span className="block text-[10.5px]">Reorder at {num(Number(row.material.reorderLevel))}</span>
+                          )}
                         </td>
                         <td className="px-3.5 py-3 text-steel">
                           {locations.length === 0 ? (
@@ -869,6 +872,9 @@ export function RawMaterialsView({ erp, typeLabels, renderSourceLink }: RawMater
                         <p className="text-[10.5px] uppercase text-muted">Minimum</p>
                         <p className="font-medium tabular-nums text-steel">
                           {num(Number(row.material.minimumStock) || 0)} {unit.toUpperCase()}
+                          {Number(row.material.reorderLevel) > (Number(row.material.minimumStock) || 0) && (
+                            <span className="block text-[10.5px]">Reorder at {num(Number(row.material.reorderLevel))}</span>
+                          )}
                         </p>
                       </div>
                       <div className="min-w-0">

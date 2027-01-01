@@ -75,7 +75,12 @@ export function InventoryAlerts({ alerts }: { alerts: InventoryAlert[] }) {
                     />
                   </span>
                 </td>
-                <td className="px-1.5 py-3 text-right tabular-nums text-muted">{formatNumber(alert.minimumStock)}</td>
+                <td className="px-1.5 py-3 text-right tabular-nums text-muted">
+                  {formatNumber(alert.minimumStock)}
+                  {alert.reorderLevel !== undefined && (
+                    <span className="block whitespace-nowrap text-[10.5px]">Reorder at {formatNumber(alert.reorderLevel)}</span>
+                  )}
+                </td>
                 <td className="px-1.5 py-3 text-muted">{alert.unit}</td>
                 <td className="py-3 pl-1 pr-2.5">
                   <span

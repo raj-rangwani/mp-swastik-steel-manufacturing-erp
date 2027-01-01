@@ -43,7 +43,7 @@ function summaryUrl({ preset, from, to }: RangeSelection) {
 
 const kpiSkeleton = (
   <div role="status" aria-label="Loading key metrics" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-    {Array.from({ length: 8 }, (_, index) => (
+    {Array.from({ length: 4 }, (_, index) => (
       <Card key={index} className="p-4">
         <Skeleton className="h-8 w-36" />
         <Skeleton className="mt-3 h-7 w-32" />

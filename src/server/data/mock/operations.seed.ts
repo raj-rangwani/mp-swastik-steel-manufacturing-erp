@@ -41,6 +41,7 @@ import { saveEnquiry, saveQuotation, saveSalesOrder, sendQuotation } from "@/ope
 import { post } from "@/operations/stock";
 import type { OperationsData } from "@/types/operations";
 import { masterSeed as masters } from "./masters.seed";
+import { addHistory, addScenarios } from "./operations.scenarios";
 
 const material = (code: string) => masters.materials.find((m) => m.code === code)!;
 const APPROVER = "emp-1";
@@ -329,6 +330,8 @@ export function buildOperationsSeed(today: string): OperationsData {
 
   /* ---------- Sales & Orders ---------- */
 
+  data = addHistory(data, masters, today);
+
   const frdProduct = masters.products.find((p) => p.code === "FRD-60");
   const shutterProduct = masters.products.find((p) => p.code === "RS-GI");
   const customerSite = (customerId: string) =>
@@ -513,5 +516,5 @@ export function buildOperationsSeed(today: string): OperationsData {
     }
   }
 
-  return data;
+  return addScenarios(data, masters, today);
 }

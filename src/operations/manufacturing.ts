@@ -20,7 +20,7 @@ import type {
   WorkOrderOperation,
 } from "@/types/manufacturing";
 import type { MasterData, MaterialMaster } from "@/types/masters";
-import type { OperationsData, Priority } from "@/types/operations";
+import type { OperationsData, Priority, Requisition, RequisitionLine } from "@/types/operations";
 import {
   activeMaterial,
   approver,
@@ -325,6 +325,20 @@ export function shortageRequest(data: OperationsData, masters: MasterData, order
       const { precision } = unitOf(masters, material.purchaseUnitId);
       return [{ materialId: m.materialId, quantity: roundUp(m.shortage / factor, precision), reason: `Short by ${m.shortage} ${m.unit} for ${order.number}` }];
     });
+}
+
+/**
+ * How much of a requested material stock cannot cover, in the request's unit.
+ * A request raised from a work order has usually left the stock out already, so
+ * stock the work order is counting on is not taken off a second time.
+ */
+export function requestShortage(data: OperationsData, requisition: Requisition, line: RequisitionLine, availableStock: number) {
+  const factor = line.factor || 1;
+  const order = data.workOrders.find((w) => w.id === requisition.workOrderId);
+  const position = order && materialPosition(data, order).find((m) => m.materialId === line.materialId);
+  const countedOn = position ? Math.max(position.remaining / factor - line.quantity, 0) : 0;
+  const usable = Math.max(Math.max(availableStock, 0) / factor - countedOn, 0);
+  return qty(Math.max(line.quantity - usable, 0));
 }
 
 /** One indicator for the whole order. */

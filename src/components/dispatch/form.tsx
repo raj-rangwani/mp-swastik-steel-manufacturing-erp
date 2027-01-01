@@ -234,7 +234,7 @@ function Editor({ erp: { data, masters }, order, existing, onSaved }: { erp: Erp
         <Button variant="outline" onClick={() => void save(false)}>
           <Save /> Save draft
         </Button>
-        <Button onClick={ask}>
+        <Button onClick={ask} disabled={open.some((l) => toNumber(quantities[l.line.id] ?? "") > l.available)}>
           <Truck /> Confirm Dispatch
         </Button>
       </div>

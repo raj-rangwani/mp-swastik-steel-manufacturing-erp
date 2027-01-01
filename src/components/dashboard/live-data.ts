@@ -72,6 +72,9 @@ export function liveInventory(data: OperationsData, masters: MasterData): Invent
             materialName: row.material.name,
             availableStock: row.available,
             minimumStock: Number(row.material.minimumStock) || 0,
+            // Shown so that "Low Stock" above the minimum explains itself.
+            reorderLevel:
+              (Number(row.material.reorderLevel) || 0) > (Number(row.material.minimumStock) || 0) ? Number(row.material.reorderLevel) : undefined,
             unit: masters.units.find((u) => u.id === row.material.stockUnitId)?.symbol ?? "",
             status: row.status,
           },
