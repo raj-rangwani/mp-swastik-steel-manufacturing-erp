@@ -594,9 +594,9 @@ type DirectionFilter = "all" | "in" | "out" | "transfer";
 
 const MOVEMENT_BADGE: Record<MovementType, string> = {
   opening: "bg-steel/10 text-steel ring-1 ring-steel/20",
-  grn: "bg-success/12 text-[#2b684d] ring-1 ring-success/25",
-  material_return: "bg-success/12 text-[#2b684d] ring-1 ring-success/25",
-  adjustment_in: "bg-amber/15 text-[#8a5b1d] ring-1 ring-amber/25",
+  grn: "bg-success/12 text-[#047857] ring-1 ring-success/25",
+  material_return: "bg-success/12 text-[#047857] ring-1 ring-success/25",
+  adjustment_in: "bg-amber/15 text-[#a35a00] ring-1 ring-amber/25",
   material_issue: "bg-copper/12 text-copper-dark ring-1 ring-copper/25",
   purchase_return: "bg-critical/10 text-critical-dark ring-1 ring-critical/25",
   adjustment_out: "bg-critical/10 text-critical-dark ring-1 ring-critical/25",
@@ -623,11 +623,11 @@ function LedgerStatCard({
   onClick?: () => void;
 }) {
   const styles = {
-    steel: { bar: "from-graphite to-steel", wash: "from-steel/[0.06]", icon: "bg-steel/14 text-steel ring-1 ring-steel/20", text: "text-charcoal", ring: "border-steel/50 ring-2 ring-steel/20" },
-    success: { bar: "from-success to-[#6eb090]", wash: "from-success/[0.07]", icon: "bg-success/15 text-[#2b684d] ring-1 ring-success/25", text: "text-[#2b684d]", ring: "border-success/55 ring-2 ring-success/20" },
-    critical: { bar: "from-critical to-[#dc8a83]", wash: "from-critical/[0.07]", icon: "bg-critical/14 text-critical-dark ring-1 ring-critical/25", text: "text-critical-dark", ring: "border-critical/55 ring-2 ring-critical/20" },
+    steel: { bar: "from-blue-800 to-sky-500", wash: "from-blue-600/[0.07]", icon: "bg-blue-600/12 text-blue-700 ring-1 ring-blue-600/25", text: "text-charcoal", ring: "border-steel/50 ring-2 ring-steel/20" },
+    success: { bar: "from-success to-[#34d399]", wash: "from-success/[0.07]", icon: "bg-success/15 text-[#047857] ring-1 ring-success/25", text: "text-[#047857]", ring: "border-success/55 ring-2 ring-success/20" },
+    critical: { bar: "from-critical to-[#f87171]", wash: "from-critical/[0.07]", icon: "bg-critical/14 text-critical-dark ring-1 ring-critical/25", text: "text-critical-dark", ring: "border-critical/55 ring-2 ring-critical/20" },
     copper: { bar: "from-copper to-copper-light", wash: "from-copper/[0.07]", icon: "bg-copper/15 text-copper-dark ring-1 ring-copper/20", text: "text-charcoal", ring: "border-copper/55 ring-2 ring-copper/20" },
-    amber: { bar: "from-amber to-[#e3b165]", wash: "from-amber/[0.08]", icon: "bg-amber/18 text-[#8a5b1d] ring-1 ring-amber/25", text: "text-charcoal", ring: "border-amber/60 ring-2 ring-amber/20" },
+    amber: { bar: "from-amber to-[#fbbf24]", wash: "from-amber/[0.08]", icon: "bg-amber/18 text-[#a35a00] ring-1 ring-amber/25", text: "text-charcoal", ring: "border-amber/60 ring-2 ring-amber/20" },
   }[tone];
 
   const card = (
@@ -683,7 +683,7 @@ function LedgerPanel({ masters, data }: Erp) {
 
   const chips: { id: DirectionFilter; label: string; count: number; tone: string }[] = [
     { id: "all", label: "All Movements", count: allRows.length, tone: "border-graphite bg-charcoal text-white" },
-    { id: "in", label: "Stock IN", count: inCount, tone: "border-success/50 bg-[#2b684d] text-white" },
+    { id: "in", label: "Stock IN", count: inCount, tone: "border-success/50 bg-[#047857] text-white" },
     { id: "out", label: "Stock OUT", count: outCount, tone: "border-critical/50 bg-critical-dark text-white" },
     { id: "transfer", label: "Transfers", count: transferCount, tone: "border-steel/50 bg-steel text-white" },
   ];
@@ -840,7 +840,7 @@ function LedgerPanel({ masters, data }: Erp) {
                   className={cn(
                     "inline-flex items-center gap-0.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[12px] font-bold tabular-nums",
                     incoming
-                      ? "bg-success/12 text-[#2b684d] ring-1 ring-success/25"
+                      ? "bg-success/12 text-[#047857] ring-1 ring-success/25"
                       : "bg-critical/10 text-critical-dark ring-1 ring-critical/25",
                   )}
                 >

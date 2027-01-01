@@ -203,7 +203,7 @@ function TransferViewPage({ masters, data }: Erp) {
               </>
             )}
             {doc.status === "submitted" && (
-              <Button
+              <Button variant="success"
                 onClick={() =>
                   setConfirmation({ title: `Confirm ${doc.number}?`, message: "Stock moves from the source to the destination.", confirmLabel: "Confirm and post", onConfirm: () => act("confirm", "confirmed and stock moved") })
                 }
@@ -264,7 +264,7 @@ function TransferViewPage({ masters, data }: Erp) {
                 rows={entries.map((m) => [
                   <span key="e" className="font-mono text-xs font-semibold text-charcoal">{m.number}</span>,
                   placeName(masters, m.warehouseId, m.locationId),
-                  <span key="q" className={cn("font-bold tabular-nums", m.quantity > 0 ? "text-[#2b684d]" : "text-critical-dark")}>
+                  <span key="q" className={cn("font-bold tabular-nums", m.quantity > 0 ? "text-[#047857]" : "text-critical-dark")}>
                     {`${m.quantity > 0 ? "+" : ""}${num(m.quantity)} ${m.unit}`}
                   </span>,
                 ])}

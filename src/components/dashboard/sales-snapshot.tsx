@@ -5,23 +5,23 @@ import type { SalesSummary } from "@/operations/fulfilment";
 
 /** Sales at a glance: where records stand now, and what is due soon. */
 export function SalesSnapshot({ summary, dispatches }: { summary: SalesSummary; dispatches: { id: string; challan: string; customer: string; quantity: number }[] }) {
-  const figures: [string, number, string][] = [
-    ["New Enquiries", summary.newEnquiries, "/sales/enquiries"],
-    ["Pending Quotations", summary.pendingQuotations, "/sales/quotations"],
-    ["Confirmed Orders", summary.confirmedOrders, "/sales/orders"],
-    ["Orders in Production", summary.inProduction, "/sales/orders"],
-    ["Ready for Dispatch Orders", summary.readyForDispatch, "/dispatch/ready"],
-    ["Pending Dispatch Quantity", summary.pendingQuantity, "/dispatch"],
-    ["Fully Dispatched Orders", summary.fullyDispatched, "/sales/orders"],
+  const figures: [string, number, string, string][] = [
+    ["New Enquiries", summary.newEnquiries, "/sales/enquiries", "bg-sky-100 text-sky-800"],
+    ["Pending Quotations", summary.pendingQuotations, "/sales/quotations", "bg-amber-100 text-amber-800"],
+    ["Confirmed Orders", summary.confirmedOrders, "/sales/orders", "bg-emerald-100 text-emerald-800"],
+    ["Orders in Production", summary.inProduction, "/sales/orders", "bg-violet-100 text-violet-800"],
+    ["Ready for Dispatch Orders", summary.readyForDispatch, "/dispatch/ready", "bg-teal-100 text-teal-800"],
+    ["Pending Dispatch Quantity", summary.pendingQuantity, "/dispatch", "bg-orange-100 text-orange-800"],
+    ["Fully Dispatched Orders", summary.fullyDispatched, "/sales/orders", "bg-blue-100 text-blue-800"],
   ];
   return (
     <div className="flex h-full flex-col gap-4">
       <ul className="divide-y divide-line/70">
-        {figures.map(([label, value, href]) => (
+        {figures.map(([label, value, href, chip]) => (
           <li key={label}>
             <Link href={href} className="flex items-center justify-between gap-3 py-1.5 text-[13px] transition-colors hover:text-copper-dark">
               <span>{label}</span>
-              <span className="text-lg font-semibold tabular-nums text-charcoal">{formatNumber(value)}</span>
+              <span className={cn("min-w-9 rounded-lg px-2 text-center text-[15px] font-bold leading-6 tabular-nums", chip)}>{formatNumber(value)}</span>
             </Link>
           </li>
         ))}

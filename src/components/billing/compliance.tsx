@@ -42,7 +42,7 @@ const Status = ({ label, tone }: { label: string; tone: "neutral" | "waiting" | 
   <span
     className={cn(
       "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
-      tone === "good" ? "border-success/35 bg-success/10 text-[#3c624e]" : tone === "waiting" ? "border-amber/45 bg-amber/10 text-[#7d5620]" : "border-line bg-canvas text-steel",
+      tone === "good" ? "border-success/35 bg-success/10 text-[#047857]" : tone === "waiting" ? "border-amber/45 bg-amber/10 text-[#945200]" : "border-line bg-canvas text-steel",
     )}
   >
     <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />

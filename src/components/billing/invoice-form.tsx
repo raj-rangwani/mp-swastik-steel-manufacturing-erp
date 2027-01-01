@@ -247,7 +247,7 @@ function Editor({ erp: { data, masters }, primary, existing, onSaved }: { erp: E
 
       {missing.length > 0 && (
         <p className="flex items-start gap-2 rounded-xl border border-amber/45 bg-amber/10 px-4 py-2.5 text-[13px]">
-          <CircleAlert className="mt-0.5 size-4 shrink-0 text-[#7d5620]" />
+          <CircleAlert className="mt-0.5 size-4 shrink-0 text-[#945200]" />
           <span>
             A GST tax invoice needs the {missing.join(", ")}. Company details are added in{" "}
             <Link href="/settings" className="font-semibold text-copper-dark hover:underline">

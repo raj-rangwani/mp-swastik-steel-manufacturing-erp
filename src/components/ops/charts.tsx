@@ -8,7 +8,7 @@ import { formatMoney, formatMonth } from "@/lib/format";
 import type { Slice } from "@/operations/analytics";
 import { cn } from "@/lib/utils";
 
-const PALETTE = ["#202a33", "#b87345", "#566d7b", "#d6a17b", "#56866d", "#93a7b3", "#c18c46", "#b96b62"];
+const PALETTE = ["#1d4ed8", "#d9700f", "#0d9488", "#7c3aed", "#ca8a04", "#db2777", "#0284c7", "#dc2626"];
 const axis = { tick: { fill: "#687781", fontSize: 11 }, tickLine: false, axisLine: false } as const;
 const tooltip = {
   contentStyle: { borderRadius: 12, border: "1px solid #e2e6e9", fontSize: 12, boxShadow: "0 10px 24px -8px rgb(24 35 44 / 0.16)" },

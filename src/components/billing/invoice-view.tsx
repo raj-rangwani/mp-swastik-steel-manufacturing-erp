@@ -90,7 +90,7 @@ function Record({ erp, invoice: stored }: { erp: Erp; invoice: SalesInvoice }) {
         actions={
           <div className="flex flex-wrap justify-end gap-2">
             {confirmed && balance.outstanding > 0 && (
-              <Button onClick={() => setPayment({ invoiceId: invoice.id })}>
+              <Button variant="success" onClick={() => setPayment({ invoiceId: invoice.id })}>
                 <HandCoins /> Record Payment
               </Button>
             )}
@@ -129,7 +129,7 @@ function Record({ erp, invoice: stored }: { erp: Erp; invoice: SalesInvoice }) {
               </>
             )}
             {confirmed && (
-              <Button variant="ghost" onClick={() => setUndo({ kind: "invoice" })}>
+              <Button variant="danger" onClick={() => setUndo({ kind: "invoice" })}>
                 <XCircle /> Cancel invoice
               </Button>
             )}
@@ -227,7 +227,7 @@ function Record({ erp, invoice: stored }: { erp: Erp; invoice: SalesInvoice }) {
               <span key="a" className={p.status === "reversed" ? "text-muted line-through" : ""}>{rupees(p.amount)}</span>,
               p.status === "reversed" ? <StatusPill key="s" status="reversed" /> : link(paths.receipt(p.id), "Print"),
               p.status === "recorded" ? (
-                <Button key="r" variant="ghost" size="sm" onClick={() => setUndo({ kind: "receipt", id: p.id, number: p.number })}>
+                <Button key="r" variant="danger" size="sm" onClick={() => setUndo({ kind: "receipt", id: p.id, number: p.number })}>
                   Reverse
                 </Button>
               ) : (

@@ -12,6 +12,7 @@ import { ErpGate, type Erp } from "@/components/ops/kit";
 import { useApi } from "@/hooks/use-api";
 import { toBusinessDate } from "@/lib/date";
 import { formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { billingActivity, billingSummary } from "@/operations/billing";
 import { dispatchActivity, dispatchQuantity, dispatchSummary } from "@/operations/dispatch";
 import { finishedSummary } from "@/operations/finished-goods";
@@ -31,6 +32,7 @@ import { QuickActions } from "./quick-actions";
 import { RecentActivity } from "./recent-activity";
 import { SalesAnalytics } from "./sales-analytics";
 import { SalesSnapshot } from "./sales-snapshot";
+import { WorkFlow } from "./work-flow";
 
 function summaryUrl({ preset, from, to }: RangeSelection) {
   const params = new URLSearchParams({ range: preset });
@@ -73,15 +75,16 @@ function Dashboard({ data, masters }: Erp) {
   const manufacturing = manufacturingSummary(data, today);
   const pipeline = stages(data, today);
   const finished = finishedSummary(data, today);
-  const qualityFigures: [string, number, string][] = [
-    ["Pending Quality Inspection", manufacturing.awaitingUnits, "/manufacturing"],
-    ["Finished Goods Available", finished.available, "/manufacturing/finished-goods"],
-    ["Rework Pending", manufacturing.reworkUnits, "/manufacturing"],
-    ["Rejected Quantity", manufacturing.rejectedAtQc, "/manufacturing/reports"],
+  const qualityFigures: [string, number, string, string][] = [
+    ["Pending Quality Inspection", manufacturing.awaitingUnits, "/manufacturing", "border-l-amber-500 text-amber-700"],
+    ["Finished Goods Available", finished.available, "/manufacturing/finished-goods", "border-l-emerald-500 text-emerald-700"],
+    ["Rework Pending", manufacturing.reworkUnits, "/manufacturing", "border-l-orange-500 text-orange-700"],
+    ["Rejected Quantity", manufacturing.rejectedAtQc, "/manufacturing/reports", "border-l-red-500 text-red-700"],
   ];
   const sales = salesSummary(data, today);
   const sold = sales.hasRecords;
   const billing = billingSummary(data, today);
+  const pending = pendingWork(data, masters);
   const activities = [...recentActivity(data, masters), ...manufacturingActivity(data, 8), ...salesActivity(data, 8), ...dispatchActivity(data, 8), ...billingActivity(data, 8)]
     .toSorted((a, b) => b.occurredAt.localeCompare(a.occurredAt))
     .slice(0, 8);
@@ -117,10 +120,22 @@ function Dashboard({ data, masters }: Erp) {
         </ApiContent>
       </section>
 
+      <WorkFlow
+        counts={{
+          quotations: sales.pendingQuotations,
+          orders: sales.confirmedOrders,
+          receiving: pending.awaiting.length,
+          production: manufacturing.active,
+          delivery: sales.readyForDispatch,
+          payments: billing.pending.length,
+        }}
+      />
+
       <div className="grid gap-5 xl:grid-cols-12">
         <SectionCard
           className="xl:col-span-8"
           icon={BarChart3}
+          area="dashboard"
           title="Sales Analytics"
           description={sold ? "Confirmed order value and purchases from your records" : "Purchases and sales overview"}
         >
@@ -129,7 +144,7 @@ function Dashboard({ data, masters }: Erp) {
           </ApiContent>
         </SectionCard>
         {sold ? (
-          <SectionCard className="xl:col-span-4" icon={PieChart} title="Sales & Dispatch" description="Orders and deliveries now">
+          <SectionCard className="xl:col-span-4" area="sales" icon={PieChart} title="Sales & Dispatch" description="Orders and deliveries now">
             <SalesSnapshot
               summary={sales}
               dispatches={dispatchSummary(data, today)
@@ -152,6 +167,7 @@ function Dashboard({ data, masters }: Erp) {
         <SectionCard
           className="xl:col-span-12"
           icon={Factory}
+          area="manufacturing"
           title="Production Overview"
           action={made ? undefined : <SampleChip />}
           description={
@@ -166,14 +182,14 @@ function Dashboard({ data, masters }: Erp) {
             <>
               <StagePipeline stages={pipeline} />
               <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-4 lg:grid-cols-4">
-                {qualityFigures.map(([label, value, href]) => (
+                {qualityFigures.map(([label, value, href, tone]) => (
                   <Link
                     key={label}
                     href={href}
-                    className="rounded-lg border border-line px-3 py-2 transition-colors hover:border-steel-light hover:bg-steel/[0.04]"
+                    className={cn("rounded-lg border border-l-4 border-line px-3 py-2 transition-shadow hover:shadow-card", tone)}
                   >
                     <dt className="text-xs text-muted">{label}</dt>
-                    <dd className="text-lg font-semibold tabular-nums text-charcoal">
+                    <dd className="text-lg font-bold tabular-nums">
                       {formatNumber(value)} <span className="text-xs font-medium text-muted">units</span>
                     </dd>
                   </Link>
@@ -190,16 +206,17 @@ function Dashboard({ data, masters }: Erp) {
         <SectionCard
           className="xl:col-span-7"
           icon={Boxes}
+          area="purchase"
           title="Inventory Alerts"
           description={`${inventory.alerts.length} of ${inventory.totalMaterials} materials need reordering`}
         >
           <InventoryAlerts alerts={inventory.alerts} />
         </SectionCard>
         <div className="flex min-w-0 flex-col gap-5 xl:col-span-5">
-          <SectionCard icon={ListChecks} title="Needs Attention" description="Sales, purchase, stock and production work waiting">
-            <ActionList work={pendingWork(data, masters)} />
+          <SectionCard area="attention" icon={ListChecks} title="Needs Attention" description="Sales, purchase, stock and production work waiting">
+            <ActionList work={pending} />
           </SectionCard>
-          <SectionCard icon={Activity} title="Recent Activities" description="Latest sales, purchase, stock and production entries">
+          <SectionCard area="inventory" icon={Activity} title="Recent Activities" description="Latest sales, purchase, stock and production entries">
             <RecentActivity activities={activities} asOf={now} />
           </SectionCard>
         </div>

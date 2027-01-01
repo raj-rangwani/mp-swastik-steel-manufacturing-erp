@@ -261,7 +261,7 @@ function RequestMaterialModalInner({
           </div>
 
           {duplicateAlerts.length > 0 && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber/45 bg-amber/10 px-3.5 py-2.5 text-xs text-[#7d5620]">
+            <div className="flex items-start gap-2.5 rounded-xl border border-amber/45 bg-amber/10 px-3.5 py-2.5 text-xs text-[#945200]">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
               <div>
                 <p className="font-semibold">Similar open request already exists</p>
@@ -370,7 +370,7 @@ function RequestMaterialModalInner({
                     {mat && (
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] ring-1 ring-line/75">
                         <span className="font-mono font-semibold text-steel">{mat.code}</span>
-                        <span className={cn("inline-flex items-center gap-1 font-medium", isLow ? "text-critical-dark" : "text-[#2b684d]")}>
+                        <span className={cn("inline-flex items-center gap-1 font-medium", isLow ? "text-critical-dark" : "text-[#047857]")}>
                           <Boxes className="size-3" /> Available: {num(avail)} {stockUnit}
                         </span>
                         <span className="text-muted">

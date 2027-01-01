@@ -12,9 +12,9 @@ import { PageHeader } from "./page-header";
 
 const MODULE_ACCENTS = [
   { bar: "from-copper to-copper-light", wash: "from-copper/[0.06]", icon: "bg-copper/14 text-copper-dark ring-1 ring-copper/20", fill: "from-copper to-copper-light" },
-  { bar: "from-steel to-steel-light", wash: "from-steel/[0.06]", icon: "bg-steel/14 text-steel ring-1 ring-steel/20", fill: "from-steel to-steel-light" },
-  { bar: "from-success to-[#6eb090]", wash: "from-success/[0.06]", icon: "bg-success/14 text-[#2b684d] ring-1 ring-success/25", fill: "from-success to-[#6eb090]" },
-  { bar: "from-amber to-[#e3b165]", wash: "from-amber/[0.07]", icon: "bg-amber/16 text-[#8a5b1d] ring-1 ring-amber/25", fill: "from-amber to-[#e3b165]" },
+  { bar: "from-blue-700 to-sky-400", wash: "from-blue-600/[0.07]", icon: "bg-blue-600/12 text-blue-700 ring-1 ring-blue-600/25", fill: "from-steel to-steel-light" },
+  { bar: "from-success to-[#34d399]", wash: "from-success/[0.06]", icon: "bg-success/14 text-[#047857] ring-1 ring-success/25", fill: "from-success to-[#34d399]" },
+  { bar: "from-amber to-[#fbbf24]", wash: "from-amber/[0.07]", icon: "bg-amber/16 text-[#a35a00] ring-1 ring-amber/25", fill: "from-amber to-[#fbbf24]" },
 ];
 
 export function MastersOverview() {
@@ -28,10 +28,10 @@ export function MastersOverview() {
         const inactiveTotal = allRecords.length - activeTotal;
 
         const kpis = [
-          { label: "Master Modules", value: visible.length, hint: "Available to your role", icon: Layers, bar: "from-graphite to-steel", wash: "from-steel/[0.06]", iconClass: "bg-steel/14 text-steel ring-1 ring-steel/20" },
+          { label: "Master Modules", value: visible.length, hint: "Available to your role", icon: Layers, bar: "from-blue-800 to-sky-500", wash: "from-blue-600/[0.07]", iconClass: "bg-blue-600/12 text-blue-700 ring-1 ring-blue-600/25" },
           { label: "Total Records", value: allRecords.length, hint: "Shared across ERP", icon: Database, bar: "from-copper to-copper-light", wash: "from-copper/[0.06]", iconClass: "bg-copper/14 text-copper-dark ring-1 ring-copper/20" },
-          { label: "Active Records", value: activeTotal, hint: allRecords.length ? `${Math.round((activeTotal / allRecords.length) * 100)}% active` : "Ready to configure", icon: CheckCircle2, bar: "from-success to-[#6eb090]", wash: "from-success/[0.06]", iconClass: "bg-success/14 text-[#2b684d] ring-1 ring-success/25" },
-          { label: "Inactive Records", value: inactiveTotal, hint: "Archived / paused entries", icon: PauseCircle, bar: "from-amber to-[#e3b165]", wash: "from-amber/[0.07]", iconClass: "bg-amber/16 text-[#8a5b1d] ring-1 ring-amber/25" },
+          { label: "Active Records", value: activeTotal, hint: allRecords.length ? `${Math.round((activeTotal / allRecords.length) * 100)}% active` : "Ready to configure", icon: CheckCircle2, bar: "from-success to-[#34d399]", wash: "from-success/[0.06]", iconClass: "bg-success/14 text-[#047857] ring-1 ring-success/25" },
+          { label: "Inactive Records", value: inactiveTotal, hint: "Archived / paused entries", icon: PauseCircle, bar: "from-amber to-[#fbbf24]", wash: "from-amber/[0.07]", iconClass: "bg-amber/16 text-[#a35a00] ring-1 ring-amber/25" },
         ];
 
         return (
@@ -95,7 +95,7 @@ export function MastersOverview() {
                               <strong className="text-[15px] font-bold text-charcoal">{records.length}</strong>{" "}
                               <span className="text-muted">records</span>
                             </span>
-                            <span className="font-semibold text-[#2b684d]">{active} active</span>
+                            <span className="font-semibold text-[#047857]">{active} active</span>
                           </div>
                           <div className="h-1.5 overflow-hidden rounded-full bg-line/80">
                             <div className={cn("h-full rounded-full bg-linear-to-r transition-all duration-500", accent.fill)} style={{ width: `${pct}%` }} />

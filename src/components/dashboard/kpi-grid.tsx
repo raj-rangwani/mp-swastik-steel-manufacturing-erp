@@ -86,7 +86,7 @@ export function KpiGrid({
           <SplitBar
             label={`${healthyMaterials} materials sufficiently stocked, ${rawMaterialStock.belowMinimumCount} to reorder`}
             segments={[
-              { value: healthyMaterials, color: "#93a7b3" },
+              { value: healthyMaterials, color: "#10b981" },
               { value: rawMaterialStock.belowMinimumCount, color: TONES.stock.color },
             ]}
           />

@@ -45,31 +45,31 @@ const TONE_MAP: Record<Tone, { bar: string; wash: string; icon: string; hover: s
     dot: "bg-copper",
   },
   steel: {
-    bar: "from-steel to-steel-light",
-    wash: "from-steel/[0.06]",
-    icon: "bg-steel/15 text-steel ring-1 ring-steel/20",
-    hover: "hover:border-steel-light/70 hover:shadow-steel",
+    bar: "from-blue-700 to-sky-400",
+    wash: "from-blue-600/[0.07]",
+    icon: "bg-blue-600/12 text-blue-700 ring-1 ring-blue-600/25",
+    hover: "hover:border-blue-400/70 hover:shadow-[0_14px_26px_-14px_rgb(37_99_235_/_0.45)]",
     value: "text-charcoal",
-    dot: "bg-steel",
+    dot: "bg-blue-600",
   },
   success: {
-    bar: "from-success to-[#6eb090]",
+    bar: "from-success to-[#34d399]",
     wash: "from-success/[0.07]",
-    icon: "bg-success/16 text-[#2b684d] ring-1 ring-success/25",
+    icon: "bg-success/16 text-[#047857] ring-1 ring-success/25",
     hover: "hover:border-success/55 hover:shadow-success",
-    value: "text-[#2b684d]",
+    value: "text-[#047857]",
     dot: "bg-success",
   },
   amber: {
-    bar: "from-amber to-[#e3b165]",
+    bar: "from-amber to-[#fbbf24]",
     wash: "from-amber/[0.08]",
-    icon: "bg-amber/18 text-[#8a5b1d] ring-1 ring-amber/25",
+    icon: "bg-amber/18 text-[#a35a00] ring-1 ring-amber/25",
     hover: "hover:border-amber/60 hover:shadow-amber",
-    value: "text-[#8a5b1d]",
+    value: "text-[#a35a00]",
     dot: "bg-amber",
   },
   critical: {
-    bar: "from-critical to-[#dc8a83]",
+    bar: "from-critical to-[#f87171]",
     wash: "from-critical/[0.08]",
     icon: "bg-critical/18 text-critical-dark ring-1 ring-critical/25",
     hover: "hover:border-critical/55 hover:shadow-critical",
@@ -456,8 +456,8 @@ function Ready({ data }: Erp) {
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold tabular-nums",
                     full
-                      ? "border-success/35 bg-success/10 text-[#2b684d]"
-                      : "border-amber/40 bg-amber/12 text-[#8a5b1d]",
+                      ? "border-success/35 bg-success/10 text-[#047857]"
+                      : "border-amber/40 bg-amber/12 text-[#a35a00]",
                   )}
                 >
                   {num(p.available)}
@@ -479,7 +479,7 @@ function Ready({ data }: Erp) {
                   <p
                     className={cn(
                       "text-xs font-bold",
-                      overdue ? "text-critical-dark" : soon ? "text-[#8a5b1d]" : "text-charcoal",
+                      overdue ? "text-critical-dark" : soon ? "text-[#a35a00]" : "text-charcoal",
                     )}
                   >
                     {formatDate(p.order.requiredDate)}

@@ -79,7 +79,7 @@ export function ProductionPipeline({ overview }: { overview: ProductionOverview 
               <p
                 className={cn(
                   "mt-2 rounded-md px-1.5 py-1 text-center text-[11px] font-medium tabular-nums",
-                  bottleneck ? "bg-amber/15 text-[#7d5620]" : "bg-canvas text-muted",
+                  bottleneck ? "bg-amber/15 text-[#945200]" : "bg-canvas text-muted",
                 )}
               >
                 {formatNumber(queues[index])} waiting

@@ -53,15 +53,15 @@ type StageRow = { order: WorkOrder; op: WorkOrderOperation; i: number };
 type MaterialRow = ReturnType<typeof materialReport>[number];
 type LossRow = { order: WorkOrder; entry: ProductionEntry };
 
-const PALETTE = ["#1d2934", "#c4743f", "#4e6878", "#3e8766", "#c98a32", "#8ba3b2", "#c05a52", "#e2a77c"];
+const PALETTE = ["#1d4ed8", "#d9700f", "#0d9488", "#7c3aed", "#ca8a04", "#db2777", "#0284c7", "#dc2626"];
 const STATUS_COLOR: Record<string, string> = {
-  completed: "#3e8766",
-  in_progress: "#c4743f",
-  ready_for_qc: "#4e6878",
+  completed: "#059669",
+  in_progress: "#7c3aed",
+  ready_for_qc: "#0d9488",
   planned: "#8ba3b2",
-  on_hold: "#c98a32",
+  on_hold: "#e08a0b",
   rework: "#d97706",
-  rejected: "#c05a52",
+  rejected: "#dc3f36",
   cancelled: "#cbd5dc",
 };
 const axisStyle = { tick: { fill: "#647480", fontSize: 11 }, tickLine: false, axisLine: false } as const;
@@ -106,11 +106,11 @@ function MfgReportKpi({
   tone: "steel" | "copper" | "success" | "amber" | "critical";
 }) {
   const s = {
-    steel: { bar: "from-graphite to-steel", wash: "from-steel/[0.06]", icon: "bg-steel/14 text-steel ring-1 ring-steel/20", text: "text-charcoal" },
+    steel: { bar: "from-blue-800 to-sky-500", wash: "from-blue-600/[0.07]", icon: "bg-blue-600/12 text-blue-700 ring-1 ring-blue-600/25", text: "text-charcoal" },
     copper: { bar: "from-copper to-copper-light", wash: "from-copper/[0.07]", icon: "bg-copper/15 text-copper-dark ring-1 ring-copper/20", text: "text-charcoal" },
-    success: { bar: "from-success to-[#6eb090]", wash: "from-success/[0.07]", icon: "bg-success/15 text-[#2b684d] ring-1 ring-success/25", text: "text-[#2b684d]" },
-    amber: { bar: "from-amber to-[#e3b165]", wash: "from-amber/[0.08]", icon: "bg-amber/18 text-[#8a5b1d] ring-1 ring-amber/25", text: "text-[#8a5b1d]" },
-    critical: { bar: "from-critical to-[#dc8a83]", wash: "from-critical/[0.08]", icon: "bg-critical/15 text-critical-dark ring-1 ring-critical/25", text: "text-critical-dark" },
+    success: { bar: "from-success to-[#34d399]", wash: "from-success/[0.07]", icon: "bg-success/15 text-[#047857] ring-1 ring-success/25", text: "text-[#047857]" },
+    amber: { bar: "from-amber to-[#fbbf24]", wash: "from-amber/[0.08]", icon: "bg-amber/18 text-[#a35a00] ring-1 ring-amber/25", text: "text-[#a35a00]" },
+    critical: { bar: "from-critical to-[#f87171]", wash: "from-critical/[0.08]", icon: "bg-critical/15 text-critical-dark ring-1 ring-critical/25", text: "text-critical-dark" },
   }[tone];
 
   return (
@@ -284,8 +284,8 @@ function Reports({ data, masters }: Erp) {
   })();
 
   const matSlices: Slice[] = [
-    { name: "Within Plan", value: matRows.filter((r) => r.material.used + r.material.scrap > 0 && r.variance <= 0).length, color: "#3e8766" },
-    { name: "Over-Plan Usage", value: matRows.filter((r) => r.material.used + r.material.scrap > 0 && r.variance > 0).length, color: "#c05a52" },
+    { name: "Within Plan", value: matRows.filter((r) => r.material.used + r.material.scrap > 0 && r.variance <= 0).length, color: "#059669" },
+    { name: "Over-Plan Usage", value: matRows.filter((r) => r.material.used + r.material.scrap > 0 && r.variance > 0).length, color: "#dc3f36" },
     { name: "Pending Usage", value: matRows.filter((r) => r.material.used + r.material.scrap === 0).length, color: "#8ba3b2" },
   ];
   const matBarData = [...matRows]
@@ -300,8 +300,8 @@ function Reports({ data, masters }: Erp) {
     }));
 
   const onTimeSlices: Slice[] = [
-    { name: "On Time", value: compRows.filter((v) => v.finishedOn <= v.order.dueDate).length, color: "#3e8766" },
-    { name: "Late", value: compRows.filter((v) => v.finishedOn > v.order.dueDate).length, color: "#c05a52" },
+    { name: "On Time", value: compRows.filter((v) => v.finishedOn <= v.order.dueDate).length, color: "#059669" },
+    { name: "Late", value: compRows.filter((v) => v.finishedOn > v.order.dueDate).length, color: "#dc3f36" },
   ];
   const compBarData = compRows.slice(0, 10).map((v) => ({
     name: v.order.number.replace("WO-", ""),
@@ -311,9 +311,9 @@ function Reports({ data, masters }: Erp) {
   }));
 
   const lossSlices: Slice[] = [
-    { name: "Rejected", value: lossRows.reduce((t, r) => t + r.entry.rejected, 0), color: "#c05a52" },
-    { name: "Sent to Rework", value: lossRows.reduce((t, r) => t + r.entry.rework, 0), color: "#c98a32" },
-    { name: "Recovered", value: lossRows.reduce((t, r) => t + r.entry.reworkDone, 0), color: "#3e8766" },
+    { name: "Rejected", value: lossRows.reduce((t, r) => t + r.entry.rejected, 0), color: "#dc3f36" },
+    { name: "Sent to Rework", value: lossRows.reduce((t, r) => t + r.entry.rework, 0), color: "#e08a0b" },
+    { name: "Recovered", value: lossRows.reduce((t, r) => t + r.entry.reworkDone, 0), color: "#059669" },
   ];
   const lossByStage = (() => {
     const map = new Map<string, { fullName: string; rejected: number; rework: number; recovered: number }>();
@@ -333,9 +333,9 @@ function Reports({ data, masters }: Erp) {
   const qcRejected = data.inspections.reduce((t, i) => t + i.rejected, 0);
   const qcPassRate = qcChecked > 0 ? Math.round((qcAccepted / qcChecked) * 100) : 0;
   const qcSlices: Slice[] = [
-    { name: "Accepted", value: qcAccepted, color: "#3e8766" },
-    { name: "Rework", value: qcRework, color: "#c98a32" },
-    { name: "Rejected", value: qcRejected, color: "#c05a52" },
+    { name: "Accepted", value: qcAccepted, color: "#059669" },
+    { name: "Rework", value: qcRework, color: "#e08a0b" },
+    { name: "Rejected", value: qcRejected, color: "#dc3f36" },
   ];
   const qcBarData = data.inspections.slice(0, 10).map((i) => ({
     name: i.number.replace("QC-", ""),
@@ -434,8 +434,8 @@ function Reports({ data, masters }: Erp) {
                         <YAxis allowDecimals={false} {...axisStyle} width={36} />
                         <Tooltip {...tooltipStyle} labelFormatter={(_, p) => p?.[0]?.payload?.fullName ?? ""} />
                         <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} iconType="circle" />
-                        <Bar dataKey="planned" name="Planned" fill="#4e6878" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
-                        <Bar dataKey="done" name="Completed" fill="#3e8766" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
+                        <Bar dataKey="planned" name="Planned" fill="#1d4ed8" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
+                        <Bar dataKey="done" name="Completed" fill="#059669" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -455,7 +455,7 @@ function Reports({ data, masters }: Erp) {
                 { key: "d", label: "Created", value: (v) => v.order.date, render: (v) => <span className="whitespace-nowrap text-muted">{formatDate(v.order.date)}</span> },
                 { key: "p", label: "Product", value: (v) => v.order.productName, render: (v) => <span className="font-semibold text-charcoal">{v.order.productName}</span> },
                 { key: "q", label: "Planned", value: (v) => v.order.quantity, align: "right" },
-                { key: "c", label: "Done", value: (v) => v.finished, align: "right", render: (v) => <span className="font-bold tabular-nums text-[#2b684d]">{num(v.finished)}</span> },
+                { key: "c", label: "Done", value: (v) => v.finished, align: "right", render: (v) => <span className="font-bold tabular-nums text-[#047857]">{num(v.finished)}</span> },
                 { key: "s", label: "Current Stage", value: (v) => v.stage, render: (v) => <span className="text-xs font-medium text-steel">{v.stage}</span> },
                 {
                   key: "due",
@@ -497,10 +497,10 @@ function Reports({ data, masters }: Erp) {
                           <YAxis type="category" dataKey="name" width={130} {...axisStyle} />
                           <Tooltip {...tooltipStyle} labelFormatter={(_, p) => p?.[0]?.payload?.fullName ?? ""} />
                           <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} iconType="circle" />
-                          <Bar dataKey="done" name="Done" stackId="a" fill="#3e8766" isAnimationActive={!reduced} />
-                          <Bar dataKey="waiting" name="Waiting" stackId="a" fill="#c4743f" isAnimationActive={!reduced} />
-                          <Bar dataKey="rework" name="Rework" stackId="a" fill="#c98a32" isAnimationActive={!reduced} />
-                          <Bar dataKey="rejected" name="Rejected" stackId="a" fill="#c05a52" radius={[0, 4, 4, 0]} isAnimationActive={!reduced} />
+                          <Bar dataKey="done" name="Done" stackId="a" fill="#059669" isAnimationActive={!reduced} />
+                          <Bar dataKey="waiting" name="Waiting" stackId="a" fill="#d9700f" isAnimationActive={!reduced} />
+                          <Bar dataKey="rework" name="Rework" stackId="a" fill="#e08a0b" isAnimationActive={!reduced} />
+                          <Bar dataKey="rejected" name="Rejected" stackId="a" fill="#dc3f36" radius={[0, 4, 4, 0]} isAnimationActive={!reduced} />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
@@ -528,9 +528,9 @@ function Reports({ data, masters }: Erp) {
                 { key: "p", label: "Product", value: (r) => r.order.productName, render: (r) => <span className="font-semibold text-charcoal">{r.order.productName}</span> },
                 { key: "s", label: "Stage", value: (r) => r.op.name, render: (r) => <span className="font-medium text-steel">{r.op.name}</span> },
                 { key: "q", label: "Planned", value: (r) => r.order.quantity, align: "right" },
-                { key: "c", label: "Done", value: (r) => r.op.completed, align: "right", render: (r) => <span className="font-bold text-[#2b684d]">{num(r.op.completed)}</span> },
+                { key: "c", label: "Done", value: (r) => r.op.completed, align: "right", render: (r) => <span className="font-bold text-[#047857]">{num(r.op.completed)}</span> },
                 { key: "j", label: "Rejected", value: (r) => r.op.rejected, align: "right", render: (r) => r.op.rejected > 0 ? <span className="font-bold text-critical-dark">{num(r.op.rejected)}</span> : <span className="text-muted">0</span> },
-                { key: "w", label: "Rework", value: (r) => r.op.rework, align: "right", render: (r) => r.op.rework > 0 ? <span className="font-bold text-[#8a5b1d]">{num(r.op.rework)}</span> : <span className="text-muted">0</span> },
+                { key: "w", label: "Rework", value: (r) => r.op.rework, align: "right", render: (r) => r.op.rework > 0 ? <span className="font-bold text-[#a35a00]">{num(r.op.rework)}</span> : <span className="text-muted">0</span> },
                 { key: "pend", label: "Waiting", value: (r) => (currentIndex(r.order) === -1 ? 0 : pendingAt(r.order, r.i)), align: "right" },
                 { key: "st", label: "Status", value: (r) => statusLabel(r.op.status), render: (r) => <StatusPill status={r.op.status} /> },
               ]}
@@ -563,9 +563,9 @@ function Reports({ data, masters }: Erp) {
                         <YAxis {...axisStyle} width={44} />
                         <Tooltip {...tooltipStyle} labelFormatter={(_, p) => p?.[0]?.payload?.fullName ?? ""} />
                         <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} iconType="circle" />
-                        <Bar dataKey="planned" name="Planned" fill="#4e6878" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
-                        <Bar dataKey="issued" name="Issued" fill="#c4743f" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
-                        <Bar dataKey="used" name="Used" fill="#3e8766" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+                        <Bar dataKey="planned" name="Planned" fill="#1d4ed8" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+                        <Bar dataKey="issued" name="Issued" fill="#d9700f" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+                        <Bar dataKey="used" name="Used" fill="#059669" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -590,14 +590,14 @@ function Reports({ data, masters }: Erp) {
                 { key: "iss", label: "Issued", value: (r) => r.material.issued, align: "right", render: (r) => <span className="font-semibold text-copper-dark">{num(r.material.issued)}</span> },
                 { key: "ret", label: "Returned", value: (r) => r.material.returned, align: "right" },
                 { key: "used", label: "Used", value: (r) => r.material.used, align: "right" },
-                { key: "scr", label: "Scrap", value: (r) => r.material.scrap, align: "right", render: (r) => r.material.scrap > 0 ? <span className="font-bold text-[#8a5b1d]">{num(r.material.scrap)}</span> : <span className="text-muted">0</span> },
+                { key: "scr", label: "Scrap", value: (r) => r.material.scrap, align: "right", render: (r) => r.material.scrap > 0 ? <span className="font-bold text-[#a35a00]">{num(r.material.scrap)}</span> : <span className="text-muted">0</span> },
                 {
                   key: "var",
                   label: "Variance",
                   value: (r) => (r.material.used + r.material.scrap > 0 ? r.variance : 0),
                   render: (r) =>
                     r.material.used + r.material.scrap > 0 ? (
-                      <span className={cn("inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums", r.variance > 0 ? "bg-critical/10 text-critical-dark" : "bg-success/12 text-[#2b684d]")}>
+                      <span className={cn("inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums", r.variance > 0 ? "bg-critical/10 text-critical-dark" : "bg-success/12 text-[#047857]")}>
                         {r.variance > 0 ? "+" : ""}
                         {num(r.variance)}
                       </span>
@@ -639,8 +639,8 @@ function Reports({ data, masters }: Erp) {
                         <YAxis allowDecimals={false} {...axisStyle} width={36} />
                         <Tooltip {...tooltipStyle} labelFormatter={(_, p) => p?.[0]?.payload?.fullName ?? ""} />
                         <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} iconType="circle" />
-                        <Bar dataKey="planned" name="Planned" fill="#4e6878" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
-                        <Bar dataKey="built" name="Built" fill="#3e8766" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
+                        <Bar dataKey="planned" name="Planned" fill="#1d4ed8" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
+                        <Bar dataKey="built" name="Built" fill="#059669" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -659,7 +659,7 @@ function Reports({ data, masters }: Erp) {
                 { key: "n", label: "Work Order", value: (v) => v.order.number, render: (v) => number(v.order) },
                 { key: "p", label: "Product", value: (v) => v.order.productName, render: (v) => <span className="font-semibold text-charcoal">{v.order.productName}</span> },
                 { key: "q", label: "Planned", value: (v) => v.order.quantity, align: "right" },
-                { key: "c", label: "Completed", value: (v) => finishedUnits(v.order), align: "right", render: (v) => <span className="font-bold text-[#2b684d]">{num(finishedUnits(v.order))}</span> },
+                { key: "c", label: "Completed", value: (v) => finishedUnits(v.order), align: "right", render: (v) => <span className="font-bold text-[#047857]">{num(finishedUnits(v.order))}</span> },
                 { key: "j", label: "Rejected", value: (v) => v.order.operations.reduce((t, o) => t + o.rejected, 0), align: "right" },
                 { key: "f", label: "Finished On", value: (v) => v.finishedOn, render: (v) => formatDate(v.finishedOn) },
                 { key: "due", label: "Target Date", value: (v) => v.order.dueDate, render: (v) => formatDate(v.order.dueDate) },
@@ -669,7 +669,7 @@ function Reports({ data, masters }: Erp) {
                   value: (v) => (v.finishedOn <= v.order.dueDate ? "Yes" : "No"),
                   render: (v) =>
                     v.finishedOn <= v.order.dueDate ? (
-                      <span className="inline-flex rounded-full bg-success/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#2b684d]">On Time</span>
+                      <span className="inline-flex rounded-full bg-success/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#047857]">On Time</span>
                     ) : (
                       <span className="inline-flex rounded-full bg-critical/10 px-2.5 py-0.5 text-[11px] font-semibold text-critical-dark">Late</span>
                     ),
@@ -707,9 +707,9 @@ function Reports({ data, masters }: Erp) {
                         <YAxis allowDecimals={false} {...axisStyle} width={36} />
                         <Tooltip {...tooltipStyle} labelFormatter={(_, p) => p?.[0]?.payload?.fullName ?? ""} />
                         <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} iconType="circle" />
-                        <Bar dataKey="rejected" name="Rejected" fill="#c05a52" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
-                        <Bar dataKey="rework" name="To Rework" fill="#c98a32" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
-                        <Bar dataKey="recovered" name="Recovered" fill="#3e8766" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+                        <Bar dataKey="rejected" name="Rejected" fill="#dc3f36" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+                        <Bar dataKey="rework" name="To Rework" fill="#e08a0b" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+                        <Bar dataKey="recovered" name="Recovered" fill="#059669" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -730,8 +730,8 @@ function Reports({ data, masters }: Erp) {
                 { key: "p", label: "Product", value: (r) => r.order.productName, render: (r) => <span className="font-semibold text-charcoal">{r.order.productName}</span> },
                 { key: "s", label: "Stage", value: (r) => r.entry.operationName },
                 { key: "j", label: "Rejected", value: (r) => r.entry.rejected, align: "right", render: (r) => r.entry.rejected > 0 ? <span className="font-bold text-critical-dark">{num(r.entry.rejected)}</span> : <span className="text-muted">0</span> },
-                { key: "w", label: "To Rework", value: (r) => r.entry.rework, align: "right", render: (r) => r.entry.rework > 0 ? <span className="font-bold text-[#8a5b1d]">{num(r.entry.rework)}</span> : <span className="text-muted">0</span> },
-                { key: "wd", label: "Reworked", value: (r) => r.entry.reworkDone, align: "right", render: (r) => r.entry.reworkDone > 0 ? <span className="font-bold text-[#2b684d]">{num(r.entry.reworkDone)}</span> : <span className="text-muted">0</span> },
+                { key: "w", label: "To Rework", value: (r) => r.entry.rework, align: "right", render: (r) => r.entry.rework > 0 ? <span className="font-bold text-[#a35a00]">{num(r.entry.rework)}</span> : <span className="text-muted">0</span> },
+                { key: "wd", label: "Reworked", value: (r) => r.entry.reworkDone, align: "right", render: (r) => r.entry.reworkDone > 0 ? <span className="font-bold text-[#047857]">{num(r.entry.reworkDone)}</span> : <span className="text-muted">0</span> },
                 {
                   key: "scrap",
                   label: "Material Scrap",
@@ -768,13 +768,13 @@ function Reports({ data, masters }: Erp) {
                     <p className="text-[11px] font-bold uppercase tracking-wider text-muted">First-Pass Quality Yield</p>
                     <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-canvas ring-1 ring-line/60">
                       <div
-                        className="h-full rounded-full bg-linear-to-r from-success to-[#6eb090] transition-all duration-700"
+                        className="h-full rounded-full bg-linear-to-r from-success to-[#34d399] transition-all duration-700"
                         style={{ width: `${qcPassRate}%` }}
                       />
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-bold leading-none tabular-nums text-[#2b684d]">{qcPassRate}%</p>
+                    <p className="text-2xl font-bold leading-none tabular-nums text-[#047857]">{qcPassRate}%</p>
                     <p className="mt-0.5 text-[11px] text-muted tabular-nums">
                       {num(qcAccepted)} of {num(qcChecked)} units passed
                     </p>
@@ -794,10 +794,10 @@ function Reports({ data, masters }: Erp) {
                           <YAxis allowDecimals={false} {...axisStyle} width={36} />
                           <Tooltip {...tooltipStyle} labelFormatter={(_, p) => p?.[0]?.payload?.fullName ?? ""} />
                           <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} iconType="circle" />
-                          <Bar dataKey="checked" name="Checked" fill="#4e6878" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
-                          <Bar dataKey="accepted" name="Accepted" fill="#3e8766" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
-                          <Bar dataKey="rework" name="Rework" fill="#c98a32" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
-                          <Bar dataKey="rejected" name="Rejected" fill="#c05a52" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+                          <Bar dataKey="checked" name="Checked" fill="#1d4ed8" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+                          <Bar dataKey="accepted" name="Accepted" fill="#059669" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+                          <Bar dataKey="rework" name="Rework" fill="#e08a0b" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
+                          <Bar dataKey="rejected" name="Rejected" fill="#dc3f36" radius={[4, 4, 0, 0]} isAnimationActive={!reduced} />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
@@ -815,8 +815,8 @@ function Reports({ data, masters }: Erp) {
               filters={[{ label: "Product", value: (i: Inspection) => i.productId, options: options(masters.products) }]}
               footer={(shown) => (
                 <p className="flex flex-wrap gap-x-5 gap-y-1 text-xs tabular-nums">
-                  <span className="text-[#2b684d]">Accepted: <strong>{shown.reduce((t, i) => t + i.accepted, 0)}</strong></span>
-                  <span className="text-[#8a5b1d]">Rework: <strong>{shown.reduce((t, i) => t + i.rework, 0)}</strong></span>
+                  <span className="text-[#047857]">Accepted: <strong>{shown.reduce((t, i) => t + i.accepted, 0)}</strong></span>
+                  <span className="text-[#a35a00]">Rework: <strong>{shown.reduce((t, i) => t + i.rework, 0)}</strong></span>
                   <span className="text-critical-dark">Rejected: <strong>{shown.reduce((t, i) => t + i.rejected, 0)}</strong></span>
                 </p>
               )}
@@ -836,8 +836,8 @@ function Reports({ data, masters }: Erp) {
                 { key: "p", label: "Product", value: (i) => i.productName, render: (i) => <span className="font-semibold text-charcoal">{i.productName}</span> },
                 { key: "by", label: "Inspector", value: (i) => nameIn(masters.employees, i.inspectorId) },
                 { key: "q", label: "Checked", value: (i) => i.inspected, align: "right" },
-                { key: "a", label: "Accepted", value: (i) => i.accepted, align: "right", render: (i) => <span className="font-bold text-[#2b684d]">{num(i.accepted)}</span> },
-                { key: "rw", label: "Rework", value: (i) => i.rework, align: "right", render: (i) => i.rework > 0 ? <span className="font-bold text-[#8a5b1d]">{num(i.rework)}</span> : <span className="text-muted">0</span> },
+                { key: "a", label: "Accepted", value: (i) => i.accepted, align: "right", render: (i) => <span className="font-bold text-[#047857]">{num(i.accepted)}</span> },
+                { key: "rw", label: "Rework", value: (i) => i.rework, align: "right", render: (i) => i.rework > 0 ? <span className="font-bold text-[#a35a00]">{num(i.rework)}</span> : <span className="text-muted">0</span> },
                 { key: "rj", label: "Rejected", value: (i) => i.rejected, align: "right", render: (i) => i.rejected > 0 ? <span className="font-bold text-critical-dark">{num(i.rejected)}</span> : <span className="text-muted">0</span> },
                 { key: "why", label: "Reason", value: (i) => [i.reworkReason && `Rework: ${i.reworkReason}`, i.rejectReason && `Rejected: ${i.rejectReason}`].filter(Boolean).join("; ") || "—" },
               ]}

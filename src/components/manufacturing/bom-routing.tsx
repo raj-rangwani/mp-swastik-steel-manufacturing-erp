@@ -280,11 +280,11 @@ function BomDrawer({ erp: { masters }, bom, productId: initial, onClose, onSwitc
                     {material && (
                       <p className="shrink-0 text-[11px]">
                         {!row.rate.trim() ? (
-                          <span className="inline-flex rounded-full bg-amber/15 px-2 py-0.5 font-semibold text-[#8a5b1d]">
+                          <span className="inline-flex rounded-full bg-amber/15 px-2 py-0.5 font-semibold text-[#a35a00]">
                             Quantity rule not set
                           </span>
                         ) : each ? (
-                          <span className="inline-flex rounded-full bg-success/12 px-2 py-0.5 font-semibold text-[#2b684d]">
+                          <span className="inline-flex rounded-full bg-success/12 px-2 py-0.5 font-semibold text-[#047857]">
                             {each} {unit} / product
                           </span>
                         ) : (
@@ -527,9 +527,9 @@ function Page(erp: Erp) {
   const coveredProducts = new Set(data.boms.filter((b) => b.status === "active").map((b) => b.productId)).size;
 
   const stats = [
-    { label: "Active BOMs", value: activeBoms, hint: "Ready for work orders", icon: CheckCircle2, bar: "from-success to-[#6eb090]", wash: "from-success/[0.07]", iconClass: "bg-success/15 text-[#2b684d] ring-1 ring-success/25" },
-    { label: "Draft BOMs", value: draftBoms, hint: "Pending activation", icon: Clock, bar: "from-amber to-[#e3b165]", wash: "from-amber/[0.08]", iconClass: "bg-amber/18 text-[#8a5b1d] ring-1 ring-amber/25" },
-    { label: "Active Routings", value: activeRoutings, hint: "Shop-floor templates", icon: Route, bar: "from-steel to-steel-light", wash: "from-steel/[0.07]", iconClass: "bg-steel/15 text-steel ring-1 ring-steel/20" },
+    { label: "Active BOMs", value: activeBoms, hint: "Ready for work orders", icon: CheckCircle2, bar: "from-success to-[#34d399]", wash: "from-success/[0.07]", iconClass: "bg-success/15 text-[#047857] ring-1 ring-success/25" },
+    { label: "Draft BOMs", value: draftBoms, hint: "Pending activation", icon: Clock, bar: "from-amber to-[#fbbf24]", wash: "from-amber/[0.08]", iconClass: "bg-amber/18 text-[#a35a00] ring-1 ring-amber/25" },
+    { label: "Active Routings", value: activeRoutings, hint: "Shop-floor templates", icon: Route, bar: "from-blue-700 to-sky-400", wash: "from-blue-600/[0.08]", iconClass: "bg-steel/15 text-steel ring-1 ring-steel/20" },
     { label: "Products Covered", value: coveredProducts, hint: `of ${masters.products.filter((p) => p.status === "active").length} active products`, icon: Layers, bar: "from-copper to-copper-light", wash: "from-copper/[0.07]", iconClass: "bg-copper/15 text-copper-dark ring-1 ring-copper/20" },
   ];
 

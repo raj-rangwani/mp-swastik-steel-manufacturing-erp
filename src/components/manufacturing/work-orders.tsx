@@ -151,7 +151,7 @@ export function WorkOrderDrawer({ erp: { data, masters }, existing, productId: i
       </div>
 
       {product && boms.length === 0 && (
-        <p className="flex items-start gap-2 rounded-xl border border-amber/45 bg-amber/10 px-3 py-2.5 text-xs text-[#7d5620]">
+        <p className="flex items-start gap-2 rounded-xl border border-amber/45 bg-amber/10 px-3 py-2.5 text-xs text-[#945200]">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <span>
             {product.name} has no active BOM.{" "}
@@ -162,7 +162,7 @@ export function WorkOrderDrawer({ erp: { data, masters }, existing, productId: i
         </p>
       )}
       {product && routings.length === 0 && (
-        <p className="flex items-start gap-2 rounded-xl border border-amber/45 bg-amber/10 px-3 py-2.5 text-xs text-[#7d5620]">
+        <p className="flex items-start gap-2 rounded-xl border border-amber/45 bg-amber/10 px-3 py-2.5 text-xs text-[#945200]">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <span>
             There is no routing yet.{" "}
@@ -180,7 +180,7 @@ export function WorkOrderDrawer({ erp: { data, masters }, existing, productId: i
       )}
 
       {bom && routingId && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-success/25 bg-success/[0.07] px-3 py-2 text-xs text-[#2b684d]">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-success/25 bg-success/[0.07] px-3 py-2 text-xs text-[#047857]">
           <CheckCircle2 className="size-4 shrink-0" />
           <span>
             Auto-linked: <strong>{bom.number} v{bom.version}</strong> ·{" "}
@@ -231,7 +231,7 @@ export function WorkOrderDrawer({ erp: { data, masters }, existing, productId: i
                       className={
                         short > 0
                           ? "rounded-full bg-critical/10 px-2 py-0.5 text-[10.5px] font-semibold text-critical-dark"
-                          : "rounded-full bg-success/12 px-2 py-0.5 text-[10.5px] font-semibold text-[#2b684d]"
+                          : "rounded-full bg-success/12 px-2 py-0.5 text-[10.5px] font-semibold text-[#047857]"
                       }
                     >
                       {short > 0 ? `Short ${num(short)}` : `${num(available)} in stock`}

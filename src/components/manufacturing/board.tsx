@@ -75,10 +75,10 @@ function initials(name: string) {
 }
 
 function accentFor(view: OrderView) {
-  if (view.delayed) return { color: "#c05a52", track: "#f3d8d5", edge: "border-l-critical", iconBg: "bg-critical/10 text-critical-dark" };
-  if (view.status === "on_hold") return { color: "#c98a32", track: "#f2e2c6", edge: "border-l-amber", iconBg: "bg-amber/12 text-[#8a5b1d]" };
-  if (view.status === "ready_for_qc") return { color: "#3e8766", track: "#d2e7dc", edge: "border-l-success", iconBg: "bg-success/12 text-[#2b684d]" };
-  if (view.status === "in_progress") return { color: "#4e6878", track: "#dce5eb", edge: "border-l-steel", iconBg: "bg-steel/12 text-steel" };
+  if (view.delayed) return { color: "#dc3f36", track: "#f3d8d5", edge: "border-l-critical", iconBg: "bg-critical/10 text-critical-dark" };
+  if (view.status === "on_hold") return { color: "#e08a0b", track: "#f2e2c6", edge: "border-l-amber", iconBg: "bg-amber/12 text-[#a35a00]" };
+  if (view.status === "ready_for_qc") return { color: "#059669", track: "#d2e7dc", edge: "border-l-success", iconBg: "bg-success/12 text-[#047857]" };
+  if (view.status === "in_progress") return { color: "#7c3aed", track: "#e9defc", edge: "border-l-violet-600", iconBg: "bg-violet-600/12 text-violet-700" };
   return { color: "#c4743f", track: "#f2e0d2", edge: "border-l-copper", iconBg: "bg-copper/10 text-copper-dark" };
 }
 
@@ -254,7 +254,7 @@ function JobRow({ erp, view, stepNumber, index }: { erp: Erp; view: OrderView; s
             )}
           </p>
           {view.status === "ready_for_qc" && (
-            <p className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2b684d]">
+            <p className="inline-flex items-center gap-1 text-[11px] font-bold text-[#047857]">
               <ClipboardCheck className="size-3" />
               {num(qcPosition(erp.data, order).awaiting)} units awaiting QC
             </p>
@@ -291,7 +291,7 @@ function ReworkRow({ erp, inspection, index }: { erp: Erp; inspection: Inspectio
       className="grid animate-rise gap-4 border-l-[3.5px] border-l-amber bg-amber/[0.04] px-5 py-4 xl:grid-cols-[minmax(16rem,1.45fr)_1fr_auto] xl:items-center"
     >
       <div className="flex min-w-0 items-start gap-3.5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-amber/15 text-[#8a5b1d]">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-amber/15 text-[#a35a00]">
           <RefreshCcw className="size-5" />
         </span>
         <div className="min-w-0">
@@ -306,7 +306,7 @@ function ReworkRow({ erp, inspection, index }: { erp: Erp; inspection: Inspectio
             <StatusPill status="rework" />
           </div>
           <p className="mt-1 truncate text-[15px] font-bold text-charcoal">{inspection.productName}</p>
-          <p className="mt-0.5 text-xs text-[#8a5b1d]">
+          <p className="mt-0.5 text-xs text-[#a35a00]">
             {num(reworkLeft(inspection))} {inspection.unit} to rework at <strong>{inspection.reworkOperationName}</strong>
           </p>
         </div>

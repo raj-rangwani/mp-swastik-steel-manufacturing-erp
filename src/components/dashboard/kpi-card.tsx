@@ -6,42 +6,42 @@ export interface Change {
   percent: number;
 }
 
-/** Cards are tinted by business area, not one colour per metric. */
+/** One clear colour per business area. */
 export const TONES = {
   commercial: {
-    color: "#c4743f",
-    bar: "bg-linear-to-r from-copper to-copper-light",
-    icon: "bg-linear-to-br from-copper/18 to-copper/6 text-copper-dark ring-1 ring-copper/20",
-    glow: "hover:border-copper-light/70 hover:shadow-[0_14px_28px_-12px_rgb(196_116_63_/_0.42)]",
-    wash: "from-copper/[0.06]",
+    color: "#059669",
+    bar: "bg-linear-to-r from-emerald-700 to-emerald-400",
+    icon: "bg-linear-to-br from-emerald-500 to-emerald-700 text-white",
+    glow: "hover:border-black/10 hover:shadow-[0_14px_28px_-12px_rgb(5_150_105_/_0.5)]",
+    wash: "from-emerald-500/[0.10]",
   },
   stock: {
-    color: "#c98a32",
-    bar: "bg-linear-to-r from-amber to-[#e3b165]",
-    icon: "bg-linear-to-br from-amber/20 to-amber/6 text-[#8a5b1d] ring-1 ring-amber/25",
-    glow: "hover:border-amber/60 hover:shadow-amber",
-    wash: "from-amber/[0.07]",
+    color: "#e08a0b",
+    bar: "bg-linear-to-r from-orange-600 to-amber-400",
+    icon: "bg-linear-to-br from-amber-500 to-orange-600 text-white",
+    glow: "hover:border-black/10 hover:shadow-[0_14px_28px_-12px_rgb(234_88_12_/_0.5)]",
+    wash: "from-amber-500/[0.11]",
   },
   production: {
-    color: "#4e6878",
-    bar: "bg-linear-to-r from-steel to-steel-light",
-    icon: "bg-linear-to-br from-steel/18 to-steel/6 text-steel ring-1 ring-steel/20",
-    glow: "hover:border-steel-light/70 hover:shadow-steel",
-    wash: "from-steel/[0.06]",
+    color: "#7c3aed",
+    bar: "bg-linear-to-r from-violet-800 to-violet-400",
+    icon: "bg-linear-to-br from-violet-500 to-violet-800 text-white",
+    glow: "hover:border-black/10 hover:shadow-[0_14px_28px_-12px_rgb(124_58_237_/_0.5)]",
+    wash: "from-violet-500/[0.10]",
   },
   fulfilment: {
-    color: "#3e8766",
-    bar: "bg-linear-to-r from-success to-[#6eb090]",
-    icon: "bg-linear-to-br from-success/18 to-success/6 text-[#2f6b50] ring-1 ring-success/25",
-    glow: "hover:border-success/55 hover:shadow-success",
-    wash: "from-success/[0.06]",
+    color: "#0d9488",
+    bar: "bg-linear-to-r from-teal-700 to-teal-400",
+    icon: "bg-linear-to-br from-teal-500 to-teal-700 text-white",
+    glow: "hover:border-black/10 hover:shadow-[0_14px_28px_-12px_rgb(13_148_136_/_0.5)]",
+    wash: "from-teal-500/[0.10]",
   },
   receivable: {
-    color: "#c05a52",
-    bar: "bg-linear-to-r from-critical to-[#dc8a83]",
-    icon: "bg-linear-to-br from-critical/18 to-critical/6 text-critical-dark ring-1 ring-critical/25",
-    glow: "hover:border-critical/55 hover:shadow-critical",
-    wash: "from-critical/[0.06]",
+    color: "#dc2626",
+    bar: "bg-linear-to-r from-red-700 to-rose-400",
+    icon: "bg-linear-to-br from-red-500 to-red-700 text-white",
+    glow: "hover:border-black/10 hover:shadow-[0_14px_28px_-12px_rgb(220_38_38_/_0.5)]",
+    wash: "from-red-500/[0.09]",
   },
 } as const;
 

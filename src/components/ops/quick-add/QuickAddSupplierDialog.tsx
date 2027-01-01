@@ -274,7 +274,7 @@ function SupplierFormBody({
             className={cn(
               "flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-[13px] animate-fade",
               banner.kind === "success"
-                ? "border-success/30 bg-success/10 text-[#3d6652]"
+                ? "border-success/30 bg-success/10 text-[#047857]"
                 : "border-critical/35 bg-critical/10 text-critical-dark",
             )}
           >

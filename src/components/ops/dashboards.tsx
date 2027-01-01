@@ -48,7 +48,7 @@ import { PurchaseDashboard as PurchaseDashboardView } from "./purchase-dashboard
 import { RequestMaterialModal } from "./request-material-modal";
 import { SourceLink, TYPE_LABELS } from "./stock-pages";
 
-const PALETTE = ["#1d2934", "#c4743f", "#4e6878", "#e2a77c", "#3e8766", "#8ba3b2", "#c98a32", "#c05a52"];
+const PALETTE = ["#1d4ed8", "#d9700f", "#0d9488", "#7c3aed", "#ca8a04", "#db2777", "#0284c7", "#dc2626"];
 const shortAxis = (v: number) =>
   v >= 1e7 ? `${+(v / 1e7).toFixed(1)}Cr` : v >= 1e5 ? `${+(v / 1e5).toFixed(1)}L` : v >= 1000 ? `${+(v / 1000).toFixed(0)}k` : String(v);
 const axisStyle = { tick: { fill: "#647480", fontSize: 11 }, tickLine: false, axisLine: false } as const;
@@ -97,10 +97,10 @@ function InvKpi({
 }) {
   const styles = {
     copper: { bar: "from-copper to-copper-light", wash: "from-copper/[0.07]", icon: "bg-copper/15 text-copper-dark ring-1 ring-copper/20", hover: "hover:border-copper-light/70 hover:shadow-[0_14px_26px_-14px_rgb(196_116_63_/_0.42)]", text: "text-charcoal" },
-    steel: { bar: "from-steel to-steel-light", wash: "from-steel/[0.07]", icon: "bg-steel/15 text-steel ring-1 ring-steel/20", hover: "hover:border-steel-light/70 hover:shadow-steel", text: "text-charcoal" },
-    amber: { bar: "from-amber to-[#e3b165]", wash: "from-amber/[0.09]", icon: "bg-amber/18 text-[#8a5b1d] ring-1 ring-amber/25", hover: "hover:border-amber/60 hover:shadow-amber", text: "text-[#8a5b1d]" },
-    critical: { bar: "from-critical to-[#dc8a83]", wash: "from-critical/[0.08]", icon: "bg-critical/15 text-critical-dark ring-1 ring-critical/25", hover: "hover:border-critical/60 hover:shadow-critical", text: "text-critical-dark" },
-    success: { bar: "from-success to-[#6eb090]", wash: "from-success/[0.07]", icon: "bg-success/16 text-[#2b684d] ring-1 ring-success/25", hover: "hover:border-success/55 hover:shadow-success", text: "text-[#2b684d]" },
+    steel: { bar: "from-blue-700 to-sky-400", wash: "from-blue-600/[0.08]", icon: "bg-blue-600/12 text-blue-700 ring-1 ring-blue-600/25", hover: "hover:border-blue-400/70 hover:shadow-[0_14px_26px_-14px_rgb(37_99_235_/_0.45)]", text: "text-charcoal" },
+    amber: { bar: "from-amber to-[#fbbf24]", wash: "from-amber/[0.09]", icon: "bg-amber/18 text-[#a35a00] ring-1 ring-amber/25", hover: "hover:border-amber/60 hover:shadow-amber", text: "text-[#a35a00]" },
+    critical: { bar: "from-critical to-[#f87171]", wash: "from-critical/[0.08]", icon: "bg-critical/15 text-critical-dark ring-1 ring-critical/25", hover: "hover:border-critical/60 hover:shadow-critical", text: "text-critical-dark" },
+    success: { bar: "from-success to-[#34d399]", wash: "from-success/[0.07]", icon: "bg-success/16 text-[#047857] ring-1 ring-success/25", hover: "hover:border-success/55 hover:shadow-success", text: "text-[#047857]" },
   }[tone];
 
   return (
@@ -323,8 +323,8 @@ function Inventory(erp: Erp) {
           {/* Compact 3-stat strip */}
           <div className="mb-3 grid grid-cols-3 gap-2 text-xs">
             <div className="rounded-xl border border-success/20 bg-success/[0.06] px-3 py-2">
-              <p className="text-[10.5px] font-medium text-[#2b684d]">Total IN</p>
-              <p className="mt-0.5 font-bold tabular-nums text-[#2b684d]">{rupees0(totalIn)}</p>
+              <p className="text-[10.5px] font-medium text-[#047857]">Total IN</p>
+              <p className="mt-0.5 font-bold tabular-nums text-[#047857]">{rupees0(totalIn)}</p>
             </div>
             <div className="rounded-xl border border-copper/25 bg-copper/[0.06] px-3 py-2">
               <p className="text-[10.5px] font-medium text-copper-dark">Total OUT</p>
@@ -332,7 +332,7 @@ function Inventory(erp: Erp) {
             </div>
             <div className="rounded-xl border border-line bg-canvas/60 px-3 py-2">
               <p className="text-[10.5px] font-medium text-muted">Net Change</p>
-              <p className={cn("mt-0.5 font-bold tabular-nums", totalIn - totalOut >= 0 ? "text-[#2b684d]" : "text-critical-dark")}>
+              <p className={cn("mt-0.5 font-bold tabular-nums", totalIn - totalOut >= 0 ? "text-[#047857]" : "text-critical-dark")}>
                 {totalIn - totalOut >= 0 ? "+" : "−"}
                 {rupees0(Math.abs(totalIn - totalOut))}
               </p>
@@ -345,12 +345,12 @@ function Inventory(erp: Erp) {
                 <AreaChart data={a.months} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="invInGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3e8766" stopOpacity={0.28} />
-                      <stop offset="100%" stopColor="#3e8766" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#059669" stopOpacity={0.28} />
+                      <stop offset="100%" stopColor="#059669" stopOpacity={0.02} />
                     </linearGradient>
                     <linearGradient id="invOutGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#c4743f" stopOpacity={0.28} />
-                      <stop offset="100%" stopColor="#c4743f" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#d9700f" stopOpacity={0.28} />
+                      <stop offset="100%" stopColor="#d9700f" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid stroke="#dfe6ec" strokeDasharray="3 3" vertical={false} />
@@ -361,8 +361,8 @@ function Inventory(erp: Erp) {
                     labelFormatter={(m) => formatMonth(String(m))}
                     formatter={(v, name) => [formatMoney(Number(v)), name === "in" ? "Stock IN" : "Stock OUT"]}
                   />
-                  <Area type="monotone" dataKey="in" stroke="#3e8766" strokeWidth={2.2} fill="url(#invInGrad)" isAnimationActive={!reduced} />
-                  <Area type="monotone" dataKey="out" stroke="#c4743f" strokeWidth={2.2} fill="url(#invOutGrad)" isAnimationActive={!reduced} />
+                  <Area type="monotone" dataKey="in" stroke="#059669" strokeWidth={2.2} fill="url(#invInGrad)" isAnimationActive={!reduced} />
+                  <Area type="monotone" dataKey="out" stroke="#d9700f" strokeWidth={2.2} fill="url(#invOutGrad)" isAnimationActive={!reduced} />
                 </AreaChart>
               ) : (
                 <BarChart data={a.months} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
@@ -374,8 +374,8 @@ function Inventory(erp: Erp) {
                     labelFormatter={(m) => formatMonth(String(m))}
                     formatter={(v, name) => [formatMoney(Number(v)), name === "in" ? "Stock IN" : "Stock OUT"]}
                   />
-                  <Bar dataKey="in" fill="#3e8766" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
-                  <Bar dataKey="out" fill="#c4743f" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
+                  <Bar dataKey="in" fill="#059669" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
+                  <Bar dataKey="out" fill="#d9700f" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
                 </BarChart>
               )}
             </ResponsiveContainer>
@@ -453,7 +453,7 @@ function Inventory(erp: Erp) {
                         <span
                           className={cn(
                             "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
-                            inc ? "bg-success/12 text-[#2b684d]" : "bg-copper/12 text-copper-dark",
+                            inc ? "bg-success/12 text-[#047857]" : "bg-copper/12 text-copper-dark",
                           )}
                         >
                           {inc ? <ArrowDownLeft className="size-3" /> : <ArrowUpRight className="size-3" />}
@@ -462,7 +462,7 @@ function Inventory(erp: Erp) {
                       </td>
                       <td className="px-3 py-2.5">{material(m.materialId)}</td>
                       <td className="whitespace-nowrap px-3 py-2.5 text-right font-bold tabular-nums">
-                        <span className={inc ? "text-[#2b684d]" : "text-critical-dark"}>
+                        <span className={inc ? "text-[#047857]" : "text-critical-dark"}>
                           {inc ? "+" : "−"}
                           {num(Math.abs(m.quantity))} {m.unit}
                         </span>

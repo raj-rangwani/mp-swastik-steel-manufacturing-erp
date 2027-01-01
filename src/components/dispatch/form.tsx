@@ -142,7 +142,7 @@ function Editor({ erp: { data, masters }, order, existing, onSaved }: { erp: Erp
               <MapPin className="size-3" /> Delivery address
             </p>
             <p className="mt-0.5">{(siteChanged && site ? addressText(site) : order.siteAddress) || "—"}</p>
-            {siteChanged && <p className="mt-0.5 font-semibold text-[#7d5620]">Differs from the sales order</p>}
+            {siteChanged && <p className="mt-0.5 font-semibold text-[#945200]">Differs from the sales order</p>}
           </div>
         </div>
       </SectionCard>

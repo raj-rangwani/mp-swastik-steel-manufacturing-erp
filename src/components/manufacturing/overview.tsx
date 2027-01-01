@@ -91,31 +91,31 @@ const TONE_STYLES: Record<
     dot: "bg-copper",
   },
   steel: {
-    bar: "from-steel to-steel-light",
-    wash: "from-steel/[0.07]",
-    icon: "bg-linear-to-br from-steel/18 to-steel/6 text-steel ring-1 ring-steel/20",
-    hover: "hover:border-steel-light/70 hover:shadow-steel",
+    bar: "from-blue-700 to-sky-400",
+    wash: "from-blue-600/[0.08]",
+    icon: "bg-linear-to-br from-blue-600/18 to-blue-600/6 text-blue-700 ring-1 ring-blue-600/25",
+    hover: "hover:border-blue-400/70 hover:shadow-[0_14px_26px_-14px_rgb(37_99_235_/_0.45)]",
     valueText: "text-charcoal",
-    dot: "bg-steel",
+    dot: "bg-blue-600",
   },
   success: {
-    bar: "from-success to-[#6eb090]",
+    bar: "from-success to-[#34d399]",
     wash: "from-success/[0.07]",
-    icon: "bg-linear-to-br from-success/18 to-success/6 text-[#2b684d] ring-1 ring-success/25",
+    icon: "bg-linear-to-br from-success/18 to-success/6 text-[#047857] ring-1 ring-success/25",
     hover: "hover:border-success/55 hover:shadow-success",
-    valueText: "text-[#2b684d]",
+    valueText: "text-[#047857]",
     dot: "bg-success",
   },
   amber: {
-    bar: "from-amber to-[#e3b165]",
+    bar: "from-amber to-[#fbbf24]",
     wash: "from-amber/[0.08]",
-    icon: "bg-linear-to-br from-amber/20 to-amber/6 text-[#8a5b1d] ring-1 ring-amber/25",
+    icon: "bg-linear-to-br from-amber/20 to-amber/6 text-[#a35a00] ring-1 ring-amber/25",
     hover: "hover:border-amber/60 hover:shadow-amber",
-    valueText: "text-[#8a5b1d]",
+    valueText: "text-[#a35a00]",
     dot: "bg-amber",
   },
   critical: {
-    bar: "from-critical to-[#dc8a83]",
+    bar: "from-critical to-[#f87171]",
     wash: "from-critical/[0.08]",
     icon: "bg-linear-to-br from-critical/20 to-critical/6 text-critical-dark ring-1 ring-critical/25",
     hover: "hover:border-critical/60 hover:shadow-critical",
@@ -321,7 +321,7 @@ function Overview(erp: Erp) {
       href: `${BASE}/work-orders?new=`,
       action: "Create a work order",
       icon: ClipboardList,
-      accent: "from-success to-[#6eb090]",
+      accent: "from-success to-[#34d399]",
     },
   ];
 
@@ -469,7 +469,7 @@ function Overview(erp: Erp) {
                     {i.workOrderNumber}
                   </Link>{" "}
                   · {i.productName}
-                  <span className="block text-xs text-[#7d5620]">
+                  <span className="block text-xs text-[#945200]">
                     Rework: {reworkLeft(i)} units at {i.reworkOperationName} · {i.reworkReason}
                   </span>
                 </p>

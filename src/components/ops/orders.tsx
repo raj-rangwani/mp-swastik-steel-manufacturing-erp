@@ -99,7 +99,7 @@ export function Totals({ totals }: { totals: ReturnType<typeof orderTotals> }) {
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-center justify-between px-3.5 py-2">
             <dt className="text-steel">{label}</dt>
-            <dd className={cn("font-semibold text-charcoal", value < 0 && "text-[#2b684d]")}>
+            <dd className={cn("font-semibold text-charcoal", value < 0 && "text-[#047857]")}>
               {value < 0 ? `−${rupees(Math.abs(value))}` : rupees(value)}
             </dd>
           </div>
@@ -129,10 +129,10 @@ function daysBetween(fromIso: string, toIso: string): number {
 }
 
 const AMOUNT_TONE: Record<string, string> = {
-  fully_received: "text-[#2b684d]",
-  partially_received: "text-[#8a5b1d]",
+  fully_received: "text-[#047857]",
+  partially_received: "text-[#a35a00]",
   approved: "text-charcoal",
-  pending_approval: "text-[#8a5b1d]",
+  pending_approval: "text-[#a35a00]",
   draft: "text-steel",
   cancelled: "text-muted line-through",
   rejected: "text-critical-dark line-through",
@@ -140,10 +140,10 @@ const AMOUNT_TONE: Record<string, string> = {
 };
 
 const PO_NO_TONE: Record<string, string> = {
-  fully_received: "text-[#2b684d]",
+  fully_received: "text-[#047857]",
   partially_received: "text-[#9a5226]",
   approved: "text-copper-dark",
-  pending_approval: "text-[#8a5b1d]",
+  pending_approval: "text-[#a35a00]",
   draft: "text-steel",
   cancelled: "text-muted",
   rejected: "text-critical-dark",
@@ -233,8 +233,8 @@ function List({ masters, data }: Erp) {
       value: enriched.length,
       hint: `${formatMoney(approvedValue)} placed`,
       icon: ShoppingCart,
-      bar: "from-graphite to-steel",
-      wash: "from-steel/[0.06]",
+      bar: "from-blue-800 to-sky-500",
+      wash: "from-blue-600/[0.07]",
       iconClass: "bg-graphite/8 text-charcoal ring-1 ring-graphite/12",
       ring: "border-graphite/45 ring-2 ring-graphite/15",
     },
@@ -244,9 +244,9 @@ function List({ masters, data }: Erp) {
       value: needsActionCount,
       hint: `${pendingApprovalCount} pending approval · ${countOf((r) => r.state === "draft")} draft`,
       icon: Clock,
-      bar: "from-amber to-[#e3b165]",
+      bar: "from-amber to-[#fbbf24]",
       wash: "from-amber/[0.08]",
-      iconClass: "bg-amber/15 text-[#8a5b1d] ring-1 ring-amber/25",
+      iconClass: "bg-amber/15 text-[#a35a00] ring-1 ring-amber/25",
       ring: "border-amber/60 ring-2 ring-amber/20",
       pulse: pendingApprovalCount > 0,
     },
@@ -270,9 +270,9 @@ function List({ masters, data }: Erp) {
       value: completedCount,
       hint: `${formatMoney(completedValue)} received`,
       icon: CheckCircle2,
-      bar: "from-success to-[#6eb090]",
+      bar: "from-success to-[#34d399]",
       wash: "from-success/[0.07]",
-      iconClass: "bg-success/15 text-[#2b684d] ring-1 ring-success/25",
+      iconClass: "bg-success/15 text-[#047857] ring-1 ring-success/25",
       ring: "border-success/55 ring-2 ring-success/20",
     },
   ];
@@ -444,7 +444,7 @@ function List({ masters, data }: Erp) {
                 return (
                   <div>
                     <span className="block text-muted">{formatDate(r.order.expectedDate)}</span>
-                    <span className="mt-0.5 inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#2b684d]">
+                    <span className="mt-0.5 inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#047857]">
                       <CheckCircle2 className="size-3" /> Delivered
                     </span>
                   </div>
@@ -463,8 +463,8 @@ function List({ masters, data }: Erp) {
               if (r.dueSoon) {
                 return (
                   <div>
-                    <span className="block font-semibold text-[#8a5b1d]">{formatDate(r.order.expectedDate)}</span>
-                    <span className="mt-0.5 inline-flex items-center gap-1 rounded bg-amber/15 px-1.5 py-px text-[10.5px] font-semibold text-[#8a5b1d]">
+                    <span className="block font-semibold text-[#a35a00]">{formatDate(r.order.expectedDate)}</span>
+                    <span className="mt-0.5 inline-flex items-center gap-1 rounded bg-amber/15 px-1.5 py-px text-[10.5px] font-semibold text-[#a35a00]">
                       <Clock className="size-3" /> {r.diffDays === 0 ? "Due today" : `Due in ${r.diffDays}d`}
                     </span>
                   </div>
@@ -503,9 +503,9 @@ function List({ masters, data }: Erp) {
                     className={cn(
                       "h-full origin-left animate-grow rounded-full",
                       r.share >= 100
-                        ? "bg-linear-to-r from-success to-[#6eb090]"
+                        ? "bg-linear-to-r from-success to-[#34d399]"
                         : r.share > 0
-                          ? "bg-linear-to-r from-amber to-[#e3b165]"
+                          ? "bg-linear-to-r from-amber to-[#fbbf24]"
                           : "bg-steel-light/40",
                     )}
                     style={{ width: `${Math.min(r.share, 100)}%` }}
@@ -514,7 +514,7 @@ function List({ masters, data }: Erp) {
                 <span
                   className={cn(
                     "w-9 text-right text-[11.5px] font-semibold tabular-nums",
-                    r.share >= 100 ? "text-[#2b684d]" : r.share > 0 ? "text-[#8a5b1d]" : "text-muted",
+                    r.share >= 100 ? "text-[#047857]" : r.share > 0 ? "text-[#a35a00]" : "text-muted",
                   )}
                 >
                   {r.share}%
@@ -543,7 +543,7 @@ function List({ masters, data }: Erp) {
                 asChild
                 variant="outline"
                 size="sm"
-                className="h-7 border-amber/45 bg-amber/10 px-2.5 text-xs text-[#7d5620] hover:bg-amber/20"
+                className="h-7 border-amber/45 bg-amber/10 px-2.5 text-xs text-[#945200] hover:bg-amber/20"
               >
                 <Link href={`${BASE}/view?id=${r.order.id}`}>
                   <Eye className="size-3.5" /> Review
@@ -696,16 +696,16 @@ function View({ masters, data }: Erp) {
               </>
             )}
             {["draft", "pending_approval", "approved"].includes(doc.status) && !anyReceived && (
-              <Button variant="outline" onClick={() => ask("cancel", "Cancel order?", "A cancelled order cannot be reopened.", "cancelled")}>
+              <Button variant="danger" onClick={() => ask("cancel", "Cancel order?", "A cancelled order cannot be reopened.", "cancelled")}>
                 Cancel order
               </Button>
             )}
             {doc.status === "pending_approval" && can("purchase.order", "approve") && (
               <>
-                <Button variant="outline" onClick={() => setDecision("reject")}>
+                <Button variant="danger" onClick={() => setDecision("reject")}>
                   Reject
                 </Button>
-                <Button onClick={() => setDecision("approve")}>Approve</Button>
+                <Button variant="success" onClick={() => setDecision("approve")}>Approve</Button>
               </>
             )}
             {doc.status === "approved" && anyReceived && (
@@ -758,7 +758,7 @@ function View({ masters, data }: Erp) {
             {confirmedReceipts.length > 0 ? (
               <Link
                 href={`/purchase/receipts/view?id=${confirmedReceipts[0].id}`}
-                className="rounded-full border border-success/40 bg-success/10 px-2.5 py-0.5 font-semibold text-[#2b684d] hover:bg-success/20"
+                className="rounded-full border border-success/40 bg-success/10 px-2.5 py-0.5 font-semibold text-[#047857] hover:bg-success/20"
               >
                 {confirmedReceipts.length} GRN{confirmedReceipts.length === 1 ? "" : "s"}
               </Link>
@@ -809,7 +809,7 @@ function View({ masters, data }: Erp) {
               <p
                 className={cn(
                   "mt-1 text-[14px] font-semibold tabular-nums",
-                  overdueDays > 0 ? "text-critical-dark" : state === "fully_received" ? "text-[#2b684d]" : "text-charcoal",
+                  overdueDays > 0 ? "text-critical-dark" : state === "fully_received" ? "text-[#047857]" : "text-charcoal",
                 )}
               >
                 {formatDate(doc.expectedDate)}
@@ -817,7 +817,7 @@ function View({ masters, data }: Erp) {
               <p
                 className={cn(
                   "mt-0.5 text-[11px] font-medium",
-                  overdueDays > 0 ? "text-critical-dark" : state === "fully_received" ? "text-[#2b684d]" : "text-muted",
+                  overdueDays > 0 ? "text-critical-dark" : state === "fully_received" ? "text-[#047857]" : "text-muted",
                 )}
               >
                 {state === "fully_received"
@@ -846,7 +846,7 @@ function View({ masters, data }: Erp) {
               <span
                 className={cn(
                   "text-lg font-bold tabular-nums",
-                  pct >= 100 ? "text-[#2b684d]" : pct > 0 ? "text-[#8a5b1d]" : "text-steel",
+                  pct >= 100 ? "text-[#047857]" : pct > 0 ? "text-[#a35a00]" : "text-steel",
                 )}
               >
                 {pct}%
@@ -856,7 +856,7 @@ function View({ masters, data }: Erp) {
               <div
                 className={cn(
                   "h-full origin-left animate-grow rounded-full",
-                  pct >= 100 ? "bg-linear-to-r from-success to-[#6eb090]" : "bg-linear-to-r from-amber to-[#e3b165]",
+                  pct >= 100 ? "bg-linear-to-r from-success to-[#34d399]" : "bg-linear-to-r from-amber to-[#fbbf24]",
                 )}
                 style={{ width: `${pct}%` }}
               />
@@ -910,13 +910,13 @@ function View({ masters, data }: Erp) {
                 {num(l.quantity)} <span className="font-normal text-muted">{l.unit}</span>
               </span>,
               <span key="r" className="font-semibold text-charcoal">{num(got.received)}</span>,
-              <span key="a" className={cn("font-bold", got.accepted > 0 ? "text-[#2b684d]" : "text-muted")}>
+              <span key="a" className={cn("font-bold", got.accepted > 0 ? "text-[#047857]" : "text-muted")}>
                 {num(got.accepted)}
               </span>,
               <span key="rj" className={cn("font-bold", got.rejected > 0 ? "text-critical-dark" : "text-muted")}>
                 {num(got.rejected)}
               </span>,
-              <span key="rm" className={cn("font-bold", rem > 0 ? "text-[#8a5b1d]" : "text-muted")}>
+              <span key="rm" className={cn("font-bold", rem > 0 ? "text-[#a35a00]" : "text-muted")}>
                 {num(rem)}
               </span>,
               <span key="up" className="font-medium text-ink">{rupees(l.unitPrice)}</span>,
@@ -1241,7 +1241,7 @@ function Editor({
                       onValueChange={(value) => change(line.key, { unitId: value })}
                     />
                     {unitMismatch && (
-                      <p className="mt-1 text-center text-[10px] text-[#8a5b1d]">
+                      <p className="mt-1 text-center text-[10px] text-[#a35a00]">
                         PO uses {unitSymbolOf(material.purchaseUnitId)}
                       </p>
                     )}
@@ -1348,7 +1348,7 @@ function Editor({
         <div
           className={cn(
             "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold",
-            interState ? "border-amber/40 bg-amber/10 text-[#8a5b1d]" : "border-steel/25 bg-steel/[0.08] text-steel",
+            interState ? "border-amber/40 bg-amber/10 text-[#a35a00]" : "border-steel/25 bg-steel/[0.08] text-steel",
           )}
         >
           <span className={cn("size-1.5 rounded-full", interState ? "bg-amber" : "bg-steel")} />
@@ -1529,7 +1529,7 @@ function Editor({
                 {summaryRows.map(([label, value]) => (
                   <div key={label} className="flex items-center justify-between gap-3 py-2">
                     <dt className="text-muted">{label}</dt>
-                    <dd className={cn("font-semibold tabular-nums", value < 0 ? "text-[#2b684d]" : "text-charcoal")}>
+                    <dd className={cn("font-semibold tabular-nums", value < 0 ? "text-[#047857]" : "text-charcoal")}>
                       {value < 0 ? `− ${rupees(-value)}` : rupees(value)}
                     </dd>
                   </div>

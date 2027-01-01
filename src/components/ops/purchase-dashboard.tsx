@@ -55,17 +55,17 @@ import { MaterialRequestsQueue } from "./material-requests-queue";
 import { MyMaterialRequestsSection } from "./my-requests-section";
 import { RequestMaterialModal } from "./request-material-modal";
 
-const BRAND_PALETTE = ["#1d2934", "#c4743f", "#4e6878", "#e2a77c", "#3e8766", "#8ba3b2", "#c98a32", "#c05a52"];
+const BRAND_PALETTE = ["#1d4ed8", "#d9700f", "#0d9488", "#7c3aed", "#ca8a04", "#db2777", "#0284c7", "#dc2626"];
 
 const STATUS_COLORS: Record<string, string> = {
-  fully_received: "#3e8766",
-  partially_received: "#c98a32",
-  approved: "#4e6878",
-  pending_approval: "#c4743f",
+  fully_received: "#059669",
+  partially_received: "#e08a0b",
+  approved: "#1d4ed8",
+  pending_approval: "#d9700f",
   draft: "#8ba3b2",
   closed: "#1d2934",
   cancelled: "#cbd5dc",
-  rejected: "#c05a52",
+  rejected: "#dc3f36",
 };
 
 const shortAxis = (v: number) =>
@@ -208,21 +208,21 @@ function PurchaseKpi({
       hover: "hover:border-copper-light/70 hover:shadow-[0_14px_28px_-14px_rgb(196_116_63_/_0.42)]",
     },
     steel: {
-      bar: "from-steel to-steel-light",
-      wash: "from-steel/[0.07]",
-      icon: "bg-steel/15 text-steel ring-1 ring-steel/20",
-      hover: "hover:border-steel-light/70 hover:shadow-steel",
+      bar: "from-blue-700 to-sky-400",
+      wash: "from-blue-600/[0.08]",
+      icon: "bg-blue-600/12 text-blue-700 ring-1 ring-blue-600/25",
+      hover: "hover:border-blue-400/70 hover:shadow-[0_14px_26px_-14px_rgb(37_99_235_/_0.45)]",
     },
     amber: {
-      bar: "from-amber to-[#e3b165]",
+      bar: "from-amber to-[#fbbf24]",
       wash: "from-amber/[0.08]",
-      icon: "bg-amber/18 text-[#8a5b1d] ring-1 ring-amber/25",
+      icon: "bg-amber/18 text-[#a35a00] ring-1 ring-amber/25",
       hover: "hover:border-amber/60 hover:shadow-amber",
     },
     success: {
-      bar: "from-success to-[#6eb090]",
+      bar: "from-success to-[#34d399]",
       wash: "from-success/[0.07]",
-      icon: "bg-success/16 text-[#2b684d] ring-1 ring-success/25",
+      icon: "bg-success/16 text-[#047857] ring-1 ring-success/25",
       hover: "hover:border-success/55 hover:shadow-success",
     },
   }[tone];
@@ -291,13 +291,13 @@ function TrendTooltip({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-1.5 text-white/75">
-              <span className="size-2 rounded-full bg-copper-light" /> Purchase Orders
+              <span className="size-2 rounded-full bg-blue-400" /> Purchase Orders
             </span>
             <span className="font-bold tabular-nums">{num(point?.count ?? 0)}</span>
           </div>
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-1.5 text-white/75">
-              <span className="size-2 rounded-full bg-[#6eb090]" /> Goods Receipts
+              <span className="size-2 rounded-full bg-[#34d399]" /> Goods Receipts
             </span>
             <span className="font-bold tabular-nums">{num(point?.receipts ?? 0)}</span>
           </div>
@@ -306,13 +306,13 @@ function TrendTooltip({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-1.5 text-white/75">
-              <span className="size-2 rounded-full bg-copper-light" /> Ordered (PO)
+              <span className="size-2 rounded-full bg-blue-400" /> Ordered (PO)
             </span>
             <span className="font-bold tabular-nums">{formatMoney(point?.ordered ?? 0)}</span>
           </div>
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-1.5 text-white/75">
-              <span className="size-2 rounded-full bg-[#6eb090]" /> Received (GRN)
+              <span className="size-2 rounded-full bg-[#34d399]" /> Received (GRN)
             </span>
             <span className="font-bold tabular-nums">{formatMoney(point?.received ?? 0)}</span>
           </div>
@@ -492,7 +492,7 @@ export function PurchaseDashboard({ masters, data }: Erp) {
               <span
                 className={cn(
                   "rounded-full px-1.5 py-px text-[10px] font-bold tabular-nums",
-                  activeTab === "requests" ? "bg-copper text-white" : "bg-amber/20 text-[#8a5b1d]",
+                  activeTab === "requests" ? "bg-copper text-white" : "bg-amber/20 text-[#a35a00]",
                 )}
               >
                 {pendingRequestCount}
@@ -610,7 +610,7 @@ export function PurchaseDashboard({ masters, data }: Erp) {
           <div className="mb-3 grid grid-cols-3 gap-2 rounded-xl border border-line/70 bg-canvas/45 p-2.5 text-center sm:text-left">
             <div className="px-1.5">
               <p className="flex items-center justify-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted sm:justify-start">
-                <span className="size-2 rounded-full bg-copper" /> {monthCount}M Ordered
+                <span className="size-2 rounded-full bg-blue-700" /> {monthCount}M Ordered
               </p>
               <p className="mt-0.5 text-sm font-bold tabular-nums text-charcoal sm:text-base">
                 {formatMoney(rangeOrdered)}
@@ -620,7 +620,7 @@ export function PurchaseDashboard({ masters, data }: Erp) {
               <p className="flex items-center justify-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted sm:justify-start">
                 <span className="size-2 rounded-full bg-success" /> {monthCount}M Received
               </p>
-              <p className="mt-0.5 text-sm font-bold tabular-nums text-[#2b684d] sm:text-base">
+              <p className="mt-0.5 text-sm font-bold tabular-nums text-[#047857] sm:text-base">
                 {formatMoney(rangeReceived)}
               </p>
             </div>
@@ -636,12 +636,12 @@ export function PurchaseDashboard({ masters, data }: Erp) {
                 <AreaChart data={monthlyData} margin={{ left: 0, right: 12, top: 10, bottom: 0 }}>
                   <defs>
                     <linearGradient id="orderedAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#c4743f" stopOpacity={0.38} />
-                      <stop offset="100%" stopColor="#c4743f" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#1d4ed8" stopOpacity={0.38} />
+                      <stop offset="100%" stopColor="#1d4ed8" stopOpacity={0.02} />
                     </linearGradient>
                     <linearGradient id="receivedAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3e8766" stopOpacity={0.34} />
-                      <stop offset="100%" stopColor="#3e8766" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#059669" stopOpacity={0.34} />
+                      <stop offset="100%" stopColor="#059669" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} stroke="#dfe6ec" strokeDasharray="3 3" />
@@ -655,22 +655,22 @@ export function PurchaseDashboard({ masters, data }: Erp) {
                     type="monotone"
                     dataKey="ordered"
                     name="Ordered"
-                    stroke="#c4743f"
+                    stroke="#1d4ed8"
                     strokeWidth={2.75}
                     fill="url(#orderedAreaGrad)"
-                    dot={{ r: 3.5, fill: "#c4743f", stroke: "#fff", strokeWidth: 2 }}
-                    activeDot={{ r: 6, fill: "#c4743f", stroke: "#fff", strokeWidth: 2.5 }}
+                    dot={{ r: 3.5, fill: "#1d4ed8", stroke: "#fff", strokeWidth: 2 }}
+                    activeDot={{ r: 6, fill: "#1d4ed8", stroke: "#fff", strokeWidth: 2.5 }}
                     isAnimationActive={!reduced}
                   />
                   <Area
                     type="monotone"
                     dataKey="received"
                     name="Received"
-                    stroke="#3e8766"
+                    stroke="#059669"
                     strokeWidth={2.75}
                     fill="url(#receivedAreaGrad)"
-                    dot={{ r: 3.5, fill: "#3e8766", stroke: "#fff", strokeWidth: 2 }}
-                    activeDot={{ r: 6, fill: "#3e8766", stroke: "#fff", strokeWidth: 2.5 }}
+                    dot={{ r: 3.5, fill: "#059669", stroke: "#fff", strokeWidth: 2 }}
+                    activeDot={{ r: 6, fill: "#059669", stroke: "#fff", strokeWidth: 2.5 }}
                     isAnimationActive={!reduced}
                   />
                 </AreaChart>
@@ -678,12 +678,12 @@ export function PurchaseDashboard({ masters, data }: Erp) {
                 <BarChart data={monthlyData} margin={{ left: 0, right: 12, top: 10, bottom: 0 }} barGap={6}>
                   <defs>
                     <linearGradient id="poBarGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#c4743f" stopOpacity={0.95} />
+                      <stop offset="0%" stopColor="#1d4ed8" stopOpacity={0.95} />
                       <stop offset="100%" stopColor="#e2a77c" stopOpacity={0.78} />
                     </linearGradient>
                     <linearGradient id="grnBarGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3e8766" stopOpacity={0.95} />
-                      <stop offset="100%" stopColor="#6eb090" stopOpacity={0.78} />
+                      <stop offset="0%" stopColor="#059669" stopOpacity={0.95} />
+                      <stop offset="100%" stopColor="#34d399" stopOpacity={0.78} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} stroke="#dfe6ec" strokeDasharray="3 3" />
@@ -713,14 +713,14 @@ export function PurchaseDashboard({ masters, data }: Erp) {
                   <Tooltip content={<TrendTooltip mode="count" />} cursor={{ fill: "rgb(78 104 120 / 0.06)" }} />
                   <Bar
                     dataKey="count"
-                    fill="#c4743f"
+                    fill="#1d4ed8"
                     radius={[6, 6, 0, 0]}
                     maxBarSize={26}
                     isAnimationActive={!reduced}
                   />
                   <Bar
                     dataKey="receipts"
-                    fill="#3e8766"
+                    fill="#059669"
                     radius={[6, 6, 0, 0]}
                     maxBarSize={26}
                     isAnimationActive={!reduced}
@@ -733,7 +733,7 @@ export function PurchaseDashboard({ masters, data }: Erp) {
             {trendMode === "count" ? (
               <>
                 <span className="flex items-center gap-1.5 font-medium">
-                  <span className="size-2.5 rounded-full bg-copper" />
+                  <span className="size-2.5 rounded-full bg-blue-700" />
                   Purchase Orders
                 </span>
                 <span className="flex items-center gap-1.5 font-medium">
@@ -744,7 +744,7 @@ export function PurchaseDashboard({ masters, data }: Erp) {
             ) : (
               <>
                 <span className="flex items-center gap-1.5 font-medium">
-                  <span className="size-2.5 rounded-full bg-copper" />
+                  <span className="size-2.5 rounded-full bg-blue-700" />
                   Ordered Value (PO)
                 </span>
                 <span className="flex items-center gap-1.5 font-medium">
@@ -806,7 +806,7 @@ export function PurchaseDashboard({ masters, data }: Erp) {
                 items={paymentSlices}
                 money
                 centerCaption="Invoiced"
-                colorMap={{ Paid: "#3e8766", Unpaid: "#c4743f" }}
+                colorMap={{ Paid: "#059669", Unpaid: "#dc2626" }}
                 label="Supplier invoice payment split"
               />
               <div className="rounded-xl border border-line/80 bg-canvas/55 px-3.5 py-2.5">
@@ -818,7 +818,7 @@ export function PurchaseDashboard({ masters, data }: Erp) {
                 </div>
                 <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-line/85">
                   <div
-                    className="h-full rounded-full bg-linear-to-r from-success to-[#6eb090] transition-[width] duration-500"
+                    className="h-full rounded-full bg-linear-to-r from-success to-[#34d399] transition-[width] duration-500"
                     style={{ width: `${paidPct}%` }}
                   />
                 </div>

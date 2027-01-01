@@ -39,7 +39,7 @@ const avatarTone = (user: UserProfile) => {
   const role = user.jobTitle.toLowerCase();
   if (role.includes("purchase")) return "from-[#355061] to-[#4e6878] text-white ring-steel/25";
   if (role.includes("production")) return "from-[#9e5b30] to-[#c4743f] text-white ring-copper/25";
-  if (role.includes("sales")) return "from-[#2f684d] to-[#3e8766] text-white ring-success/25";
+  if (role.includes("sales")) return "from-[#2f684d] to-[#059669] text-white ring-success/25";
   return "from-steel to-graphite text-white ring-line";
 };
 
@@ -222,7 +222,7 @@ export function UsersAccessCard() {
                 className={cn(
                   "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
                   user.canLogin
-                    ? "border-success/30 bg-success/10 text-[#2b684d]"
+                    ? "border-success/30 bg-success/10 text-[#047857]"
                     : "border-line bg-canvas text-muted",
                 )}
               >

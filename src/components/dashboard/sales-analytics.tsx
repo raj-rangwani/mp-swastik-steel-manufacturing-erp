@@ -20,9 +20,9 @@ import { formatMoney, formatMonth, formatRupees } from "@/lib/format";
 import type { SalesTrendPoint } from "@/types/dashboard";
 
 const SERIES = [
-  { key: "sales", label: "Sales", color: "#b87345" },
-  { key: "purchases", label: "Purchases", color: "#566d7b" },
-  { key: "revenueTrend", label: "Revenue trend", color: "#202a33" },
+  { key: "sales", label: "Sales", color: "#059669" },
+  { key: "purchases", label: "Purchases", color: "#1d4ed8" },
+  { key: "revenueTrend", label: "Revenue trend", color: "#d9700f" },
 ] as const;
 
 const PERIODS = [3, 6, 12] as const;
@@ -126,8 +126,8 @@ export function SalesAnalytics({ points, orders = false }: { points: SalesTrendP
                     </linearGradient>
                   ))}
                   <linearGradient id={`${id}-trend`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#202a33" stopOpacity={0.09} />
-                    <stop offset="100%" stopColor="#202a33" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#d9700f" stopOpacity={0.09} />
+                    <stop offset="100%" stopColor="#d9700f" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} stroke="#e9edef" strokeDasharray="3 4" />
@@ -187,11 +187,11 @@ export function SalesAnalytics({ points, orders = false }: { points: SalesTrendP
                 <Area
                   dataKey="revenueTrend"
                   type="monotone"
-                  stroke="#202a33"
+                  stroke="#d9700f"
                   strokeWidth={2.25}
                   fill="none"
-                  dot={{ r: 2.5, fill: "#fff", stroke: "#202a33", strokeWidth: 1.5 }}
-                  activeDot={{ r: 4.5, fill: "#202a33", stroke: "#fff", strokeWidth: 2 }}
+                  dot={{ r: 2.5, fill: "#fff", stroke: "#d9700f", strokeWidth: 1.5 }}
+                  activeDot={{ r: 4.5, fill: "#d9700f", stroke: "#fff", strokeWidth: 2 }}
                   {...animation}
                 />
               </ComposedChart>

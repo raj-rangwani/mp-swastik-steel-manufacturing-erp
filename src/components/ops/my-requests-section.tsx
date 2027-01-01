@@ -101,7 +101,7 @@ export function MyMaterialRequestsSection({
                       <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-charcoal">
                         {fmtNum(info.totalReq)} {singleUnit}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-[#2b684d]">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-[#047857]">
                         {fmtNum(info.totalFulfilled)} {singleUnit}
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5 text-muted">{formatDate(req.date)}</td>
@@ -202,7 +202,7 @@ export function MyMaterialRequestsSection({
                         <td className="px-3 py-2 text-right font-semibold tabular-nums">
                           {fmtNum(item.line.quantity)} {item.line.unit}
                         </td>
-                        <td className="px-3 py-2 text-right font-semibold tabular-nums text-[#2b684d]">
+                        <td className="px-3 py-2 text-right font-semibold tabular-nums text-[#047857]">
                           {fmtNum(item.fulfilledQty)} {item.line.unit}
                         </td>
                       </tr>

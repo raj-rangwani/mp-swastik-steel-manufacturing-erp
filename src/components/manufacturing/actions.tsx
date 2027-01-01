@@ -137,7 +137,7 @@ export function IssueDrawer({ erp: { data, masters }, order, onClose }: { erp: E
                     <AlertTriangle className="size-3" /> {shortageCount} short
                   </span>
                 ) : position.length > 0 ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-[#2b684d]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-[#047857]">
                     <Check className="size-3" /> All in stock
                   </span>
                 ) : null}
@@ -542,7 +542,7 @@ export function ProgressDrawer({ erp: { data, masters }, order, operationId, onC
                   <>
                     <span className="text-muted">{currentPct}%</span>
                     <span className="mx-1 text-copper">→</span>
-                    <span className="text-[#2b684d]">{previewPct}%</span>
+                    <span className="text-[#047857]">{previewPct}%</span>
                   </>
                 ) : (
                   `${currentPct}%`
@@ -568,7 +568,7 @@ export function ProgressDrawer({ erp: { data, masters }, order, operationId, onC
               </div>
               <div className="rounded-lg bg-white/85 px-2.5 py-2 ring-1 ring-line/60">
                 <dt className="text-[10.5px] font-medium text-muted">Done</dt>
-                <dd className="text-base font-bold tabular-nums text-[#2b684d]">{num(op.completed)}</dd>
+                <dd className="text-base font-bold tabular-nums text-[#047857]">{num(op.completed)}</dd>
               </div>
               <div className="rounded-lg bg-white/85 px-2.5 py-2 ring-1 ring-line/60">
                 <dt className="text-[10.5px] font-medium text-muted">Remaining</dt>
@@ -576,7 +576,7 @@ export function ProgressDrawer({ erp: { data, masters }, order, operationId, onC
               </div>
             </dl>
             {op.rework > 0 && (
-              <p className="mt-2.5 rounded-lg border border-amber/35 bg-amber/10 px-2.5 py-1.5 text-center text-xs font-semibold text-[#8a5b1d]">
+              <p className="mt-2.5 rounded-lg border border-amber/35 bg-amber/10 px-2.5 py-1.5 text-center text-xs font-semibold text-[#a35a00]">
                 {num(op.rework)} unit{op.rework === 1 ? "" : "s"} awaiting rework at this operation
               </p>
             )}

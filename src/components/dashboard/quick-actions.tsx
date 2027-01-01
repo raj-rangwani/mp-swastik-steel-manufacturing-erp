@@ -18,14 +18,16 @@ interface QuickAction {
   icon: LucideIcon;
   primary?: boolean;
   href: string;
+  /** Icon colour of the quiet tiles. */
+  tile?: string;
 }
 
 const ACTIONS: QuickAction[] = [
   { label: "Create Purchase Order", module: "Purchase", icon: ShoppingCart, href: "/purchase/orders/new", primary: true },
-  { label: "Receive Material", module: "Goods receipt", icon: PackagePlus, href: "/purchase/receipts/new" },
-  { label: "Record Supplier Invoice", module: "Purchase", icon: ReceiptText, href: "/purchase/invoices/new" },
-  { label: "Transfer Stock", module: "Inventory", icon: ArrowLeftRight, href: "/inventory/transfers/new" },
-  { label: "Adjust Stock", module: "Inventory", icon: SlidersHorizontal, href: "/inventory/adjustments/new" },
+  { label: "Receive Material", module: "Goods receipt", icon: PackagePlus, href: "/purchase/receipts/new", tile: "from-emerald-500 to-emerald-700" },
+  { label: "Record Supplier Invoice", module: "Purchase", icon: ReceiptText, href: "/purchase/invoices/new", tile: "from-indigo-500 to-indigo-700" },
+  { label: "Transfer Stock", module: "Inventory", icon: ArrowLeftRight, href: "/inventory/transfers/new", tile: "from-teal-500 to-teal-700" },
+  { label: "Adjust Stock", module: "Inventory", icon: SlidersHorizontal, href: "/inventory/adjustments/new", tile: "from-violet-500 to-violet-700" },
 ];
 
 export function QuickActions() {
@@ -56,7 +58,7 @@ export function QuickActions() {
               "relative grid size-9.5 shrink-0 place-items-center rounded-xl transition-all duration-200 group-hover:scale-105",
               primary
                 ? "bg-linear-to-br from-copper to-copper-dark text-white shadow-copper"
-                : "border border-line bg-linear-to-br from-canvas to-white text-steel group-hover:border-copper-light/60 group-hover:from-copper/15 group-hover:to-copper/5 group-hover:text-copper-dark group-hover:shadow-[0_4px_12px_-4px_rgb(196_116_63_/_0.4)]",
+                : cn("bg-linear-to-br text-white shadow-card", action.tile),
             )}
           >
             <action.icon className="size-4.5" />

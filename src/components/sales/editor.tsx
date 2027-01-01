@@ -59,9 +59,9 @@ function StepCard({
   children: React.ReactNode;
 }) {
   const accent = {
-    steel: { bar: "from-steel to-steel-light", icon: "bg-steel/12 text-steel ring-1 ring-steel/20", step: "bg-steel/10 text-steel" },
+    steel: { bar: "from-blue-700 to-sky-400", icon: "bg-steel/12 text-steel ring-1 ring-steel/20", step: "bg-steel/10 text-steel" },
     copper: { bar: "from-copper to-copper-light", icon: "bg-copper/12 text-copper-dark ring-1 ring-copper/20", step: "bg-copper/12 text-copper-dark" },
-    amber: { bar: "from-amber to-[#e3b165]", icon: "bg-amber/15 text-[#8a5b1d] ring-1 ring-amber/25", step: "bg-amber/15 text-[#8a5b1d]" },
+    amber: { bar: "from-amber to-[#fbbf24]", icon: "bg-amber/15 text-[#a35a00] ring-1 ring-amber/25", step: "bg-amber/15 text-[#a35a00]" },
   }[tone];
 
   return (
@@ -272,7 +272,7 @@ function Editor({
             <div
               className={cn(
                 "rounded-xl border px-3 py-1.5 text-center shadow-xs",
-                interState ? "border-amber/40 bg-amber/10 text-[#8a5b1d]" : "border-steel/25 bg-steel/[0.08] text-steel",
+                interState ? "border-amber/40 bg-amber/10 text-[#a35a00]" : "border-steel/25 bg-steel/[0.08] text-steel",
               )}
             >
               <p className="text-[10px] font-semibold uppercase tracking-wider opacity-80">Tax Mode</p>
@@ -295,7 +295,7 @@ function Editor({
             tone="steel"
             badge={
               customer ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-success/12 px-2.5 py-1 text-[11px] font-semibold text-[#2b684d] ring-1 ring-success/25">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-success/12 px-2.5 py-1 text-[11px] font-semibold text-[#047857] ring-1 ring-success/25">
                   <CheckCircle2 className="size-3.5" /> {customer.name}
                 </span>
               ) : (
@@ -355,7 +355,7 @@ function Editor({
 
           {/* Step 03: Charges, Terms & Notes (Sleek Expandable Card) */}
           <Card className="relative animate-rise overflow-hidden border-line/90 bg-white shadow-card transition-shadow duration-200 hover:shadow-[0_10px_28px_-16px_rgb(19_29_38_/_0.18)]">
-            <span className="absolute inset-x-0 top-0 h-[3px] bg-linear-to-r from-amber to-[#e3b165]" />
+            <span className="absolute inset-x-0 top-0 h-[3px] bg-linear-to-r from-amber to-[#fbbf24]" />
             <button
               type="button"
               aria-expanded={termsOpen}
@@ -363,12 +363,12 @@ function Editor({
               className="flex w-full items-center justify-between gap-3 bg-canvas/35 px-5 py-3.5 text-left transition-colors hover:bg-canvas/70"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-amber/15 text-[#8a5b1d] ring-1 ring-amber/25">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-amber/15 text-[#a35a00] ring-1 ring-amber/25">
                   <ReceiptIndianRupee className="size-4" />
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-amber/15 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#8a5b1d]">
+                    <span className="rounded bg-amber/15 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#a35a00]">
                       03
                     </span>
                     <h2 className="text-[14.5px] font-bold tracking-tight text-charcoal">Charges, Terms &amp; Notes</h2>
@@ -471,7 +471,7 @@ function Editor({
                   .map(([label, value]) => (
                     <div key={label} className="flex items-center justify-between gap-3 py-2">
                       <dt className="text-muted">{label}</dt>
-                      <dd className={cn("font-semibold tabular-nums", value < 0 ? "text-[#2b684d]" : "text-charcoal")}>
+                      <dd className={cn("font-semibold tabular-nums", value < 0 ? "text-[#047857]" : "text-charcoal")}>
                         {value < 0 ? `− ${rupees(-value)}` : rupees(value)}
                       </dd>
                     </div>
@@ -486,7 +486,7 @@ function Editor({
                   { ok: readyDate, text: kind === "quotation" ? "Quotation & validity dates set" : "Order & delivery dates set" },
                   { ok: readyLines, text: "Product, qty & GST rate filled" },
                 ].map((item) => (
-                  <p key={item.text} className={cn("flex items-center gap-2 text-xs", item.ok ? "font-medium text-[#2b684d]" : "text-muted")}>
+                  <p key={item.text} className={cn("flex items-center gap-2 text-xs", item.ok ? "font-medium text-[#047857]" : "text-muted")}>
                     {item.ok ? <CheckCircle2 className="size-3.5 shrink-0 text-success" /> : <Circle className="size-3.5 shrink-0 text-slate-300" />}
                     {item.text}
                   </p>
@@ -515,8 +515,8 @@ function Editor({
                   </>
                 ) : (
                   <>
-                    <Button
-                      className="h-10 w-full gap-2 shadow-copper transition-transform active:scale-[0.99]"
+                    <Button variant="success"
+                      className="h-10 w-full gap-2 transition-transform active:scale-[0.99]"
                       disabled={busy !== ""}
                       onClick={() => void saveOrder(true)}
                     >
@@ -565,7 +565,7 @@ function Editor({
               <Button variant="outline" size="sm" disabled={busy !== ""} onClick={() => void saveOrder(false)}>
                 <Save className="size-3.5" /> Draft
               </Button>
-              <Button size="sm" className="shadow-copper" disabled={busy !== ""} onClick={() => void saveOrder(true)}>
+              <Button variant="success" size="sm" disabled={busy !== ""} onClick={() => void saveOrder(true)}>
                 <ClipboardCheck className="size-3.5" /> Confirm Order
               </Button>
             </>

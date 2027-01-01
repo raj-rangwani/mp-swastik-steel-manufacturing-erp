@@ -11,12 +11,12 @@ import type { SalesOrderStatus } from "@/types/domain";
 
 /** Copper for orders still to start, graphite and steel on the floor and at dispatch, green when done. */
 const COLORS: Record<SalesOrderStatus, string> = {
-  new: "#d6a17b",
-  confirmed: "#b87345",
-  in_production: "#202a33",
-  ready_for_dispatch: "#566d7b",
-  partially_dispatched: "#93a7b3",
-  completed: "#56866d",
+  new: "#ca8a04",
+  confirmed: "#1d4ed8",
+  in_production: "#7c3aed",
+  ready_for_dispatch: "#0d9488",
+  partially_dispatched: "#d9700f",
+  completed: "#059669",
 };
 
 export function OrderStatus({ items }: { items: OrderStatusCount[] }) {

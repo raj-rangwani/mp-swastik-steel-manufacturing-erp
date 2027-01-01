@@ -42,6 +42,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { ready, user } = usePermissions();
   const router = useRouter();
   const pathname = usePathname();
+  // Picks the accent colour of the page: see globals.css.
+  const area = pathname.split("/")[1] || "dashboard";
   const signedOut = ready && !user;
 
   useEffect(() => {
@@ -79,7 +81,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar onOpenMenu={() => setMenuOpen(true)} />
-          <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 lg:p-6 print:p-0">
+          <main data-module={area} className="mx-auto w-full max-w-[1600px] flex-1 p-4 lg:p-6 print:p-0">
             <ProtectedRoute>{children}</ProtectedRoute>
           </main>
         </div>

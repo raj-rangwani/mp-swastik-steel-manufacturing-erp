@@ -82,7 +82,7 @@ function Record({ erp: { data, masters }, dispatch }: { erp: Erp; dispatch: Disp
                 <Button variant="ghost" onClick={cancel}>
                   <XCircle /> Cancel draft
                 </Button>
-                <Button onClick={confirm}>
+                <Button variant="success" onClick={confirm}>
                   <Truck /> Confirm Dispatch
                 </Button>
               </>
@@ -102,7 +102,7 @@ function Record({ erp: { data, masters }, dispatch }: { erp: Erp; dispatch: Disp
               </Button></Allowed>
             )}
             {dispatch.status === "dispatched" && billing.invoices.length === 0 && (
-              <Button variant="ghost" onClick={() => setReason("")}>
+              <Button variant="danger" onClick={() => setReason("")}>
                 <Undo2 /> Reverse
               </Button>
             )}

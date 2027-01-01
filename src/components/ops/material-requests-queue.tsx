@@ -96,7 +96,7 @@ export function MaterialRequestsQueue({ erp }: { erp: Erp }) {
   if (!canHandle) {
     return (
       <Card className="p-8 text-center">
-        <span className="mx-auto grid size-10 place-items-center rounded-full bg-amber/15 text-[#7d5620]">
+        <span className="mx-auto grid size-10 place-items-center rounded-full bg-amber/15 text-[#945200]">
           <ShieldAlert className="size-5" />
         </span>
         <p className="mt-3 text-sm font-semibold text-charcoal">Access restricted</p>
@@ -315,7 +315,7 @@ export function MaterialRequestsQueue({ erp }: { erp: Erp }) {
                             {num(row.shortageSum)} {singleUnit}
                           </span>
                         ) : (
-                          <span className="text-[#2b684d]">Covered</span>
+                          <span className="text-[#047857]">Covered</span>
                         )}
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-muted">{formatDate(row.req.requiredDate)}</td>
@@ -433,7 +433,7 @@ export function MaterialRequestsQueue({ erp }: { erp: Erp }) {
                             {short > 0 ? (
                               <span className="text-critical-dark">{num(short)}</span>
                             ) : (
-                              <span className="text-[#2b684d]">0</span>
+                              <span className="text-[#047857]">0</span>
                             )}
                           </td>
                           {selected.req.status === "approved" && (
@@ -450,7 +450,7 @@ export function MaterialRequestsQueue({ erp }: { erp: Erp }) {
                             </td>
                           )}
                           <td className="px-2.5 py-2.5 text-right tabular-nums text-charcoal">{num(item.orderedQty)}</td>
-                          <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#2b684d]">
+                          <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#047857]">
                             {num(item.receivedQty)}
                           </td>
                         </tr>
@@ -461,7 +461,7 @@ export function MaterialRequestsQueue({ erp }: { erp: Erp }) {
               </div>
 
               {selected.shortageSum === 0 && selected.info.status === "pending" && (
-                <div className="flex items-center gap-2 rounded-xl border border-success/35 bg-success/10 px-3.5 py-2.5 text-xs font-medium text-[#2b684d]">
+                <div className="flex items-center gap-2 rounded-xl border border-success/35 bg-success/10 px-3.5 py-2.5 text-xs font-medium text-[#047857]">
                   <CheckCircle2 className="size-4 shrink-0" />
                   Current stock already covers the full request. You can accept from stock without creating a PO.
                 </div>
@@ -532,13 +532,13 @@ export function MaterialRequestsQueue({ erp }: { erp: Erp }) {
                     <Button
                       variant="outline"
                       disabled={busy}
-                      className="gap-1 border-success/40 bg-success/10 text-[#2b684d] hover:bg-success/20"
+                      className="gap-1 border-success/40 bg-success/10 text-[#047857] hover:bg-success/20"
                       onClick={() => void handleDecision(true, true)}
                     >
                       <CheckCircle2 className="size-3.5" /> Accept from Stock
                     </Button>
                   )}
-                  <Button disabled={busy} className="gap-1 shadow-copper" onClick={() => void handleDecision(true, false)}>
+                  <Button variant="success" disabled={busy} className="gap-1" onClick={() => void handleDecision(true, false)}>
                     <Check className="size-3.5" /> Accept Request
                   </Button>
                 </>

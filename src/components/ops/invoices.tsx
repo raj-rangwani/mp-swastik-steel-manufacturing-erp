@@ -168,7 +168,7 @@ function Comparison({ match }: { match: ReturnType<typeof matchInvoice> }) {
                     <span className="block text-[11px] text-muted">
                       PO: {rupees(r.orderRate)}
                       {Math.abs(rateDiff) > 0.009 && (
-                        <span className={cn("ml-1 font-semibold", rateDiff > 0 ? "text-critical-dark" : "text-[#2b684d]")}>
+                        <span className={cn("ml-1 font-semibold", rateDiff > 0 ? "text-critical-dark" : "text-[#047857]")}>
                           ({rateDiff > 0 ? "+" : "−"}₹{Math.abs(rateDiff).toFixed(2)})
                         </span>
                       )}
@@ -189,11 +189,11 @@ function Comparison({ match }: { match: ReturnType<typeof matchInvoice> }) {
                         <AlertTriangle className="size-3" /> {r.issues.join("; ")}
                       </span>
                     ) : r.quantity < r.billableQuantity ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber/40 bg-amber/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#8a5b1d]">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber/40 bg-amber/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#a35a00]">
                         Billed short
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-success/35 bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#2b684d]">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-success/35 bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#047857]">
                         <CheckCircle2 className="size-3" /> Match OK
                       </span>
                     )}
@@ -281,8 +281,8 @@ function List({ masters, data }: Erp) {
       value: formatMoney(totalValue),
       hint: `${live.length} active invoice${live.length === 1 ? "" : "s"}`,
       icon: IndianRupee,
-      bar: "from-graphite to-steel",
-      wash: "from-steel/[0.06]",
+      bar: "from-blue-800 to-sky-500",
+      wash: "from-blue-600/[0.07]",
       iconClass: "bg-graphite/8 text-charcoal ring-1 ring-graphite/12",
       ring: "border-graphite/45 ring-2 ring-graphite/15",
     },
@@ -292,12 +292,12 @@ function List({ masters, data }: Erp) {
       value: String(reviewRows.length),
       hint: mismatchCount > 0 ? `${mismatchCount} rate/qty mismatch` : "Pending approval",
       icon: AlertTriangle,
-      bar: mismatchCount > 0 ? "from-critical to-amber" : "from-amber to-[#e3b165]",
+      bar: mismatchCount > 0 ? "from-critical to-amber" : "from-amber to-[#fbbf24]",
       wash: mismatchCount > 0 ? "from-critical/[0.07]" : "from-amber/[0.07]",
       iconClass:
         mismatchCount > 0
           ? "bg-critical/15 text-critical-dark ring-1 ring-critical/25"
-          : "bg-amber/15 text-[#8a5b1d] ring-1 ring-amber/25",
+          : "bg-amber/15 text-[#a35a00] ring-1 ring-amber/25",
       ring: mismatchCount > 0 ? "border-critical/60 ring-2 ring-critical/20" : "border-amber/60 ring-2 ring-amber/20",
       pulse: reviewRows.length > 0,
     },
@@ -318,9 +318,9 @@ function List({ masters, data }: Erp) {
       value: formatMoney(paidValue),
       hint: `${paidRows.length} marked paid`,
       icon: Wallet,
-      bar: "from-success to-[#6eb090]",
+      bar: "from-success to-[#34d399]",
       wash: "from-success/[0.07]",
-      iconClass: "bg-success/15 text-[#2b684d] ring-1 ring-success/25",
+      iconClass: "bg-success/15 text-[#047857] ring-1 ring-success/25",
       ring: "border-success/55 ring-2 ring-success/20",
     },
   ];
@@ -436,7 +436,7 @@ function List({ masters, data }: Erp) {
                     r.matchStatus === "mismatch"
                       ? "text-critical-dark"
                       : r.inv.paymentStatus === "paid"
-                        ? "text-[#2b684d]"
+                        ? "text-[#047857]"
                         : "text-charcoal",
                   )}
                 >
@@ -491,7 +491,7 @@ function List({ masters, data }: Erp) {
                   className={cn(
                     "block text-[13.5px] font-bold tabular-nums",
                     r.inv.paymentStatus === "paid"
-                      ? "text-[#2b684d]"
+                      ? "text-[#047857]"
                       : r.matchStatus === "mismatch"
                         ? "text-critical-dark"
                         : "text-charcoal",
@@ -531,7 +531,7 @@ function List({ masters, data }: Erp) {
                   "h-7 px-2.5 text-xs",
                   r.matchStatus === "mismatch"
                     ? "border-critical/45 bg-critical/10 text-critical-dark hover:bg-critical/15"
-                    : "border-amber/45 bg-amber/10 text-[#7d5620] hover:bg-amber/20",
+                    : "border-amber/45 bg-amber/10 text-[#945200] hover:bg-amber/20",
                 )}
               >
                 <Link href={`${BASE}/view?id=${r.inv.id}`}>
@@ -628,11 +628,11 @@ function View({ masters, data }: Erp) {
                 Cancel record
               </Button>
             )}
-            {doc.status === "recorded" && can("purchase.invoice", "approve") && <Button onClick={() => setApproving(true)}>Approve</Button>}
+            {doc.status === "recorded" && can("purchase.invoice", "approve") && <Button variant="success" onClick={() => setApproving(true)}>Approve</Button>}
             {doc.status === "approved" &&
               can("purchase.invoice", "manage") &&
               (doc.paymentStatus === "unpaid" ? (
-                <Button onClick={() => act("paid", "marked paid")}>Mark as paid</Button>
+                <Button variant="success" onClick={() => act("paid", "marked paid")}>Mark as paid</Button>
               ) : (
                 <Button variant="outline" onClick={() => act("unpaid", "marked unpaid")}>
                   Mark as unpaid
@@ -682,7 +682,7 @@ function View({ masters, data }: Erp) {
             <p
               className={cn(
                 "mt-0.5 text-[12px] font-semibold tabular-nums",
-                overdue ? "text-critical-dark" : doc.paymentStatus === "paid" ? "text-[#2b684d]" : "text-muted",
+                overdue ? "text-critical-dark" : doc.paymentStatus === "paid" ? "text-[#047857]" : "text-muted",
               )}
             >
               {doc.paymentStatus === "paid"
@@ -716,7 +716,7 @@ function View({ masters, data }: Erp) {
                 match.status === "mismatch"
                   ? "text-critical-dark"
                   : doc.paymentStatus === "paid"
-                    ? "text-[#2b684d]"
+                    ? "text-[#047857]"
                     : "text-charcoal",
               )}
             >

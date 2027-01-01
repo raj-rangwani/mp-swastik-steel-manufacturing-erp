@@ -58,7 +58,7 @@ function reasonBadgeClass(reason: string) {
     case "Damaged Material":
       return "bg-critical/10 text-critical-dark ring-1 ring-critical/25";
     case "Incorrect Material":
-      return "bg-amber/12 text-[#8a5b1d] ring-1 ring-amber/25";
+      return "bg-amber/12 text-[#a35a00] ring-1 ring-amber/25";
     case "Quality Rejection After Receipt":
       return "bg-copper/12 text-copper-dark ring-1 ring-copper/25";
     case "Excess Material":
@@ -103,8 +103,8 @@ function List({ masters, data }: Erp) {
       value: totalCount,
       hint: `${uniqueSuppliers} ${uniqueSuppliers === 1 ? "supplier" : "suppliers"} involved`,
       icon: Undo2,
-      bar: "from-graphite to-steel",
-      wash: "from-steel/[0.06]",
+      bar: "from-blue-800 to-sky-500",
+      wash: "from-blue-600/[0.07]",
       iconClass: "bg-graphite/8 text-charcoal ring-1 ring-graphite/12",
       ring: "border-graphite/45 ring-2 ring-graphite/15",
     },
@@ -114,9 +114,9 @@ function List({ masters, data }: Erp) {
       value: confirmedCount,
       hint: "Stock reduced & ledger posted",
       icon: CheckCircle2,
-      bar: "from-success to-[#6eb090]",
+      bar: "from-success to-[#34d399]",
       wash: "from-success/[0.07]",
-      iconClass: "bg-success/15 text-[#2b684d] ring-1 ring-success/25",
+      iconClass: "bg-success/15 text-[#047857] ring-1 ring-success/25",
       ring: "border-success/55 ring-2 ring-success/20",
     },
     {
@@ -125,9 +125,9 @@ function List({ masters, data }: Erp) {
       value: draftCount,
       hint: draftCount > 0 ? "Awaiting confirmation" : "All drafts cleared",
       icon: Clock,
-      bar: "from-amber to-[#e3b165]",
+      bar: "from-amber to-[#fbbf24]",
       wash: "from-amber/[0.08]",
-      iconClass: "bg-amber/15 text-[#8a5b1d] ring-1 ring-amber/25",
+      iconClass: "bg-amber/15 text-[#a35a00] ring-1 ring-amber/25",
       ring: "border-amber/60 ring-2 ring-amber/20",
       pulse: draftCount > 0,
     },
@@ -391,7 +391,7 @@ function View({ masters, data }: Erp) {
     [
       "Stock Ledger",
       posted ? (
-        <span className="font-mono font-semibold text-[#2b684d]">
+        <span className="font-mono font-semibold text-[#047857]">
           {posted.number} ({num(posted.quantity)} {posted.unit})
         </span>
       ) : (
@@ -425,8 +425,7 @@ function View({ masters, data }: Erp) {
                     <Pencil /> Edit
                   </Link>
                 </Button>
-                <Button
-                  className="shadow-copper"
+                <Button variant="success"
                   onClick={() => ask("confirm", `Confirm ${doc.number}?`, "Stock will be reduced. This cannot be undone.", "Confirm and post", "confirmed and stock updated")}
                 >
                   Confirm return
@@ -446,7 +445,7 @@ function View({ masters, data }: Erp) {
               doc.status === "draft"
                 ? "bg-linear-to-b from-graphite to-charcoal text-white"
                 : doc.status === "confirmed"
-                  ? "bg-success/12 text-[#2b684d] ring-1 ring-success/25"
+                  ? "bg-success/12 text-[#047857] ring-1 ring-success/25"
                   : "bg-canvas text-muted",
             )}
           >
@@ -458,7 +457,7 @@ function View({ masters, data }: Erp) {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold",
               doc.status === "confirmed"
-                ? "bg-success/15 text-[#2b684d] ring-1 ring-success/30"
+                ? "bg-success/15 text-[#047857] ring-1 ring-success/30"
                 : doc.status === "cancelled"
                   ? "bg-critical/10 text-critical-dark ring-1 ring-critical/20"
                   : "bg-canvas text-muted",
@@ -662,7 +661,7 @@ function Editor({ masters, data, existing, grnId, onSaved }: Erp & { existing?: 
                   </div>
                   <div>
                     <span className="text-muted">Eligible Now</span>
-                    <span className={cn("ml-1.5 font-bold tabular-nums", eligible > 0 ? "text-[#2b684d]" : "text-critical-dark")}>
+                    <span className={cn("ml-1.5 font-bold tabular-nums", eligible > 0 ? "text-[#047857]" : "text-critical-dark")}>
                       {num(eligible)} {line.unit}
                     </span>
                   </div>
@@ -772,7 +771,7 @@ function Editor({ masters, data, existing, grnId, onSaved }: Erp & { existing?: 
                   { ok: readyQty, text: "Valid return quantity" },
                   { ok: readyReason, text: "Return date & reason chosen" },
                 ].map((item) => (
-                  <p key={item.text} className={cn("flex items-center gap-2 text-xs", item.ok ? "font-medium text-[#2b684d]" : "text-muted")}>
+                  <p key={item.text} className={cn("flex items-center gap-2 text-xs", item.ok ? "font-medium text-[#047857]" : "text-muted")}>
                     {item.ok ? <CheckCircle2 className="size-3.5 shrink-0 text-success" /> : <Circle className="size-3.5 shrink-0 text-slate-300" />}
                     {item.text}
                   </p>

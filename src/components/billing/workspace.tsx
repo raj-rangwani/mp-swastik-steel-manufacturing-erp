@@ -73,10 +73,10 @@ type MetricItem = {
 
 const METRIC_TONE = {
   copper: { icon: "bg-copper/12 text-copper-dark", text: "text-charcoal" },
-  amber: { icon: "bg-amber/15 text-[#8a5b1d]", text: "text-[#8a5b1d]" },
-  steel: { icon: "bg-steel/12 text-steel", text: "text-charcoal" },
+  amber: { icon: "bg-amber/15 text-[#a35a00]", text: "text-[#a35a00]" },
+  steel: { icon: "bg-blue-600/12 text-blue-700", text: "text-charcoal" },
   critical: { icon: "bg-critical/12 text-critical-dark", text: "text-critical-dark" },
-  success: { icon: "bg-success/12 text-[#2b684d]", text: "text-[#2b684d]" },
+  success: { icon: "bg-success/12 text-[#047857]", text: "text-[#047857]" },
 } as const;
 
 /** Single unified horizontal metric strip (replaces 4 separate floating card boxes). */
@@ -373,7 +373,7 @@ function Invoices({ data }: Erp) {
                 const pct = r.total > 0 ? Math.min(100, Math.round((paid / r.total) * 100)) : 0;
                 return (
                   <div className="ml-auto min-w-28 text-right">
-                    <p className={cn("font-bold tabular-nums", r.outstanding === 0 ? "text-[#2b684d]" : r.overdue ? "text-critical-dark" : "text-[#8a5b1d]")}>
+                    <p className={cn("font-bold tabular-nums", r.outstanding === 0 ? "text-[#047857]" : r.overdue ? "text-critical-dark" : "text-[#a35a00]")}>
                       {r.outstanding === 0 ? "Paid" : rupees(r.outstanding)}
                     </p>
                     <div className="mt-1 flex items-center justify-end gap-1.5">
@@ -397,7 +397,7 @@ function Invoices({ data }: Erp) {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7 gap-1 border-copper/40 bg-copper/[0.06] px-2.5 text-xs font-semibold text-copper-dark hover:bg-copper/15"
+                  className="h-7 gap-1 border-emerald-300 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
                   onClick={() => setPayment({ invoiceId: r.invoice.id })}
                 >
                   <HandCoins className="size-3.5" /> Record Payment
@@ -463,13 +463,13 @@ const initialsOf = (name: string) =>
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("") || "??";
 
-const AGE_COLORS = ["#3e8766", "#c4743f", "#c98a32", "#d97706", "#c05a52", "#647480"];
+const AGE_COLORS = ["#059669", "#eab308", "#f97316", "#ea580c", "#dc2626", "#647480"];
 
 const modeStyle = (mode: string) => {
   const m = mode.toLowerCase();
   if (m.includes("upi")) return { icon: CreditCard, cls: "bg-[#6366f1]/10 text-[#4338ca] ring-1 ring-[#6366f1]/20" };
-  if (m.includes("cash")) return { icon: Wallet, cls: "bg-success/12 text-[#2b684d] ring-1 ring-success/25" };
-  if (m.includes("cheque") || m.includes("check")) return { icon: FileText, cls: "bg-amber/15 text-[#8a5b1d] ring-1 ring-amber/25" };
+  if (m.includes("cash")) return { icon: Wallet, cls: "bg-success/12 text-[#047857] ring-1 ring-success/25" };
+  if (m.includes("cheque") || m.includes("check")) return { icon: FileText, cls: "bg-amber/15 text-[#a35a00] ring-1 ring-amber/25" };
   return { icon: Landmark, cls: "bg-steel/12 text-steel ring-1 ring-steel/20" };
 };
 
@@ -554,7 +554,7 @@ function Payments({ data }: Erp) {
         description="Live cash-flow pulse — receivables, collections and supplier payables at a glance."
         actions={
           outstanding > 0 ? (
-            <Button className="gap-1.5 shadow-copper" onClick={() => setPayment({})}>
+            <Button variant="success" className="gap-1.5" onClick={() => setPayment({})}>
               <Plus className="size-4" /> Record Payment
             </Button>
           ) : undefined
@@ -802,7 +802,7 @@ function Payments({ data }: Erp) {
                           Oldest: <span className="font-mono font-medium text-steel">{a.oldest.invoice.invoiceNumber}</span> · {formatDate(a.oldest.invoice.date)}
                         </>
                       ) : (
-                        <span className="text-[#2b684d]">All invoices settled</span>
+                        <span className="text-[#047857]">All invoices settled</span>
                       )}
                     </p>
                   </div>
@@ -819,7 +819,7 @@ function Payments({ data }: Erp) {
                   <div className="min-w-36">
                     <div className="flex items-center justify-between text-[11px] tabular-nums">
                       <span className="text-muted">
-                        <strong className="text-[#2b684d]">{rupees(a.received)}</strong> / {rupees(a.invoiced)}
+                        <strong className="text-[#047857]">{rupees(a.received)}</strong> / {rupees(a.invoiced)}
                       </span>
                       <span className="font-bold text-charcoal">{pct}%</span>
                     </div>
@@ -843,11 +843,11 @@ function Payments({ data }: Erp) {
               align: "right",
               render: (a) =>
                 a.outstanding === 0 ? (
-                  <span className="inline-flex rounded-full bg-success/12 px-2.5 py-0.5 text-[11px] font-bold text-[#2b684d]">
+                  <span className="inline-flex rounded-full bg-success/12 px-2.5 py-0.5 text-[11px] font-bold text-[#047857]">
                     Settled
                   </span>
                 ) : (
-                  <span className={cn("font-bold tabular-nums", a.overdue > 0 ? "text-critical-dark" : "text-[#8a5b1d]")}>
+                  <span className={cn("font-bold tabular-nums", a.overdue > 0 ? "text-critical-dark" : "text-[#a35a00]")}>
                     {rupees(a.outstanding)}
                   </span>
                 ),
@@ -873,7 +873,7 @@ function Payments({ data }: Erp) {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7 gap-1 border-copper/40 bg-copper/[0.06] px-2.5 text-xs font-semibold text-copper-dark hover:bg-copper/15"
+                  className="h-7 gap-1 border-emerald-300 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
                   onClick={() => setPayment({ customerId: a.customerId })}
                 >
                   <HandCoins className="size-3.5" /> Record Payment
@@ -893,7 +893,7 @@ function Payments({ data }: Erp) {
           )}
           footer={() => (
             <p className="flex flex-wrap justify-end gap-x-6 gap-y-1 text-xs tabular-nums sm:text-[13px]">
-              <span className="text-muted">Collected: <strong className="text-[#2b684d]">{rupees(totalReceived)}</strong></span>
+              <span className="text-muted">Collected: <strong className="text-[#047857]">{rupees(totalReceived)}</strong></span>
               <span className="font-bold text-charcoal">Total Outstanding: <span className="text-copper-dark">{rupees(outstanding)}</span></span>
             </p>
           )}
@@ -970,7 +970,7 @@ function Payments({ data }: Erp) {
                   className={cn(
                     "inline-flex whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-bold tabular-nums",
                     p.status === "recorded"
-                      ? "bg-success/12 text-[#2b684d] ring-1 ring-success/25"
+                      ? "bg-success/12 text-[#047857] ring-1 ring-success/25"
                       : "bg-canvas text-muted line-through",
                   )}
                 >
@@ -988,7 +988,7 @@ function Payments({ data }: Erp) {
                 </Link>
               </Button>
               {p.status === "recorded" && (
-                <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs text-steel hover:text-critical-dark" onClick={() => setReversing(p)}>
+                <Button variant="ghost" size="sm" className="h-7 gap-1 px-2 text-xs text-red-700 hover:bg-red-50" onClick={() => setReversing(p)}>
                   <RotateCcw className="size-3" /> Reverse
                 </Button>
               )}
@@ -1059,7 +1059,7 @@ function Payments({ data }: Erp) {
               label: "Paid",
               value: (p) => p.paid,
               align: "right",
-              render: (p) => <span className="tabular-nums text-[#2b684d]">{rupees(p.paid)}</span>,
+              render: (p) => <span className="tabular-nums text-[#047857]">{rupees(p.paid)}</span>,
             },
             {
               key: "outstanding",
@@ -1122,7 +1122,7 @@ function Customer({ data, masters }: Erp) {
               </Link>
             </Button>
             {account.outstanding > 0 && (
-              <Button onClick={() => setPayment({ customerId: account.customerId })}>
+              <Button variant="success" onClick={() => setPayment({ customerId: account.customerId })}>
                 <HandCoins /> Record Payment
               </Button>
             )}
@@ -1168,7 +1168,7 @@ function Customer({ data, masters }: Erp) {
             rupees(r.outstanding),
             <StatusPill key="s" status={invoiceStatus(r)} />,
             r.outstanding > 0 ? (
-              <Button key="p" size="sm" variant="outline" onClick={() => setPayment({ invoiceId: r.invoice.id })}>
+              <Button key="p" size="sm" variant="success" onClick={() => setPayment({ invoiceId: r.invoice.id })}>
                 Record Payment
               </Button>
             ) : (

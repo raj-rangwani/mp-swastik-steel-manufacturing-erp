@@ -41,7 +41,7 @@ const ICONS: Record<ActivityType, LucideIcon> = {
   sales_invoice: ReceiptText,
 };
 
-const DONE = "border-success/30 bg-success/10 text-[#3d6652]";
+const DONE = "border-success/30 bg-success/10 text-[#047857]";
 const STATUS_STYLES: Record<ActivityStatus, string> = {
   Created: "border-copper/30 bg-copper/10 text-copper-dark",
   Issued: "border-steel/30 bg-steel/10 text-steel",

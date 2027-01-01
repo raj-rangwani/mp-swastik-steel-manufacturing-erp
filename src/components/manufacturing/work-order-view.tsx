@@ -89,7 +89,7 @@ export function RequisitionButton({ erp, order, size, materialId }: { erp: Erp; 
     return (
       <>
         <span className="inline-flex flex-wrap items-center justify-end gap-1">
-          <span className="inline-flex items-center gap-1 rounded-full border border-amber/35 bg-amber/10 px-2.5 py-1 text-[11px] font-semibold text-[#7d5620]">
+          <span className="inline-flex items-center gap-1 rounded-full border border-amber/35 bg-amber/10 px-2.5 py-1 text-[11px] font-semibold text-[#945200]">
             <ClipboardList className="size-3" /> {raised.number}
           </span>
           <Button type="button" variant="ghost" size={size} className="h-7 px-2 text-xs" onClick={() => setOpen(true)}>
@@ -248,7 +248,7 @@ function NextStep({ erp, order, open }: { erp: Erp; order: WorkOrder; open: (pan
     const canCreateDispatch = can("dispatch", "create");
     const canViewDispatch = can("dispatch", "view");
     toneClass = "border-success/40 bg-success/[0.08]";
-    icon = <CheckCircle2 className="size-5 shrink-0 text-[#2b684d]" />;
+    icon = <CheckCircle2 className="size-5 shrink-0 text-[#047857]" />;
     text = `Inspection complete: ${accepted} unit${accepted === 1 ? "" : "s"} added to finished goods${rejected ? `, ${rejected} rejected` : ""}.`;
     if (hasSo && (canCreateDispatch || canViewDispatch)) {
       subtext = `Linked to ${order.salesOrderNumber || "Sales Order"} — ready for dispatch.`;
@@ -256,14 +256,14 @@ function NextStep({ erp, order, open }: { erp: Erp; order: WorkOrder; open: (pan
     action = (
       <>
         {hasSo && canCreateDispatch && (
-          <Button asChild className="gap-1.5 bg-[#2b684d] text-white shadow-xs hover:bg-[#235640]">
+          <Button asChild className="gap-1.5 bg-[#047857] text-white shadow-xs hover:bg-[#065f46]">
             <Link href={`/dispatch/new?order=${order.salesOrderId}`}>
               <Truck className="size-4" /> Ready → Go to Dispatch
             </Link>
           </Button>
         )}
         {hasSo && !canCreateDispatch && canViewDispatch && (
-          <Button asChild className="gap-1.5 bg-[#2b684d] text-white shadow-xs hover:bg-[#235640]">
+          <Button asChild className="gap-1.5 bg-[#047857] text-white shadow-xs hover:bg-[#065f46]">
             <Link href="/dispatch/ready">
               <Truck className="size-4" /> View Ready for Dispatch
             </Link>
@@ -282,12 +282,12 @@ function NextStep({ erp, order, open }: { erp: Erp; order: WorkOrder; open: (pan
   } else if (!issued && allInStock) {
     if (arrived) {
       toneClass = "border-success/45 bg-success/10";
-      icon = <CheckCircle2 className="size-5 shrink-0 text-[#2b684d]" />;
+      icon = <CheckCircle2 className="size-5 shrink-0 text-[#047857]" />;
       text = "Material arrived — ready to issue!";
       subtext = `${arrived.grn} confirmed${arrived.pr ? ` for ${arrived.pr}` : ""}. All required materials are now in stock.`;
     } else {
       toneClass = "border-success/35 bg-success/[0.07]";
-      icon = <CheckCircle2 className="size-5 shrink-0 text-[#2b684d]" />;
+      icon = <CheckCircle2 className="size-5 shrink-0 text-[#047857]" />;
       text = "All material is in stock — ready to start production.";
     }
     action = (
@@ -295,7 +295,7 @@ function NextStep({ erp, order, open }: { erp: Erp; order: WorkOrder; open: (pan
         {canIssueAndStart && (
           <Button
             disabled={busyQuick}
-            className="gap-1.5 bg-[#2b684d] text-white shadow-xs hover:bg-[#235640]"
+            className="gap-1.5 bg-[#047857] text-white shadow-xs hover:bg-[#065f46]"
             onClick={() => void handleIssueAndStart()}
           >
             <Play className="size-4" /> Issue &amp; Start Production
@@ -357,7 +357,7 @@ function Overview({ erp: { data }, order }: { erp: Erp; order: WorkOrder }) {
   const specs = specSummary(order.specs);
   const metaRows: [string, React.ReactNode][] = [
     ["Planned Quantity", <strong key="q" className="tabular-nums">{num(order.quantity)}</strong>],
-    ["Completed Quantity", <strong key="c" className="tabular-nums text-[#2b684d]">{num(finishedUnits(order))}</strong>],
+    ["Completed Quantity", <strong key="c" className="tabular-nums text-[#047857]">{num(finishedUnits(order))}</strong>],
     ...(rejected > 0 ? ([["Rejected", <strong key="r" className="tabular-nums text-critical-dark">{num(rejected)}</strong>]] as [string, React.ReactNode][]) : []),
     ["Current Stage", index === -1 ? "All operations complete" : order.operations[index].name],
     ["Required By", formatDate(order.dueDate)],
@@ -546,7 +546,7 @@ function Progress({ erp, order, open }: { erp: Erp; order: WorkOrder; open: (pan
                 </div>
                 <p className="w-28 text-xs tabular-nums text-muted">
                   {op.rejected > 0 && <span className="block text-critical-dark">{op.rejected} rejected</span>}
-                  {op.rework > 0 && <span className="block text-[#7d5620]">{op.rework} in rework</span>}
+                  {op.rework > 0 && <span className="block text-[#945200]">{op.rework} in rework</span>}
                 </p>
                 <StatusPill status={op.status} />
               </li>
@@ -623,7 +623,7 @@ function Detail(erp: Erp) {
             )}
             {isOpen(status) && (
               <May resource="manufacturing.workOrder" action="cancel"><Button
-                variant="ghost"
+                variant="danger"
                 onClick={() =>
                   setConfirmation({
                     title: `Cancel ${order.number}?`,

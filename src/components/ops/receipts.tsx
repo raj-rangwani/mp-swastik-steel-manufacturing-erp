@@ -60,8 +60,8 @@ function formatTime(iso?: string): string {
 }
 
 const GRN_NO_TONE: Record<string, string> = {
-  accepted: "text-[#2b684d]",
-  partially_accepted: "text-[#8a5b1d]",
+  accepted: "text-[#047857]",
+  partially_accepted: "text-[#a35a00]",
   pending_inspection: "text-[#9a5226]",
   rejected: "text-critical-dark",
   draft: "text-steel",
@@ -151,8 +151,8 @@ function List({ masters, data }: Erp) {
       value: enriched.length,
       hint: `${data.receipts.filter((g) => g.status === "confirmed").length} posted to stock`,
       icon: PackageCheck,
-      bar: "from-graphite to-steel",
-      wash: "from-steel/[0.06]",
+      bar: "from-blue-800 to-sky-500",
+      wash: "from-blue-600/[0.07]",
       iconClass: "bg-graphite/8 text-charcoal ring-1 ring-graphite/12",
       ring: "border-graphite/45 ring-2 ring-graphite/15",
     },
@@ -162,9 +162,9 @@ function List({ masters, data }: Erp) {
       value: acceptedCount,
       hint: "Zero rejections",
       icon: CheckCircle2,
-      bar: "from-success to-[#6eb090]",
+      bar: "from-success to-[#34d399]",
       wash: "from-success/[0.07]",
-      iconClass: "bg-success/15 text-[#2b684d] ring-1 ring-success/25",
+      iconClass: "bg-success/15 text-[#047857] ring-1 ring-success/25",
       ring: "border-success/55 ring-2 ring-success/20",
     },
     {
@@ -175,7 +175,7 @@ function List({ masters, data }: Erp) {
       icon: AlertTriangle,
       bar: "from-amber to-critical",
       wash: "from-amber/[0.08]",
-      iconClass: "bg-amber/15 text-[#8a5b1d] ring-1 ring-amber/25",
+      iconClass: "bg-amber/15 text-[#a35a00] ring-1 ring-amber/25",
       ring: "border-amber/60 ring-2 ring-amber/20",
     },
     {
@@ -370,19 +370,19 @@ function List({ masters, data }: Erp) {
               render: (r) => {
                 const barTone =
                   r.state === "rejected"
-                    ? "bg-linear-to-r from-critical to-[#dc8a83]"
+                    ? "bg-linear-to-r from-critical to-[#f87171]"
                     : r.state === "accepted"
-                      ? "bg-linear-to-r from-success to-[#6eb090]"
+                      ? "bg-linear-to-r from-success to-[#34d399]"
                       : r.state === "partially_accepted" || r.rejQty > 0
-                        ? "bg-linear-to-r from-amber to-[#e3b165]"
+                        ? "bg-linear-to-r from-amber to-[#fbbf24]"
                         : "bg-linear-to-r from-copper to-copper-light";
                 const textTone =
                   r.state === "rejected"
                     ? "text-critical-dark"
                     : r.state === "accepted"
-                      ? "text-[#2b684d]"
+                      ? "text-[#047857]"
                       : r.state === "partially_accepted" || r.rejQty > 0
-                        ? "text-[#8a5b1d]"
+                        ? "text-[#a35a00]"
                         : "text-steel";
 
                 return (
@@ -555,7 +555,7 @@ function View({ masters, data }: Erp) {
                     Send for inspection
                   </Button>
                 )}
-                <Button
+                <Button variant="success"
                   onClick={() =>
                     setConfirmation({
                       title: `Confirm ${doc.number}?`,
@@ -632,7 +632,7 @@ function View({ masters, data }: Erp) {
             <p
               className={cn(
                 "mt-1 text-[22px] font-bold leading-tight tabular-nums",
-                rejQty > 0 ? "text-[#8a5b1d]" : accQty > 0 ? "text-[#2b684d]" : "text-charcoal",
+                rejQty > 0 ? "text-[#a35a00]" : accQty > 0 ? "text-[#047857]" : "text-charcoal",
               )}
             >
               {num(accQty)} / {num(recQty)}
@@ -643,7 +643,7 @@ function View({ masters, data }: Erp) {
                 {num(rejQty)} {unitLabel} rejected
               </p>
             ) : (
-              <p className="mt-0.5 text-[12px] font-medium text-[#2b684d]">All received accepted</p>
+              <p className="mt-0.5 text-[12px] font-medium text-[#047857]">All received accepted</p>
             )}
           </div>
         </div>
@@ -672,7 +672,7 @@ function View({ masters, data }: Erp) {
               <span key="r" className="text-[14px] font-semibold text-charcoal">
                 {num(l.received)} <span className="text-xs font-normal text-muted">{l.unit}</span>
               </span>,
-              <span key="a" className={cn("text-[14px] font-bold", l.accepted > 0 ? "text-[#2b684d]" : "text-muted")}>
+              <span key="a" className={cn("text-[14px] font-bold", l.accepted > 0 ? "text-[#047857]" : "text-muted")}>
                 {num(l.accepted)}
               </span>,
               ...(hasRejections
@@ -920,7 +920,7 @@ function Editor({
                         data-accepted={n}
                         className={cn(
                           "flex h-8 items-center justify-end rounded-lg border border-line bg-canvas px-2.5 text-[13px] font-semibold tabular-nums",
-                          accepted < 0 ? "text-critical-dark" : accepted > 0 ? "text-[#2b684d]" : "text-muted",
+                          accepted < 0 ? "text-critical-dark" : accepted > 0 ? "text-[#047857]" : "text-muted",
                         )}
                       >
                         {line.received.trim() ? `${num(accepted)}` : "—"}

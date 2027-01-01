@@ -121,10 +121,10 @@ function MaterialDetailsDrawer({
   const stockBarPct = minStock > 0 ? Math.min(100, Math.round((row.available / (minStock * 1.6)) * 100)) : row.available > 0 ? 100 : 0;
   const barTone =
     row.status === "out" || row.status === "critical"
-      ? "from-critical to-[#dc8a83]"
+      ? "from-critical to-[#f87171]"
       : row.status === "low"
-        ? "from-amber to-[#e3b165]"
-        : "from-success to-[#6eb090]";
+        ? "from-amber to-[#fbbf24]"
+        : "from-success to-[#34d399]";
 
   const specChips = [
     material.grade && { label: "Grade", value: material.grade },
@@ -322,7 +322,7 @@ function MaterialDetailsDrawer({
                           <span className="text-muted">{formatDate(m.date)}</span>
                         </div>
                         <div className="flex shrink-0 items-center gap-3">
-                          <span className={cn("font-bold tabular-nums", m.quantity > 0 ? "text-[#2b684d]" : "text-critical-dark")}>
+                          <span className={cn("font-bold tabular-nums", m.quantity > 0 ? "text-[#047857]" : "text-critical-dark")}>
                             {m.quantity > 0 ? "+" : ""}
                             {num(m.quantity)} {unit}
                           </span>
@@ -370,7 +370,7 @@ function MaterialDetailsDrawer({
                           <td
                             className={cn(
                               "whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums",
-                              m.quantity > 0 ? "text-[#2b684d]" : "text-critical-dark",
+                              m.quantity > 0 ? "text-[#047857]" : "text-critical-dark",
                             )}
                           >
                             {m.quantity > 0 ? "+" : ""}

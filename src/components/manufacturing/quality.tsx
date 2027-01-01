@@ -222,7 +222,7 @@ export function InspectionDrawer({ erp, order, onClose }: { erp: Erp; order: Wor
         />
         <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Completed operations">
           {order.operations.map((op) => (
-            <li key={op.id} className="flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-[11px] font-medium text-[#3c624e]">
+            <li key={op.id} className="flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-[11px] font-medium text-[#047857]">
               <CheckCheck className="size-3" />
               {op.name}
             </li>
@@ -292,7 +292,7 @@ export function InspectionDrawer({ erp, order, onClose }: { erp: Erp; order: Wor
       </div>
 
       {failed.length > 0 && (
-        <p role="alert" className={cn("rounded-lg border px-3 py-2 text-[13px] font-medium", failedImportant.length ? "border-critical/40 bg-critical/10 text-critical-dark" : "border-amber/45 bg-amber/10 text-[#7d5620]")}>
+        <p role="alert" className={cn("rounded-lg border px-3 py-2 text-[13px] font-medium", failedImportant.length ? "border-critical/40 bg-critical/10 text-critical-dark" : "border-amber/45 bg-amber/10 text-[#945200]")}>
           {failedImportant.length ? "Important check failed: " : "Check failed: "}
           {(failedImportant.length ? failedImportant : failed).map((c) => c.label).join(", ")}. Consider rework or rejection before completing.
         </p>
@@ -439,8 +439,8 @@ export function QualityTab({ erp, order }: { erp: Erp; order: WorkOrder }) {
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {([
             ["Manufactured", position.manufactured, ""],
-            ["Accepted", position.accepted, "text-[#3c624e]"],
-            ["Rework pending", position.reworkPending, "text-[#7d5620]"],
+            ["Accepted", position.accepted, "text-[#047857]"],
+            ["Rework pending", position.reworkPending, "text-[#945200]"],
             ["Rejected", position.rejected, "text-critical-dark"],
             ["Awaiting inspection", position.awaiting, ""],
           ] as const).map(([label, value, tone]) => (

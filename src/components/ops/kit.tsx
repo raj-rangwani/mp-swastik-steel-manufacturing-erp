@@ -72,84 +72,90 @@ export const options = <T extends { id: string; name: string }>(records: T[]) =>
 
 /* ---------- Status ---------- */
 
-const NEUTRAL = "border-line bg-canvas text-steel";
-const WAITING = "border-amber/45 bg-amber/10 text-[#7d5620]";
-const GOOD = "border-success/35 bg-success/10 text-[#3c624e]";
-const BAD = "border-critical/40 bg-critical/10 text-critical-dark";
-const PROGRESS = "border-steel/30 bg-steel/10 text-[#3f515d]";
+// One colour per meaning, so a status reads the same on every page.
+const NEUTRAL = "border-slate-300 bg-slate-100 text-slate-600";
+const WAITING = "border-amber-300 bg-amber-50 text-amber-800";
+const GOOD = "border-emerald-300 bg-emerald-50 text-emerald-700";
+const BAD = "border-red-300 bg-red-50 text-red-700";
+const PROGRESS = "border-blue-300 bg-blue-50 text-blue-700";
+const PARTIAL = "border-orange-300 bg-orange-50 text-orange-700";
+const MAKING = "border-violet-300 bg-violet-50 text-violet-700";
+const READY = "border-teal-300 bg-teal-50 text-teal-700";
+const SENT = "border-indigo-300 bg-indigo-50 text-indigo-700";
+const OWED = "border-rose-300 bg-rose-50 text-rose-700";
 
 const STATUSES: Record<string, [string, string]> = {
   dispatched: ["Dispatched", GOOD],
   reversed: ["Reversed", BAD],
-  partially_dispatched: ["Partially Dispatched", WAITING],
+  partially_dispatched: ["Partially Dispatched", PARTIAL],
   fully_dispatched: ["Fully Dispatched", GOOD],
-  ready_to_bill: ["Ready to Bill", WAITING],
+  ready_to_bill: ["Ready to Bill", READY],
   billed: ["Billed", GOOD],
   invoice_paid: ["Paid", GOOD],
-  partially_paid: ["Partially Paid", WAITING],
+  partially_paid: ["Partially Paid", PARTIAL],
   overdue: ["Overdue", BAD],
   received: ["Received", GOOD],
   not_invoiced: ["Not Invoiced", NEUTRAL],
-  partially_invoiced: ["Partially Invoiced", WAITING],
+  partially_invoiced: ["Partially Invoiced", PARTIAL],
   fully_invoiced: ["Fully Invoiced", GOOD],
   not_ready: ["Not for Billing", NEUTRAL],
   draft: ["Draft", NEUTRAL],
-  submitted: ["Submitted", WAITING],
+  submitted: ["Submitted", SENT],
   pending_approval: ["Pending Approval", WAITING],
   pending_inspection: ["Pending Inspection", WAITING],
   approved: ["Approved", PROGRESS],
   rejected: ["Rejected", BAD],
-  partially_ordered: ["Partially Ordered", WAITING],
-  ordered: ["Ordered", GOOD],
-  partially_fulfilled: ["Partially Fulfilled", WAITING],
+  partially_ordered: ["Partially Ordered", PARTIAL],
+  ordered: ["Ordered", SENT],
+  partially_fulfilled: ["Partially Fulfilled", PARTIAL],
   fulfilled: ["Fulfilled", GOOD],
-  partially_received: ["Partially Received", WAITING],
+  partially_received: ["Partially Received", PARTIAL],
   fully_received: ["Fully Received", GOOD],
   accepted: ["Accepted", GOOD],
-  partially_accepted: ["Partially Accepted", WAITING],
+  partially_accepted: ["Partially Accepted", PARTIAL],
   confirmed: ["Confirmed", GOOD],
   cancelled: ["Cancelled", NEUTRAL],
   closed: ["Closed", NEUTRAL],
   recorded: ["Recorded", WAITING],
   matched: ["Matched", GOOD],
-  partial: ["Partially Matched", WAITING],
+  partial: ["Partially Matched", PARTIAL],
   mismatch: ["Mismatch", BAD],
   paid: ["Marked Paid", GOOD],
-  unpaid: ["Unpaid", NEUTRAL],
+  unpaid: ["Unpaid", OWED],
   in: ["In Stock", GOOD],
   low: ["Low Stock", WAITING],
   critical: ["Critical", BAD],
   out: ["Out of Stock", BAD],
-  available: ["Available", GOOD],
+  available: ["Available", READY],
   depleted: ["Depleted", NEUTRAL],
   normal: ["Normal", NEUTRAL],
-  high: ["High", WAITING],
+  high: ["High", PARTIAL],
   urgent: ["Urgent", BAD],
-  planned: ["Planned", NEUTRAL],
-  pending: ["Pending", NEUTRAL],
-  in_progress: ["In Progress", PROGRESS],
+  planned: ["Planned", PROGRESS],
+  pending: ["Pending", WAITING],
+  in_progress: ["In Progress", MAKING],
   on_hold: ["On Hold", WAITING],
   completed: ["Completed", GOOD],
-  ready_for_qc: ["Ready for Inspection", GOOD],
-  rework: ["Rework Required", WAITING],
+  ready_for_qc: ["Ready for Inspection", READY],
+  rework: ["Rework Required", PARTIAL],
   pass: ["Pass", GOOD],
   fail: ["Fail", BAD],
   active: ["Active", GOOD],
   inactive: ["Inactive", NEUTRAL],
   issued: ["Issued", GOOD],
-  partly_available: ["Partially Available", WAITING],
+  partly_available: ["Partially Available", PARTIAL],
   shortage: ["Shortage", BAD],
   new: ["New", PROGRESS],
   under_discussion: ["Under Discussion", WAITING],
   quotation_prepared: ["Quotation Prepared", PROGRESS],
   converted: ["Converted to Order", GOOD],
-  sent: ["Sent", PROGRESS],
+  sent: ["Sent", SENT],
   expired: ["Expired", WAITING],
   revised: ["Revised", NEUTRAL],
   awaiting_production: ["Awaiting Production", WAITING],
-  in_production: ["In Production", PROGRESS],
-  partially_ready: ["Partially Ready", WAITING],
-  ready_for_dispatch: ["Ready for Dispatch", GOOD],
+  in_production: ["In Production", MAKING],
+  partially_ready: ["Partially Ready", PARTIAL],
+  ready_for_dispatch: ["Ready for Dispatch", READY],
 };
 
 export const statusLabel = (status: string) => STATUSES[status]?.[0] ?? status;
@@ -440,9 +446,9 @@ export function DataTable<T>({
 
 const KPI_ACCENTS = [
   { bar: "from-copper to-copper-light", wash: "from-copper/[0.06]", hover: "hover:border-copper-light/70 hover:shadow-[0_14px_28px_-14px_rgb(196_116_63_/_0.42)]" },
-  { bar: "from-steel to-steel-light", wash: "from-steel/[0.06]", hover: "hover:border-steel-light/70 hover:shadow-steel" },
-  { bar: "from-amber to-[#e3b165]", wash: "from-amber/[0.06]", hover: "hover:border-amber/60 hover:shadow-amber" },
-  { bar: "from-success to-[#6eb090]", wash: "from-success/[0.06]", hover: "hover:border-success/55 hover:shadow-success" },
+  { bar: "from-blue-700 to-sky-400", wash: "from-blue-600/[0.07]", hover: "hover:border-steel-light/70 hover:shadow-steel" },
+  { bar: "from-amber to-[#fbbf24]", wash: "from-amber/[0.06]", hover: "hover:border-amber/60 hover:shadow-amber" },
+  { bar: "from-success to-[#34d399]", wash: "from-success/[0.06]", hover: "hover:border-success/55 hover:shadow-success" },
 ] as const;
 
 export function Kpis({ items }: { items: { label: string; value: React.ReactNode; hint?: string }[] }) {

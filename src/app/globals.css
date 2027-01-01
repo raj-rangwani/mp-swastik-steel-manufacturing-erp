@@ -12,10 +12,10 @@
   --color-canvas: #f2f5f8;
   --color-line: #dfe6ec;
   --color-ink: #1e2b36;
-  --color-success: #3e8766;
-  --color-amber: #c98a32;
-  --color-critical: #c05a52;
-  --color-critical-dark: #993b34;
+  --color-success: #059669;
+  --color-amber: #e08a0b;
+  --color-critical: #dc3f36;
+  --color-critical-dark: #b4231b;
 
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -24,9 +24,9 @@
   --shadow-lift: 0 4px 10px rgb(19 29 38 / 0.07), 0 18px 36px -12px rgb(29 41 52 / 0.2);
   --shadow-copper: 0 4px 14px -2px rgb(196 116 63 / 0.38), 0 2px 6px -1px rgb(154 82 38 / 0.22);
   --shadow-steel: 0 6px 20px -6px rgb(78 104 120 / 0.32);
-  --shadow-success: 0 6px 20px -6px rgb(62 135 102 / 0.3);
-  --shadow-amber: 0 6px 20px -6px rgb(201 138 50 / 0.3);
-  --shadow-critical: 0 6px 20px -6px rgb(192 90 82 / 0.32);
+  --shadow-success: 0 6px 20px -6px rgb(5 150 105 / 0.32);
+  --shadow-amber: 0 6px 20px -6px rgb(224 138 11 / 0.32);
+  --shadow-critical: 0 6px 20px -6px rgb(220 63 54 / 0.32);
 
   --animate-rise: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-grow: grow 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -126,5 +126,80 @@
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Each business area has its own accent, used for page and card icons only.
+ * The frame of the app (side panel, buttons, page background) stays copper and graphite.
+ * Set with data-module on any element; everything inside picks it up.
+ */
+:root,
+[data-module] {
+  --accent: #c4743f;
+  --accent-deep: #9a5226;
+}
+[data-module="dashboard"],
+[data-module="masters"] {
+  --accent: #2563eb;
+  --accent-deep: #1e3a8a;
+}
+[data-module="sales"] {
+  --accent: #059669;
+  --accent-deep: #065f46;
+}
+[data-module="purchase"] {
+  --accent: #ea6a0c;
+  --accent-deep: #9a3d06;
+}
+[data-module="inventory"] {
+  --accent: #0d9488;
+  --accent-deep: #115e59;
+}
+[data-module="manufacturing"] {
+  --accent: #7c3aed;
+  --accent-deep: #4c1d95;
+}
+[data-module="dispatch"] {
+  --accent: #0284c7;
+  --accent-deep: #075985;
+}
+[data-module="billing"] {
+  --accent: #4f46e5;
+  --accent-deep: #312e81;
+}
+[data-module="reports"] {
+  --accent: #c026d3;
+  --accent-deep: #86198f;
+}
+[data-module="attention"] {
+  --accent: #dc2626;
+  --accent-deep: #991b1b;
+}
+
+/*
+ * Action icons are coloured by what they do. Filled buttons keep white icons,
+ * so this covers outline and quiet buttons, and row actions inside tables.
+ */
+@layer components {
+  main :is([data-variant="outline"], [data-variant="ghost"], table a, table button, [role="menuitem"]) {
+    & :is(.lucide-eye, .lucide-printer, .lucide-download, .lucide-file-down, .lucide-file-text) {
+      color: #2563eb;
+    }
+    & :is(.lucide-check, .lucide-check-check, .lucide-circle-check, .lucide-circle-check-big, .lucide-badge-check, .lucide-hand-coins, .lucide-indian-rupee, .lucide-package-check, .lucide-clipboard-check) {
+      color: #059669;
+    }
+    & :is(.lucide-trash-2, .lucide-x, .lucide-ban, .lucide-circle-x, .lucide-undo-2, .lucide-rotate-ccw) {
+      color: #dc2626;
+    }
+    & :is(.lucide-pencil, .lucide-pen, .lucide-square-pen, .lucide-copy) {
+      color: #d97706;
+    }
+    & :is(.lucide-send, .lucide-arrow-left-right, .lucide-play, .lucide-factory, .lucide-hammer) {
+      color: #7c3aed;
+    }
+    & :is(.lucide-truck, .lucide-package, .lucide-boxes, .lucide-sliders-horizontal) {
+      color: #0d9488;
+    }
   }
 }

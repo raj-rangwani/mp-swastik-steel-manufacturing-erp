@@ -49,7 +49,7 @@ import type { Grn, GrnLine, Movement, MovementType, PurchaseOrder } from "@/type
 import { DataTable, ErpGate, nameIn, num, options, rupees, rupees0, StatusPill, statusLabel, statusOptions, type Column, type Erp } from "./kit";
 import { SourceLink, TYPE_LABELS } from "./stock-pages";
 
-const PALETTE = ["#1d2934", "#c4743f", "#4e6878", "#3e8766", "#e2a77c", "#c98a32", "#8ba3b2", "#c05a52"];
+const PALETTE = ["#1d4ed8", "#d9700f", "#0d9488", "#7c3aed", "#ca8a04", "#db2777", "#0284c7", "#dc2626"];
 const shortAxis = (v: number) =>
   v >= 1e7 ? `${+(v / 1e7).toFixed(1)}Cr` : v >= 1e5 ? `${+(v / 1e5).toFixed(1)}L` : v >= 1000 ? `${+(v / 1000).toFixed(0)}k` : String(v);
 const axisStyle = { tick: { fill: "#647480", fontSize: 11 }, tickLine: false, axisLine: false } as const;
@@ -72,9 +72,9 @@ const TABS = [
 
 const MOVEMENT_BADGE: Record<MovementType, string> = {
   opening: "bg-steel/10 text-steel ring-1 ring-steel/20",
-  grn: "bg-success/12 text-[#2b684d] ring-1 ring-success/25",
-  material_return: "bg-success/12 text-[#2b684d] ring-1 ring-success/25",
-  adjustment_in: "bg-amber/15 text-[#8a5b1d] ring-1 ring-amber/25",
+  grn: "bg-success/12 text-[#047857] ring-1 ring-success/25",
+  material_return: "bg-success/12 text-[#047857] ring-1 ring-success/25",
+  adjustment_in: "bg-amber/15 text-[#a35a00] ring-1 ring-amber/25",
   material_issue: "bg-copper/12 text-copper-dark ring-1 ring-copper/25",
   purchase_return: "bg-critical/10 text-critical-dark ring-1 ring-critical/25",
   adjustment_out: "bg-critical/10 text-critical-dark ring-1 ring-critical/25",
@@ -101,10 +101,10 @@ function ReportKpi({
 }) {
   const s = {
     copper: { bar: "from-copper to-copper-light", wash: "from-copper/[0.07]", icon: "bg-copper/15 text-copper-dark ring-1 ring-copper/20", text: "text-charcoal" },
-    steel: { bar: "from-graphite to-steel", wash: "from-steel/[0.06]", icon: "bg-steel/15 text-steel ring-1 ring-steel/20", text: "text-charcoal" },
-    success: { bar: "from-success to-[#6eb090]", wash: "from-success/[0.07]", icon: "bg-success/15 text-[#2b684d] ring-1 ring-success/25", text: "text-[#2b684d]" },
-    amber: { bar: "from-amber to-[#e3b165]", wash: "from-amber/[0.08]", icon: "bg-amber/18 text-[#8a5b1d] ring-1 ring-amber/25", text: "text-[#8a5b1d]" },
-    critical: { bar: "from-critical to-[#dc8a83]", wash: "from-critical/[0.08]", icon: "bg-critical/15 text-critical-dark ring-1 ring-critical/25", text: "text-critical-dark" },
+    steel: { bar: "from-blue-800 to-sky-500", wash: "from-blue-600/[0.07]", icon: "bg-blue-600/12 text-blue-700 ring-1 ring-blue-600/25", text: "text-charcoal" },
+    success: { bar: "from-success to-[#34d399]", wash: "from-success/[0.07]", icon: "bg-success/15 text-[#047857] ring-1 ring-success/25", text: "text-[#047857]" },
+    amber: { bar: "from-amber to-[#fbbf24]", wash: "from-amber/[0.08]", icon: "bg-amber/18 text-[#a35a00] ring-1 ring-amber/25", text: "text-[#a35a00]" },
+    critical: { bar: "from-critical to-[#f87171]", wash: "from-critical/[0.08]", icon: "bg-critical/15 text-critical-dark ring-1 ring-critical/25", text: "text-critical-dark" },
   }[tone];
 
   return (
@@ -365,7 +365,7 @@ function PurchaseLines({ erp, mode }: { erp: Erp; mode: ViewMode }) {
       label: "Qty Accepted",
       value: (r) => r.line.accepted,
       render: (r) => (
-        <span className="font-semibold tabular-nums text-[#2b684d]">
+        <span className="font-semibold tabular-nums text-[#047857]">
           {num(r.line.accepted)} <span className="text-[11px] font-normal text-muted">{r.line.unit}</span>
         </span>
       ),
@@ -395,8 +395,8 @@ function PurchaseLines({ erp, mode }: { erp: Erp; mode: ViewMode }) {
                   <BarChart data={bySupplier} layout="vertical" margin={{ left: 0, right: 16, top: 4, bottom: 4 }}>
                     <defs>
                       <linearGradient id="rptSupGrad" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#1d2934" />
-                        <stop offset="100%" stopColor="#c4743f" />
+                        <stop offset="0%" stopColor="#1e3a8a" />
+                        <stop offset="100%" stopColor="#3b82f6" />
                       </linearGradient>
                     </defs>
                     <CartesianGrid horizontal={false} stroke="#dfe6ec" strokeDasharray="3 3" />
@@ -423,8 +423,8 @@ function PurchaseLines({ erp, mode }: { erp: Erp; mode: ViewMode }) {
                   <BarChart data={byDate} margin={{ left: 0, right: 12, top: 8, bottom: 0 }}>
                     <defs>
                       <linearGradient id="rptDateGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#c4743f" />
-                        <stop offset="100%" stopColor="#e2a77c" />
+                        <stop offset="0%" stopColor="#1d4ed8" />
+                        <stop offset="100%" stopColor="#60a5fa" />
                       </linearGradient>
                     </defs>
                     <CartesianGrid vertical={false} stroke="#dfe6ec" strokeDasharray="3 3" />
@@ -496,10 +496,10 @@ function StockLines({ erp, mode }: { erp: Erp; mode: ViewMode }) {
   const outCount = rows.filter((r) => r.status === "out").length;
 
   const healthSlices: Slice[] = [
-    ...(inCount > 0 ? [{ name: "In Stock", value: inCount, color: "#3e8766" }] : []),
-    ...(lowOnly > 0 ? [{ name: "Low Stock", value: lowOnly, color: "#c98a32" }] : []),
+    ...(inCount > 0 ? [{ name: "In Stock", value: inCount, color: "#059669" }] : []),
+    ...(lowOnly > 0 ? [{ name: "Low Stock", value: lowOnly, color: "#e08a0b" }] : []),
     ...(critCount > 0 ? [{ name: "Critical", value: critCount, color: "#c4743f" }] : []),
-    ...(outCount > 0 ? [{ name: "Out of Stock", value: outCount, color: "#c05a52" }] : []),
+    ...(outCount > 0 ? [{ name: "Out of Stock", value: outCount, color: "#dc3f36" }] : []),
   ];
 
   const byCategory = (() => {
@@ -539,7 +539,7 @@ function StockLines({ erp, mode }: { erp: Erp; mode: ViewMode }) {
       label: "Stock on Hand",
       value: (r) => r.total,
       render: (r) => (
-        <span className={cn("font-bold tabular-nums", r.status === "out" ? "text-critical-dark" : r.status === "in" ? "text-[#2b684d]" : "text-[#8a5b1d]")}>
+        <span className={cn("font-bold tabular-nums", r.status === "out" ? "text-critical-dark" : r.status === "in" ? "text-[#047857]" : "text-[#a35a00]")}>
           {num(r.total)} <span className="text-[11px] font-normal text-muted">{unitName(r)}</span>
         </span>
       ),
@@ -582,7 +582,7 @@ function StockLines({ erp, mode }: { erp: Erp; mode: ViewMode }) {
                     <YAxis tickFormatter={shortAxis} {...axisStyle} width={44} />
                     <Tooltip {...tooltipStyle} labelFormatter={(_, p) => p?.[0]?.payload?.fullName ?? ""} />
                     <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} iconType="circle" />
-                    <Bar dataKey="stock" name="On Hand" fill="#3e8766" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
+                    <Bar dataKey="stock" name="On Hand" fill="#059669" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
                     <Bar dataKey="minimum" name="Min Level" fill="#94a3b8" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -597,7 +597,7 @@ function StockLines({ erp, mode }: { erp: Erp; mode: ViewMode }) {
                     <XAxis dataKey="name" {...axisStyle} />
                     <YAxis allowDecimals={false} {...axisStyle} width={36} />
                     <Tooltip {...tooltipStyle} formatter={(v) => [num(Number(v)), "Materials"]} />
-                    <Bar dataKey="value" fill="#4e6878" radius={[6, 6, 0, 0]} barSize={32} isAnimationActive={!reduced} />
+                    <Bar dataKey="value" fill="#1d4ed8" radius={[6, 6, 0, 0]} barSize={32} isAnimationActive={!reduced} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -701,8 +701,8 @@ function HistoryLines({ erp, mode }: { erp: Erp; mode: ViewMode }) {
                     <YAxis allowDecimals={false} {...axisStyle} width={36} />
                     <Tooltip {...tooltipStyle} labelFormatter={(_, p) => p?.[0]?.payload?.fullDate ?? ""} />
                     <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} iconType="circle" />
-                    <Bar dataKey="inCount" name="Stock IN" fill="#3e8766" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
-                    <Bar dataKey="outCount" name="Stock OUT" fill="#c05a52" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
+                    <Bar dataKey="inCount" name="Stock IN" fill="#059669" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
+                    <Bar dataKey="outCount" name="Stock OUT" fill="#dc3f36" radius={[5, 5, 0, 0]} isAnimationActive={!reduced} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -724,7 +724,7 @@ function HistoryLines({ erp, mode }: { erp: Erp; mode: ViewMode }) {
                       labelFormatter={(_, p) => p?.[0]?.payload?.fullName ?? ""}
                       formatter={(v) => [num(Number(v)), "Movements"]}
                     />
-                    <Bar dataKey="value" fill="#c4743f" radius={[0, 6, 6, 0]} barSize={18} isAnimationActive={!reduced} />
+                    <Bar dataKey="value" fill="#d9700f" radius={[0, 6, 6, 0]} barSize={18} isAnimationActive={!reduced} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -766,7 +766,7 @@ function HistoryLines({ erp, mode }: { erp: Erp; mode: ViewMode }) {
                   <span
                     className={cn(
                       "inline-flex whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-bold tabular-nums",
-                      inc ? "bg-success/12 text-[#2b684d] ring-1 ring-success/25" : "bg-critical/10 text-critical-dark ring-1 ring-critical/25",
+                      inc ? "bg-success/12 text-[#047857] ring-1 ring-success/25" : "bg-critical/10 text-critical-dark ring-1 ring-critical/25",
                     )}
                   >
                     {inc ? "+" : "−"}

@@ -117,10 +117,10 @@ function View({ masters, data }: Erp) {
             )}
             {doc.status === "submitted" && can("purchase.requisition", "approve") && (
               <>
-                <Button variant="outline" onClick={() => setDecision(false)}>
+                <Button variant="danger" onClick={() => setDecision(false)}>
                   Reject
                 </Button>
-                <Button onClick={() => setDecision(true)}>Approve</Button>
+                <Button variant="success" onClick={() => setDecision(true)}>Approve</Button>
               </>
             )}
             {canOrder && (

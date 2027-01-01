@@ -171,7 +171,7 @@ function FulfilmentStrip({ position, confirmed }: { position: OrderPosition; con
       <StatCell label="Ordered" value={position.ordered} hint="units" />
       <StatCell label="Dispatched" value={position.dispatched} hint="on challans" />
       <StatCell label="Remaining" value={position.remaining} hint="to deliver" />
-      <StatCell label="Ready" value={position.ready} hint="finished goods" tone="text-[#2b684d]" />
+      <StatCell label="Ready" value={position.ready} hint="finished goods" tone="text-[#047857]" />
       <StatCell label="In Production" value={position.inProduction} hint="on work orders" />
       <StatCell label="Built" value={position.manufactured} hint="for this order" />
       <StatCell label="To Produce" value={confirmed ? position.toProduce : position.remaining} hint="not planned" tone={position.toProduce > 0 ? "text-critical-dark" : undefined} />
@@ -215,7 +215,7 @@ function Availability({ erp, position, onPlan }: { erp: Erp; position: OrderPosi
             <span className="font-medium text-charcoal">{l.line.productName}</span>
             <span className="block text-xs text-muted">{specText(l.line.specs)}</span>
             {l.freeOther > 0 && l.ready < l.remaining && (
-              <span className="block text-xs text-[#7d5620]">
+              <span className="block text-xs text-[#945200]">
                 {num(l.freeOther)} more in stock with different specifications
               </span>
             )}
@@ -415,12 +415,12 @@ function Record({ erp, order }: { erp: Erp; order: SalesOrder }) {
       />
 
       {position.status === "ready_for_dispatch" && (
-        <p role="status" className="flex items-center gap-2 rounded-xl border border-success/35 bg-success/10 px-4 py-2 text-[13px] font-medium text-[#2b684d]">
+        <p role="status" className="flex items-center gap-2 rounded-xl border border-success/35 bg-success/10 px-4 py-2 text-[13px] font-medium text-[#047857]">
           <CheckCheck className="size-4 shrink-0" /> Everything on this order is in stock and reserved — ready for dispatch.
         </p>
       )}
       {position.status === "fully_dispatched" && (
-        <p role="status" className="flex items-center gap-2 rounded-xl border border-success/35 bg-success/10 px-4 py-2 text-[13px] font-medium text-[#2b684d]">
+        <p role="status" className="flex items-center gap-2 rounded-xl border border-success/35 bg-success/10 px-4 py-2 text-[13px] font-medium text-[#047857]">
           <CheckCheck className="size-4 shrink-0" /> The entire order has been dispatched.
         </p>
       )}

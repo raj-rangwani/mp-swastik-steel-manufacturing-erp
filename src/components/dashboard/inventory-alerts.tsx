@@ -24,7 +24,7 @@ const STATUS = {
   low: {
     label: "Low Stock",
     icon: AlertTriangle,
-    badge: "border-amber/45 bg-amber/10 text-[#7d5620]",
+    badge: "border-amber/45 bg-amber/10 text-[#945200]",
     bar: "bg-amber",
     edge: "",
     row: "",

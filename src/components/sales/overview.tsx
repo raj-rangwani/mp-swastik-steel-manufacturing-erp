@@ -48,7 +48,7 @@ import { round, sum } from "@/operations/core";
 import { salesActivity, salesSummary, salesTotals, UPCOMING_DAYS, type SalesSummary } from "@/operations/fulfilment";
 import { paths, SalesHeader, todayDate } from "./common";
 
-const BRAND_PALETTE = ["#1d2934", "#c4743f", "#4e6878", "#e2a77c", "#3e8766", "#8ba3b2", "#c98a32"];
+const BRAND_PALETTE = ["#1d4ed8", "#d9700f", "#0d9488", "#7c3aed", "#ca8a04", "#db2777", "#0284c7", "#dc2626"];
 const MONTH_PRESETS = ["3", "4", "6", "9", "12", "18", "24"] as const;
 const shortAxis = (v: number) =>
   v >= 1e7 ? `${+(v / 1e7).toFixed(1)}Cr` : v >= 1e5 ? `${+(v / 1e5).toFixed(1)}L` : v >= 1000 ? `${+(v / 1000).toFixed(0)}k` : String(v);
@@ -88,13 +88,13 @@ function SalesTrendTooltip({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-1.5 text-white/75">
-              <span className="size-2 rounded-full bg-copper-light" /> Sales Orders
+              <span className="size-2 rounded-full bg-emerald-400" /> Sales Orders
             </span>
             <span className="font-bold tabular-nums">{num(p?.orderCount ?? 0)}</span>
           </div>
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-1.5 text-white/75">
-              <span className="size-2 rounded-full bg-[#6eb090]" /> Quotations
+              <span className="size-2 rounded-full bg-blue-400" /> Quotations
             </span>
             <span className="font-bold tabular-nums">{num(p?.quoteCount ?? 0)}</span>
           </div>
@@ -103,13 +103,13 @@ function SalesTrendTooltip({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-1.5 text-white/75">
-              <span className="size-2 rounded-full bg-copper-light" /> Orders Value
+              <span className="size-2 rounded-full bg-emerald-400" /> Orders Value
             </span>
             <span className="font-bold tabular-nums">{formatMoney(p?.orders ?? 0)}</span>
           </div>
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-1.5 text-white/75">
-              <span className="size-2 rounded-full bg-[#6eb090]" /> Quoted Value
+              <span className="size-2 rounded-full bg-blue-400" /> Quoted Value
             </span>
             <span className="font-bold tabular-nums">{formatMoney(p?.quotes ?? 0)}</span>
           </div>
@@ -238,21 +238,21 @@ function SalesKpi({
       hover: "hover:border-copper-light/70 hover:shadow-[0_14px_28px_-14px_rgb(196_116_63_/_0.42)]",
     },
     steel: {
-      bar: "from-steel to-steel-light",
-      wash: "from-steel/[0.07]",
-      icon: "bg-steel/15 text-steel ring-1 ring-steel/20",
-      hover: "hover:border-steel-light/70 hover:shadow-steel",
+      bar: "from-blue-700 to-sky-400",
+      wash: "from-blue-600/[0.08]",
+      icon: "bg-blue-600/12 text-blue-700 ring-1 ring-blue-600/25",
+      hover: "hover:border-blue-400/70 hover:shadow-[0_14px_26px_-14px_rgb(37_99_235_/_0.45)]",
     },
     amber: {
-      bar: "from-amber to-[#e3b165]",
+      bar: "from-amber to-[#fbbf24]",
       wash: "from-amber/[0.08]",
-      icon: "bg-amber/18 text-[#8a5b1d] ring-1 ring-amber/25",
+      icon: "bg-amber/18 text-[#a35a00] ring-1 ring-amber/25",
       hover: "hover:border-amber/60 hover:shadow-amber",
     },
     success: {
-      bar: "from-success to-[#6eb090]",
+      bar: "from-success to-[#34d399]",
       wash: "from-success/[0.07]",
-      icon: "bg-success/16 text-[#2b684d] ring-1 ring-success/25",
+      icon: "bg-success/16 text-[#047857] ring-1 ring-success/25",
       hover: "hover:border-success/55 hover:shadow-success",
     },
   }[tone];
@@ -395,11 +395,11 @@ function Overview({ data }: Erp) {
 
   // Pipeline mix donut
   const pipelineSlices: Slice[] = [
-    ...(summary.totalEnquiries > 0 ? [{ name: "Enquiries", value: summary.totalEnquiries, color: "#8ba3b2" }] : []),
-    ...(summary.pendingQuotations > 0 ? [{ name: "Quotations", value: summary.pendingQuotations, color: "#c98a32" }] : []),
-    ...(summary.confirmedOrders > 0 ? [{ name: "Confirmed Orders", value: summary.confirmedOrders, color: "#c4743f" }] : []),
-    ...(summary.inProduction > 0 ? [{ name: "In Production", value: summary.inProduction, color: "#4e6878" }] : []),
-    ...(summary.readyForDispatch > 0 ? [{ name: "Ready to Dispatch", value: summary.readyForDispatch, color: "#3e8766" }] : []),
+    ...(summary.totalEnquiries > 0 ? [{ name: "Enquiries", value: summary.totalEnquiries, color: "#0284c7" }] : []),
+    ...(summary.pendingQuotations > 0 ? [{ name: "Quotations", value: summary.pendingQuotations, color: "#e08a0b" }] : []),
+    ...(summary.confirmedOrders > 0 ? [{ name: "Confirmed Orders", value: summary.confirmedOrders, color: "#059669" }] : []),
+    ...(summary.inProduction > 0 ? [{ name: "In Production", value: summary.inProduction, color: "#7c3aed" }] : []),
+    ...(summary.readyForDispatch > 0 ? [{ name: "Ready to Dispatch", value: summary.readyForDispatch, color: "#0d9488" }] : []),
   ];
 
   // Product value mix (from confirmed orders + sent quotations)
@@ -593,7 +593,7 @@ function Overview({ data }: Erp) {
           <div className="mb-3 grid grid-cols-3 gap-2 rounded-xl border border-line/70 bg-canvas/45 p-2.5 text-center sm:text-left">
             <div className="px-1.5">
               <p className="flex items-center justify-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted sm:justify-start">
-                <span className="size-2 rounded-full bg-copper" /> {monthCount}M Orders
+                <span className="size-2 rounded-full bg-emerald-600" /> {monthCount}M Orders
               </p>
               <p className="mt-0.5 text-sm font-bold tabular-nums text-charcoal sm:text-base">
                 {formatMoney(rangeOrdered)}
@@ -601,9 +601,9 @@ function Overview({ data }: Erp) {
             </div>
             <div className="border-x border-line/70 px-1.5">
               <p className="flex items-center justify-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted sm:justify-start">
-                <span className="size-2 rounded-full bg-success" /> {monthCount}M Quoted
+                <span className="size-2 rounded-full bg-blue-700" /> {monthCount}M Quoted
               </p>
-              <p className="mt-0.5 text-sm font-bold tabular-nums text-[#2b684d] sm:text-base">
+              <p className="mt-0.5 text-sm font-bold tabular-nums text-blue-800 sm:text-base">
                 {formatMoney(rangeQuoted)}
               </p>
             </div>
@@ -619,12 +619,12 @@ function Overview({ data }: Erp) {
                 <AreaChart data={monthlyData} margin={{ left: 0, right: 12, top: 10, bottom: 0 }}>
                   <defs>
                     <linearGradient id="salesOrdGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#c4743f" stopOpacity={0.38} />
-                      <stop offset="100%" stopColor="#c4743f" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#059669" stopOpacity={0.38} />
+                      <stop offset="100%" stopColor="#059669" stopOpacity={0.02} />
                     </linearGradient>
                     <linearGradient id="salesQtGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3e8766" stopOpacity={0.32} />
-                      <stop offset="100%" stopColor="#3e8766" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#1d4ed8" stopOpacity={0.32} />
+                      <stop offset="100%" stopColor="#1d4ed8" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} stroke="#dfe6ec" strokeDasharray="3 3" />
@@ -634,21 +634,21 @@ function Overview({ data }: Erp) {
                   <Area
                     type="monotone"
                     dataKey="orders"
-                    stroke="#c4743f"
+                    stroke="#059669"
                     strokeWidth={2.75}
                     fill="url(#salesOrdGrad)"
-                    dot={{ r: 3.5, fill: "#c4743f", stroke: "#fff", strokeWidth: 2 }}
-                    activeDot={{ r: 6, fill: "#c4743f", stroke: "#fff", strokeWidth: 2.5 }}
+                    dot={{ r: 3.5, fill: "#059669", stroke: "#fff", strokeWidth: 2 }}
+                    activeDot={{ r: 6, fill: "#059669", stroke: "#fff", strokeWidth: 2.5 }}
                     isAnimationActive={!reduced}
                   />
                   <Area
                     type="monotone"
                     dataKey="quotes"
-                    stroke="#3e8766"
+                    stroke="#1d4ed8"
                     strokeWidth={2.75}
                     fill="url(#salesQtGrad)"
-                    dot={{ r: 3.5, fill: "#3e8766", stroke: "#fff", strokeWidth: 2 }}
-                    activeDot={{ r: 6, fill: "#3e8766", stroke: "#fff", strokeWidth: 2.5 }}
+                    dot={{ r: 3.5, fill: "#1d4ed8", stroke: "#fff", strokeWidth: 2 }}
+                    activeDot={{ r: 6, fill: "#1d4ed8", stroke: "#fff", strokeWidth: 2.5 }}
                     isAnimationActive={!reduced}
                   />
                 </AreaChart>
@@ -656,12 +656,12 @@ function Overview({ data }: Erp) {
                 <BarChart data={monthlyData} margin={{ left: 0, right: 12, top: 10, bottom: 0 }} barGap={6}>
                   <defs>
                     <linearGradient id="soBarGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#c4743f" stopOpacity={0.95} />
-                      <stop offset="100%" stopColor="#e2a77c" stopOpacity={0.78} />
+                      <stop offset="0%" stopColor="#059669" stopOpacity={0.95} />
+                      <stop offset="100%" stopColor="#34d399" stopOpacity={0.78} />
                     </linearGradient>
                     <linearGradient id="qtBarGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3e8766" stopOpacity={0.95} />
-                      <stop offset="100%" stopColor="#6eb090" stopOpacity={0.78} />
+                      <stop offset="0%" stopColor="#1d4ed8" stopOpacity={0.95} />
+                      <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.78} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} stroke="#dfe6ec" strokeDasharray="3 3" />
@@ -677,19 +677,19 @@ function Overview({ data }: Erp) {
                   <XAxis dataKey="month" tickFormatter={formatMonth} {...axisStyle} />
                   <YAxis allowDecimals={false} width={36} {...axisStyle} />
                   <Tooltip content={<SalesTrendTooltip mode="count" />} cursor={{ fill: "rgb(78 104 120 / 0.06)" }} />
-                  <Bar dataKey="orderCount" fill="#c4743f" radius={[6, 6, 0, 0]} maxBarSize={26} isAnimationActive={!reduced} />
-                  <Bar dataKey="quoteCount" fill="#3e8766" radius={[6, 6, 0, 0]} maxBarSize={26} isAnimationActive={!reduced} />
+                  <Bar dataKey="orderCount" fill="#059669" radius={[6, 6, 0, 0]} maxBarSize={26} isAnimationActive={!reduced} />
+                  <Bar dataKey="quoteCount" fill="#1d4ed8" radius={[6, 6, 0, 0]} maxBarSize={26} isAnimationActive={!reduced} />
                 </BarChart>
               )}
             </ResponsiveContainer>
           </div>
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-6 text-xs text-muted">
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="size-2.5 rounded-full bg-copper" />
+              <span className="size-2.5 rounded-full bg-emerald-600" />
               {trendMode === "count" ? "Sales Orders" : "Orders Value"}
             </span>
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="size-2.5 rounded-full bg-success" />
+              <span className="size-2.5 rounded-full bg-blue-700" />
               {trendMode === "count" ? "Quotations" : "Quoted Value"}
             </span>
           </div>
@@ -738,7 +738,7 @@ function Overview({ data }: Erp) {
                 </div>
                 <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-line/85">
                   <div
-                    className="h-full rounded-full bg-linear-to-r from-success to-[#6eb090] transition-[width] duration-500"
+                    className="h-full rounded-full bg-linear-to-r from-success to-[#34d399] transition-[width] duration-500"
                     style={{ width: `${dispatchedPct}%` }}
                   />
                 </div>
@@ -749,7 +749,7 @@ function Overview({ data }: Erp) {
               <dl className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl border border-line/70 bg-white px-2.5 py-2.5">
                   <dt className="text-[10.5px] font-medium text-muted">Dispatched</dt>
-                  <dd className="mt-0.5 text-base font-bold tabular-nums text-[#2b684d]">{num(totalDispatchedUnits)}</dd>
+                  <dd className="mt-0.5 text-base font-bold tabular-nums text-[#047857]">{num(totalDispatchedUnits)}</dd>
                 </div>
                 <div className="rounded-xl border border-line/70 bg-white px-2.5 py-2.5">
                   <dt className="text-[10.5px] font-medium text-muted">Ready Now</dt>

@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 import type { RecordStatus } from "@/types/masters";
 
 const STYLES: Record<RecordStatus, string> = {
-  active: "border-success/30 bg-success/10 text-[#3d6652]",
-  inactive: "border-line bg-canvas text-muted",
-  maintenance: "border-amber/45 bg-amber/10 text-[#7d5620]",
+  active: "border-emerald-300 bg-emerald-50 text-emerald-700",
+  inactive: "border-slate-300 bg-slate-100 text-slate-600",
+  maintenance: "border-amber-300 bg-amber-50 text-amber-800",
 };
 
 export function StatusBadge({ status }: { status: RecordStatus }) {

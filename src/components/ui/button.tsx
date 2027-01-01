@@ -12,6 +12,12 @@ const buttonVariants = cva(
         outline:
           "border border-line bg-white/95 text-ink shadow-card hover:-translate-y-px hover:border-copper-light/70 hover:bg-white hover:shadow-lift",
         ghost: "text-steel hover:bg-steel/8 hover:text-charcoal",
+        // Money in, approvals and other steps that complete something.
+        success:
+          "bg-linear-to-b from-emerald-600 to-emerald-700 text-white shadow-success hover:-translate-y-px hover:from-emerald-600 hover:to-emerald-800",
+        // Cancelling, rejecting, reversing and deleting.
+        danger:
+          "border border-red-300 bg-red-50 text-red-700 hover:-translate-y-px hover:border-red-400 hover:bg-red-100",
       },
       size: {
         default: "h-9 px-4",
@@ -35,6 +41,7 @@ export function Button({
   return (
     <Component
       className={cn(buttonVariants({ variant, size }), className)}
+      data-variant={variant ?? "default"}
       {...(!asChild && { type })}
       {...props}
     />

@@ -267,18 +267,18 @@ function FinishedDetailsModal({
                           <span
                             className={cn(
                               "rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
-                              failed > 0 ? "bg-amber/15 text-[#7d5620]" : "bg-success/12 text-[#2b684d]",
+                              failed > 0 ? "bg-amber/15 text-[#945200]" : "bg-success/12 text-[#047857]",
                             )}
                           >
                             {failed > 0 ? `${failed} failed check${failed === 1 ? "" : "s"}` : "All passed"}
                           </span>
                         </p>
                         <p className="mt-0.5 text-xs text-muted">
-                          Accepted <strong className="text-[#2b684d]">{ins.accepted}</strong>
+                          Accepted <strong className="text-[#047857]">{ins.accepted}</strong>
                           {ins.rework > 0 && (
                             <>
                               {" "}
-                              · Rework <strong className="text-[#8a5b1d]">{ins.rework}</strong>
+                              · Rework <strong className="text-[#a35a00]">{ins.rework}</strong>
                             </>
                           )}
                           {ins.rejected > 0 && (
@@ -334,7 +334,7 @@ function FinishedDetailsModal({
                         <td
                           className={cn(
                             "whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums",
-                            m.quantity > 0 ? "text-[#2b684d]" : "text-critical-dark",
+                            m.quantity > 0 ? "text-[#047857]" : "text-critical-dark",
                           )}
                         >
                           {m.quantity > 0 ? "+" : ""}
@@ -620,7 +620,7 @@ export function FinishedProductsView({ erp }: { erp: Erp }) {
               {incoming.readyForQcCount > 0 && (
                 <Link
                   href="/manufacturing"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-amber/12 px-2.5 py-0.5 text-xs font-semibold text-[#8a5b1d] ring-1 ring-amber/30 transition-colors hover:bg-amber/20"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-amber/12 px-2.5 py-0.5 text-xs font-semibold text-[#a35a00] ring-1 ring-amber/30 transition-colors hover:bg-amber/20"
                 >
                   <span className="size-1.5 animate-pulse-soft rounded-full bg-amber" />
                   <span className="tabular-nums">{num(incoming.awaitingUnits)}</span> unit
@@ -1214,7 +1214,7 @@ export function FinishedProductsView({ erp }: { erp: Erp }) {
                     <td
                       className={cn(
                         "whitespace-nowrap px-4 py-2.5 text-right font-bold tabular-nums",
-                        m.quantity > 0 ? "text-[#2b684d]" : "text-critical-dark",
+                        m.quantity > 0 ? "text-[#047857]" : "text-critical-dark",
                       )}
                     >
                       {m.quantity > 0 ? "+" : ""}

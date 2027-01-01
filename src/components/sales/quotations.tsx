@@ -57,9 +57,9 @@ function QuoteKpi({
 }) {
   const styles = {
     copper: { bar: "from-copper to-copper-light", wash: "from-copper/[0.06]", icon: "bg-copper/15 text-copper-dark ring-1 ring-copper/20", hover: "hover:border-copper-light/70 hover:shadow-[0_14px_26px_-14px_rgb(196_116_63_/_0.42)]" },
-    steel: { bar: "from-steel to-steel-light", wash: "from-steel/[0.06]", icon: "bg-steel/15 text-steel ring-1 ring-steel/20", hover: "hover:border-steel-light/70 hover:shadow-steel" },
-    amber: { bar: "from-amber to-[#e3b165]", wash: "from-amber/[0.08]", icon: "bg-amber/18 text-[#8a5b1d] ring-1 ring-amber/25", hover: "hover:border-amber/60 hover:shadow-amber" },
-    success: { bar: "from-success to-[#6eb090]", wash: "from-success/[0.07]", icon: "bg-success/16 text-[#2b684d] ring-1 ring-success/25", hover: "hover:border-success/55 hover:shadow-success" },
+    steel: { bar: "from-blue-700 to-sky-400", wash: "from-blue-600/[0.07]", icon: "bg-blue-600/12 text-blue-700 ring-1 ring-blue-600/25", hover: "hover:border-steel-light/70 hover:shadow-steel" },
+    amber: { bar: "from-amber to-[#fbbf24]", wash: "from-amber/[0.08]", icon: "bg-amber/18 text-[#a35a00] ring-1 ring-amber/25", hover: "hover:border-amber/60 hover:shadow-amber" },
+    success: { bar: "from-success to-[#34d399]", wash: "from-success/[0.07]", icon: "bg-success/16 text-[#047857] ring-1 ring-success/25", hover: "hover:border-success/55 hover:shadow-success" },
   }[tone];
 
   return (
@@ -203,11 +203,11 @@ function List(erp: Erp) {
               const soon = !expired && (st === "draft" || st === "sent") && diff <= 3;
               return (
                 <div className="whitespace-nowrap">
-                  <p className={cn("text-xs font-semibold", expired ? "text-critical-dark" : soon ? "text-[#8a5b1d]" : "text-charcoal")}>
+                  <p className={cn("text-xs font-semibold", expired ? "text-critical-dark" : soon ? "text-[#a35a00]" : "text-charcoal")}>
                     {formatDate(q.validUntil)}
                   </p>
                   {(expired || soon) && (
-                    <p className={cn("text-[10.5px]", expired ? "text-critical-dark" : "text-[#8a5b1d]")}>
+                    <p className={cn("text-[10.5px]", expired ? "text-critical-dark" : "text-[#a35a00]")}>
                       {expired ? "Expired" : diff === 0 ? "Expires today" : `${diff}d left`}
                     </p>
                   )}
@@ -270,7 +270,7 @@ function List(erp: Erp) {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-8 gap-1 border-success/40 bg-success/10 px-2.5 text-xs font-semibold text-[#2b684d] hover:bg-success/20"
+                    className="h-8 gap-1 border-success/40 bg-success/10 px-2.5 text-xs font-semibold text-[#047857] hover:bg-success/20"
                     onClick={() => void run((d, ctx) => acceptQuotation(d, q.id, ctx), `${q.number} accepted`)}
                   >
                     <Check className="size-3.5" /> Accept
@@ -524,12 +524,12 @@ function Record({ erp, quotation }: { erp: Erp; quotation: Quotation }) {
               </Button>
             )}
             {(status === "sent" || (status === "expired" && quotation.status === "sent")) && (
-              <Button variant="outline" onClick={() => setRejecting("")}>
+              <Button variant="danger" onClick={() => setRejecting("")}>
                 <X /> Reject
               </Button>
             )}
             {status === "sent" && (
-              <Button onClick={() => void run((d, ctx) => acceptQuotation(d, quotation.id, ctx), "Quotation accepted")}>
+              <Button variant="success" onClick={() => void run((d, ctx) => acceptQuotation(d, quotation.id, ctx), "Quotation accepted")}>
                 <Check /> Accept
               </Button>
             )}
@@ -558,7 +558,7 @@ function Record({ erp, quotation }: { erp: Erp; quotation: Quotation }) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all",
                   step.done
-                    ? "bg-success/12 text-[#2b684d] ring-1 ring-success/25"
+                    ? "bg-success/12 text-[#047857] ring-1 ring-success/25"
                     : step.active
                       ? "bg-linear-to-b from-graphite to-charcoal text-white shadow-xs"
                       : "bg-canvas text-muted",
@@ -577,7 +577,7 @@ function Record({ erp, quotation }: { erp: Erp; quotation: Quotation }) {
       )}
 
       {status === "expired" && (
-        <p role="status" className="flex items-center gap-2 rounded-xl border border-amber/45 bg-amber/10 px-4 py-2.5 text-[13px] text-[#7d5620]">
+        <p role="status" className="flex items-center gap-2 rounded-xl border border-amber/45 bg-amber/10 px-4 py-2.5 text-[13px] text-[#945200]">
           <AlertTriangle className="size-4 shrink-0" />
           The validity date has passed. {quotation.status === "draft" ? "Edit it to set a new date." : "Revise it to offer it again."}
         </p>
@@ -762,7 +762,7 @@ function Record({ erp, quotation }: { erp: Erp; quotation: Quotation }) {
                 Cancel
               </Button>
               <Button
-                variant="outline"
+                variant="danger"
                 onClick={async () => {
                   const id = await run((d, ctx) => rejectQuotation(d, quotation.id, rejecting, ctx), "Rejection recorded");
                   if (id) setRejecting(null);
