@@ -1,0 +1,671 @@
+/* Isolated A4 print & preview styles for MP Swastik Doors printable documents. */
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 210mm;
+}
+
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.toolbarRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.toolbarHint {
+  font-size: 0.75rem;
+  color: #647480;
+}
+
+.previewScroll {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+
+/* A4 portrait paper sheet preview on screen */
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  padding: 13mm 13mm 14mm;
+  background: #ffffff;
+  color: #1e2b36;
+  border: 1px solid #dfe6ec;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgb(19 29 38 / 0.06), 0 18px 42px -18px rgb(29 41 52 / 0.22);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+
+.accentRule {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, #1d2934 0%, #1d2934 62%, #c4743f 100%);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding-top: 0.2rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 2px solid #1d2934;
+}
+
+.brandBlock {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 56%;
+  min-width: 220px;
+}
+
+.logoBox {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid #e2e6e9;
+  background: #ffffff;
+}
+
+.logoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.companyName {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: #131d26;
+}
+
+.companyMeta {
+  margin-top: 0.2rem;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #4a5a66;
+  white-space: pre-line;
+}
+
+.companyGstin {
+  margin-top: 0.2rem;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #1d2934;
+}
+
+.docBlock {
+  text-align: right;
+  margin-left: auto;
+  min-width: 195px;
+}
+
+.docEyebrow {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9a5226;
+}
+
+.docTitle {
+  margin-top: 0.15rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: #131d26;
+}
+
+.docNumber {
+  margin-top: 0.35rem;
+  font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 13px;
+  font-weight: 600;
+  color: #1d2934;
+}
+
+.docDate {
+  margin-top: 0.1rem;
+  font-size: 11px;
+  color: #52626e;
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.35rem;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid #cbd5dd;
+  border-radius: 4px;
+  background: #f4f7f9;
+  color: #2f4250;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.noticeBar {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #e5d2c3;
+  border-left: 3px solid #9a5226;
+  border-radius: 4px;
+  background: #fcf8f5;
+  color: #623c23;
+  font-size: 10.5px;
+  line-height: 1.4;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.infoGrid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.infoCard {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #dbe3ea;
+  border-radius: 6px;
+  background: #f8fafc;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.infoCardTitle {
+  margin-bottom: 0.35rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid #e3e9ee;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #4e6878;
+}
+
+.metaList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 0.85rem;
+}
+
+.metaItem {
+  min-width: 0;
+}
+
+.metaItemWide {
+  grid-column: span 2 / span 2;
+}
+
+.metaLabel {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #647480;
+}
+
+.metaValue {
+  margin-top: 0.05rem;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #131d26;
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 11px;
+}
+
+.routeStrip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.75rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.routeArrow {
+  display: grid;
+  place-items: center;
+  color: #9a5226;
+  padding-inline: 0.25rem;
+}
+
+.routeLabel {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9a5226;
+}
+
+.routeWarehouse {
+  margin-top: 0.2rem;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #131d26;
+}
+
+.routeLocation {
+  margin-top: 0.1rem;
+  font-size: 11px;
+  color: #4e6878;
+}
+
+.tableWrap {
+  width: 100%;
+  border: 1px solid #cbd5dd;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.table thead {
+  display: table-header-group;
+}
+
+.table th {
+  padding: 0.5rem 0.55rem;
+  background: #1d2934;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  border-right: 1px solid rgb(255 255 255 / 0.12);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.table th:last-child {
+  border-right: none;
+}
+
+.table td {
+  padding: 0.5rem 0.55rem;
+  border-top: 1px solid #e2e8ed;
+  border-right: 1px solid #eef2f5;
+  vertical-align: top;
+  color: #1e2b36;
+}
+
+.table td:last-child {
+  border-right: none;
+}
+
+.table tbody tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.table tbody tr:nth-child(even) td {
+  background: #f9fbfc;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.alignRight {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.alignCenter {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.itemName {
+  font-weight: 600;
+  color: #131d26;
+}
+
+.itemSub {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 10px;
+  color: #647480;
+}
+
+.tableFooterRow td {
+  background: #f1f5f8;
+  border-top: 1.5px solid #98a9b7;
+  font-weight: 700;
+  color: #131d26;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.bottomRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.remarksBox {
+  flex: 1 1 240px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #dbe3ea;
+  border-radius: 6px;
+  background: #fafcfd;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.remarksTitle {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #4e6878;
+}
+
+.remarksText {
+  margin-top: 0.2rem;
+  font-size: 11px;
+  color: #2c3d49;
+  white-space: pre-line;
+}
+
+.totalsCard {
+  margin-left: auto;
+  width: 100%;
+  max-width: 270px;
+  border: 1px solid #cbd5dd;
+  border-radius: 6px;
+  overflow: hidden;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.totalsRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.36rem 0.7rem;
+  border-bottom: 1px solid #e6ecf1;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalsLabel {
+  color: #4f606c;
+}
+
+.totalsValue {
+  font-weight: 600;
+  color: #131d26;
+}
+
+.grandTotalRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.7rem;
+  background: #1d2934;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border-top: 2px solid #c4743f;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.diffPositive {
+  display: inline-block;
+  padding: 0.08rem 0.4rem;
+  border: 1px solid #a9cbb9;
+  border-radius: 4px;
+  background: #f1f7f4;
+  color: #245740;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.diffNegative {
+  display: inline-block;
+  padding: 0.08rem 0.4rem;
+  border: 1px solid #dfbbb7;
+  border-radius: 4px;
+  background: #fbf3f2;
+  color: #85312a;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.diffNeutral {
+  display: inline-block;
+  padding: 0.08rem 0.4rem;
+  border: 1px solid #d4dde4;
+  border-radius: 4px;
+  background: #f4f7f9;
+  color: #4a5a66;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.summaryTile {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #dbe3ea;
+  border-radius: 6px;
+  background: #f8fafc;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.summaryLabel {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #647480;
+}
+
+.summaryValue {
+  margin-top: 0.15rem;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #131d26;
+}
+
+.footerArea {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.signatureGrid {
+  display: grid;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+}
+
+.signatureBox {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.signatureLine {
+  border-top: 1px solid #1d2934;
+  padding-top: 0.35rem;
+  text-align: center;
+}
+
+.signatureRole {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #131d26;
+}
+
+.signatureName {
+  margin-top: 0.1rem;
+  font-size: 10px;
+  color: #4e6878;
+}
+
+.sheetFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #e2e8ed;
+  font-size: 9.5px;
+  color: #647480;
+}
+
+.noPrint {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .sheet {
+    min-height: auto;
+    padding: 1rem;
+  }
+
+  .infoGrid,
+  .infoGrid3,
+  .summaryStrip {
+    grid-template-columns: 1fr;
+  }
+
+  .routeStrip {
+    grid-template-columns: 1fr;
+  }
+
+  .routeArrow {
+    transform: rotate(90deg);
+  }
+
+  .docBlock {
+    text-align: left;
+    margin-left: 0;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 12mm 13mm;
+  }
+
+  .noPrint {
+    display: none !important;
+  }
+
+  .wrapper {
+    gap: 0;
+  }
+
+  .previewScroll {
+    overflow: visible;
+    padding: 0;
+  }
+
+  .sheet {
+    max-width: none;
+    min-height: 270mm;
+    padding: 4mm 0 0;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: #ffffff;
+  }
+
+  .accentRule {
+    height: 3px;
+  }
+}
