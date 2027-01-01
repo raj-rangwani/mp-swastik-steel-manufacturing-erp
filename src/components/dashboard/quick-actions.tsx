@@ -1,18 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import {
+  ArrowLeftRight,
   ArrowUpRight,
-  ClipboardPlus,
-  Factory,
   PackagePlus,
+  ReceiptText,
   ShoppingCart,
-  Truck,
+  SlidersHorizontal,
   type LucideIcon,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 interface QuickAction {
@@ -20,22 +17,18 @@ interface QuickAction {
   module: string;
   icon: LucideIcon;
   primary?: boolean;
-  /** Set once the module is live. */
-  href?: string;
+  href: string;
 }
 
-// The sales order leads: it starts the order-to-dispatch cycle.
 const ACTIONS: QuickAction[] = [
-  { label: "Create Sales Order", module: "Sales & Enquiries", icon: ClipboardPlus, primary: true },
-  { label: "Create Purchase Order", module: "Purchase", icon: ShoppingCart, href: "/purchase/orders/new" },
-  { label: "Receive Material", module: "Inventory", icon: PackagePlus, href: "/purchase/receipts/new" },
-  { label: "Create Production Order", module: "Production", icon: Factory },
-  { label: "Create Dispatch", module: "Dispatch", icon: Truck },
+  { label: "Create Purchase Order", module: "Purchase", icon: ShoppingCart, href: "/purchase/orders/new", primary: true },
+  { label: "Receive Material", module: "Goods receipt", icon: PackagePlus, href: "/purchase/receipts/new" },
+  { label: "Record Supplier Invoice", module: "Purchase", icon: ReceiptText, href: "/purchase/invoices/new" },
+  { label: "Transfer Stock", module: "Inventory", icon: ArrowLeftRight, href: "/inventory/transfers/new" },
+  { label: "Adjust Stock", module: "Inventory", icon: SlidersHorizontal, href: "/inventory/adjustments/new" },
 ];
 
 export function QuickActions() {
-  const [selected, setSelected] = useState<QuickAction>(ACTIONS[0]);
-  const [open, setOpen] = useState(false);
   const router = useRouter();
 
   return (
@@ -44,12 +37,7 @@ export function QuickActions() {
         <button
           key={action.label}
           type="button"
-          aria-haspopup={action.href ? undefined : "dialog"}
-          onClick={() => {
-            if (action.href) return router.push(action.href);
-            setSelected(action);
-            setOpen(true);
-          }}
+          onClick={() => router.push(action.href)}
           className={cn(
             "group relative flex h-17 items-center gap-3 overflow-hidden rounded-2xl border px-3 text-left transition-all duration-200 hover:-translate-y-1",
             primary
@@ -87,24 +75,6 @@ export function QuickActions() {
           />
         </button>
       ))}
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <span className="grid size-10 place-items-center rounded-lg bg-graphite text-copper-light">
-            <selected.icon className="size-5" />
-          </span>
-          <DialogTitle className="mt-4 text-base font-semibold">{selected.label}: coming soon</DialogTitle>
-          <DialogDescription className="mt-1.5 text-sm text-muted">
-            This action belongs to the {selected.module} module, which is planned for a later stage. No record has
-            been created.
-          </DialogDescription>
-          <div className="mt-5 flex justify-end">
-            <DialogClose asChild>
-              <Button>Got it</Button>
-            </DialogClose>
-          </div>
-        </DialogContent>
-      </Dialog>
     </section>
   );
 }

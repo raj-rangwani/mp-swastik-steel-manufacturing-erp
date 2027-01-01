@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /** Placeholder monogram (a steel door leaf); replace with the official logo file when supplied. */
-function BrandMark() {
+export function BrandMark() {
   return (
     <svg
       viewBox="0 0 32 32"

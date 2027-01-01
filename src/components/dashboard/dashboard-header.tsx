@@ -1,4 +1,5 @@
 import { RefreshCw } from "lucide-react";
+import { usePermissions } from "@/auth/use-permissions";
 import { BUSINESS_TIME_ZONE } from "@/lib/date";
 import { cn } from "@/lib/utils";
 
@@ -8,6 +9,12 @@ const timeFormat = new Intl.DateTimeFormat("en-IN", {
   timeZone: BUSINESS_TIME_ZONE,
 });
 
+function greeting(now: Date) {
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: BUSINESS_TIME_ZONE }).format(now));
+  return hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
+}
+
+/** Rendered only once the records have loaded, so the time of day is the viewer's. */
 export function DashboardHeader({
   updatedAt,
   isRefreshing,
@@ -15,8 +22,10 @@ export function DashboardHeader({
 }: {
   updatedAt: Date | undefined;
   isRefreshing: boolean;
+  sampleNote?: string;
   children: React.ReactNode;
 }) {
+  const { user } = usePermissions();
   return (
     <header className="relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-line/80 bg-white/90 px-5 py-5 shadow-card ring-1 ring-inset ring-white animate-rise">
       <span
@@ -34,16 +43,12 @@ export function DashboardHeader({
       <div className="relative min-w-0 border-l-[3px] border-copper pl-4">
         <p className="eyebrow text-copper-dark">MP Swastik Doors / Operations</p>
         <h1 className="mt-1 text-[1.75rem] font-semibold leading-tight tracking-tight text-charcoal">
-          Good Morning, Administrator
+          {greeting(new Date())}, {user?.displayName}
         </h1>
         <p className="mt-0.5 text-sm text-muted">
           Here&apos;s what&apos;s happening across your manufacturing operations.
         </p>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber/40 bg-amber/10 px-2.5 py-0.5 font-semibold text-[#8a5b1d] shadow-[0_2px_8px_-3px_rgb(201_138_50_/_0.35)]">
-            <span className="size-1.5 animate-pulse-soft rounded-full bg-amber" />
-            Sample data
-          </span>
           <span className="inline-flex items-center gap-1.5 text-muted" aria-live="polite">
             <RefreshCw className={cn("size-3", isRefreshing && "animate-spin text-copper-dark")} />
             {updatedAt ? `Last updated ${timeFormat.format(updatedAt)} IST` : "Loading…"}

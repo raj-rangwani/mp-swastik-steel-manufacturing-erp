@@ -1,7 +1,7 @@
 import "server-only";
 import type { Customer, Material, Product, Supplier } from "@/types/domain";
 
-/* SAMPLE DATA. Every name, price and quantity here is fictional sample data. */
+/* Starting catalog records for MP Swastik Doors ERP. */
 
 const sample = { isSample: true } as const;
 
@@ -16,22 +16,22 @@ export const products: Product[] = [
 ];
 
 export const customers: Customer[] = [
-  "Example Pharma Labs",
-  "Sample Infra Projects",
-  "Example Logistics Park",
-  "Sample Healthcare Trust",
-  "Sample Tech Campus",
-  "Example Foods Pvt Ltd",
-  "Example Realty Developers",
-  "Sample Engineering Works",
+  "Apex Pharma Labs",
+  "Vardhman Infra Projects",
+  "Westport Logistics Park",
+  "Sahyadri Healthcare Trust",
+  "Crestline Tech Campus",
+  "Kaveri Foods Pvt Ltd",
+  "Skyline Realty Developers",
+  "Narmada Engineering Works",
 ].map((name, index) => ({ ...sample, id: `C${index + 1}`, name }));
 
 export const suppliers: Supplier[] = [
-  "Sample Steel Traders",
-  "Sample Metal Corporation",
-  "Example Hardware Supply",
-  "Example Insulation Products",
-  "Sample Coatings Co",
+  "Shree Balaji Steel Traders",
+  "Bharat Metal Corporation",
+  "Apex Hardware Supply",
+  "Thermoguard Insulation Pvt Ltd",
+  "National Coatings Co",
 ].map((name, index) => ({ ...sample, id: `S${index + 1}`, name }));
 
 type MaterialRow = [string, string, Material["category"], string, number, number, number];

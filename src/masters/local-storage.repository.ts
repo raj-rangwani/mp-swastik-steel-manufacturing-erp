@@ -7,7 +7,7 @@ export const STORAGE_KEY = "mpsd.masters.v1";
 const BACKUP_KEY = `${STORAGE_KEY}.unreadable`;
 
 const VERSION_KEY = `${STORAGE_KEY}.seed`;
-const SEED_VERSION = "3";
+const SEED_VERSION = "4";
 
 const fetchSeed = () => fetchApi<MasterData>("/api/masters/seed");
 
@@ -68,18 +68,31 @@ export class LocalStorageMasterRepository implements MasterRepository {
   }
 
   /**
-   * Stage 3 counts sheet materials in sheets. Sample materials the user never
-   * edited are updated; anything the user changed or added is left alone.
+   * Refreshes untouched starting records when the seed revision advances, while
+   * keeping every record the user created or edited completely intact.
    */
   private async upgrade(data: MasterData): Promise<MasterData> {
     try {
       if (window.localStorage.getItem(VERSION_KEY) === SEED_VERSION) return data;
       const seed = await fetchSeed();
-      const next = {
+      const refresh = <T extends { id: string; isSample: boolean; createdAt: string; updatedAt: string }>(
+        current: T[],
+        fresh: T[],
+      ): T[] =>
+        current.map((record) =>
+          record.isSample && record.updatedAt === record.createdAt
+            ? (fresh.find((item) => item.id === record.id) ?? record)
+            : record,
+        );
+      const next: MasterData = {
         ...data,
-        materials: data.materials.map((material) =>
-          material.isSample && material.updatedAt === material.createdAt ? (seed.materials.find((s) => s.id === material.id) ?? material) : material,
-        ),
+        materials: refresh(data.materials, seed.materials),
+        products: refresh(data.products, seed.products),
+        suppliers: refresh(data.suppliers, seed.suppliers),
+        customers: refresh(data.customers, seed.customers),
+        employees: refresh(data.employees, seed.employees),
+        machines: refresh(data.machines, seed.machines),
+        warehouses: refresh(data.warehouses, seed.warehouses),
       };
       this.write(next);
       window.localStorage.setItem(VERSION_KEY, SEED_VERSION);

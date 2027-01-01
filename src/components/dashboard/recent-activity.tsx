@@ -4,10 +4,14 @@ import {
   SlidersHorizontal,
   Undo2,
   ClipboardCheck,
+  ClipboardList,
+  FileText,
+  MessageSquare,
   Factory,
   IndianRupee,
   Package,
   PackageOpen,
+  ReceiptText,
   ShoppingCart,
   Truck,
   type LucideIcon,
@@ -31,6 +35,10 @@ const ICONS: Record<ActivityType, LucideIcon> = {
   purchase_return: Undo2,
   stock_adjustment: SlidersHorizontal,
   stock_transfer: ArrowLeftRight,
+  enquiry: MessageSquare,
+  quotation: FileText,
+  sales_order: ClipboardList,
+  sales_invoice: ReceiptText,
 };
 
 const DONE = "border-success/30 bg-success/10 text-[#3d6652]";
@@ -40,6 +48,11 @@ const STATUS_STYLES: Record<ActivityStatus, string> = {
   Received: DONE,
   Completed: DONE,
   Passed: DONE,
+  Updated: "border-line bg-canvas text-steel",
+  Sent: "border-steel/30 bg-steel/10 text-steel",
+  Accepted: DONE,
+  Confirmed: DONE,
+  Dispatched: DONE,
 };
 
 const timeFormat = new Intl.DateTimeFormat("en-IN", {

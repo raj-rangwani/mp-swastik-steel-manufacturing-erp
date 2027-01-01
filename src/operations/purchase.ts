@@ -39,7 +39,10 @@ const checkDate = (value: string, label: string) => check(isIsoDate(value), `${l
 
 /* ====================== Requisitions ====================== */
 
-export type RequisitionInput = Pick<Requisition, "date" | "departmentId" | "requestedById" | "requiredDate" | "priority" | "remarks"> & {
+export type RequisitionInput = Pick<
+  Requisition,
+  "date" | "departmentId" | "requestedById" | "requiredDate" | "priority" | "remarks" | "requesterUserId" | "requesterName" | "requesterRole" | "assignedToRole" | "workOrderId" | "workOrderNumber"
+> & {
   lines: { id?: string; materialId: string; quantity: number; warehouseId: string; reason: string }[];
 };
 
@@ -50,7 +53,10 @@ export function saveRequisition(data: OperationsData, masters: MasterData, input
   checkDate(input.requiredDate, "Required delivery date");
   check(input.requiredDate >= input.date, "Required date cannot be before the requisition date.");
   check(masters.categories.some((c) => c.id === input.departmentId && c.categoryType === "department"), "Select the requesting department.");
-  check(masters.employees.some((e) => e.id === input.requestedById && e.status === "active"), "Select who is requesting.");
+  check(
+    masters.employees.some((e) => e.id === input.requestedById && e.status === "active") || Boolean(input.requesterUserId),
+    "Select who is requesting.",
+  );
   check(input.lines.length > 0, "Add at least one material.");
   check(new Set(input.lines.map((l) => l.materialId)).size === input.lines.length, "Each material can appear only once.");
 
@@ -65,6 +71,12 @@ export function saveRequisition(data: OperationsData, masters: MasterData, input
     ...docBase(existing, data.requisitions, "PR", input.date, ctx, existing ? "Edited" : "Created"),
     departmentId: input.departmentId,
     requestedById: input.requestedById,
+    requesterUserId: input.requesterUserId ?? existing?.requesterUserId,
+    requesterName: input.requesterName ?? existing?.requesterName,
+    requesterRole: input.requesterRole ?? existing?.requesterRole,
+    assignedToRole: input.assignedToRole ?? existing?.assignedToRole ?? "Purchase & Stores",
+    workOrderId: input.workOrderId ?? existing?.workOrderId,
+    workOrderNumber: input.workOrderNumber ?? existing?.workOrderNumber,
     requiredDate: input.requiredDate,
     priority: input.priority,
     remarks: input.remarks.trim(),
@@ -88,26 +100,170 @@ export function orderedByRequisitionLine(data: OperationsData, exceptOrderId?: s
   return result;
 }
 
+/** Accepted GRN quantity received against each requisition line (purely derived). */
+export function receivedByRequisitionLine(data: OperationsData) {
+  const received = receivedByOrderLine(data);
+  const result = new Map<string, number>();
+  for (const order of data.orders) {
+    if (order.status === "cancelled" || order.status === "rejected") continue;
+    for (const line of order.lines) {
+      if (!line.requisitionLineId) continue;
+      const accepted = received.get(line.id)?.accepted ?? 0;
+      if (accepted > 0) result.set(line.requisitionLineId, qty((result.get(line.requisitionLineId) ?? 0) + accepted));
+    }
+  }
+  return result;
+}
+
+export type RequestWorkflowStatus = "draft" | "pending" | "accepted" | "rejected" | "partially_fulfilled" | "fulfilled" | "cancelled";
+
+/**
+ * Simple 5-stage workflow status derived live from POs, stock allocations, and confirmed GRNs.
+ * Stock never changes here — it only updates when a GRN is confirmed.
+ */
+export function requestFulfilment(data: OperationsData, requisition: Requisition) {
+  const ordered = orderedByRequisitionLine(data);
+  const received = receivedByRequisitionLine(data);
+  const stockMap = requisition.stockFulfilledQty ?? {};
+  const linkedOrders = data.orders.filter((o) => o.requisitionId === requisition.id && o.status !== "cancelled");
+
+  const lines = requisition.lines.map((line) => {
+    const stockQty = Math.max(0, stockMap[line.id] ?? 0);
+    const orderedQty = ordered.get(line.id) ?? 0;
+    const receivedQty = received.get(line.id) ?? 0;
+    const fulfilledQty = qty(Math.min(line.quantity, stockQty + receivedQty));
+    const remainingToOrder = Math.max(0, qty(line.quantity - stockQty - orderedQty));
+    return { line, stockQty, orderedQty, receivedQty, fulfilledQty, remainingToOrder };
+  });
+
+  const totalReq = qty(sum(lines, (l) => l.line.quantity));
+  const totalStock = qty(sum(lines, (l) => l.stockQty));
+  const totalOrdered = qty(sum(lines, (l) => l.orderedQty));
+  const totalReceived = qty(sum(lines, (l) => l.receivedQty));
+  const totalFulfilled = qty(sum(lines, (l) => l.fulfilledQty));
+  const remainingToOrder = qty(sum(lines, (l) => l.remainingToOrder));
+
+  let status: RequestWorkflowStatus;
+  if (requisition.status === "draft") status = "draft";
+  else if (requisition.status === "submitted") status = "pending";
+  else if (requisition.status === "rejected") status = "rejected";
+  else if (requisition.status === "closed") status = totalFulfilled >= totalReq && totalReq > 0 ? "fulfilled" : "cancelled";
+  else if (totalReq > 0 && (totalFulfilled >= totalReq || (requisition.stockAccepted && linkedOrders.length === 0))) status = "fulfilled";
+  else if (totalFulfilled > 0) status = "partially_fulfilled";
+  else status = "accepted";
+
+  return { status, lines, linkedOrders, totalReq, totalStock, totalOrdered, totalReceived, totalFulfilled, remainingToOrder };
+}
+
 export type RequisitionState = Requisition["status"] | "partially_ordered" | "ordered";
 
 export function requisitionState(data: OperationsData, requisition: Requisition): RequisitionState {
   if (requisition.status !== "approved") return requisition.status;
   const ordered = orderedByRequisitionLine(data);
-  if (requisition.lines.every((l) => (ordered.get(l.id) ?? 0) >= l.quantity)) return "ordered";
-  return requisition.lines.some((l) => (ordered.get(l.id) ?? 0) > 0) ? "partially_ordered" : "approved";
+  const stockMap = requisition.stockFulfilledQty ?? {};
+  if (requisition.lines.every((l) => (ordered.get(l.id) ?? 0) + (stockMap[l.id] ?? 0) >= l.quantity)) return "ordered";
+  return requisition.lines.some((l) => (ordered.get(l.id) ?? 0) + (stockMap[l.id] ?? 0) > 0) ? "partially_ordered" : "approved";
 }
 
 export function submitRequisition(data: OperationsData, ctx: Context, id: string): Result {
   const doc = findDoc(data, "requisitions", id);
   check(doc.status === "draft", "Only a draft can be submitted.");
-  return put(data, "requisitions", stamp({ ...doc, status: "submitted" }, ctx, "Submitted"));
+  return put(
+    data,
+    "requisitions",
+    stamp({ ...doc, status: "submitted", assignedToRole: doc.assignedToRole ?? "Purchase & Stores" }, ctx, "Submitted to Purchase & Stores"),
+  );
 }
 
-export function decideRequisition(data: OperationsData, masters: MasterData, ctx: Context, id: string, approve: boolean, approverId: string): Result {
+export function decideRequisition(
+  data: OperationsData,
+  masters: MasterData,
+  ctx: Context,
+  id: string,
+  approve: boolean,
+  approverId: string,
+): Result {
   const doc = findDoc(data, "requisitions", id);
   check(doc.status === "submitted", "Only a submitted requisition can be approved or rejected.");
   const by = approver(masters, approverId);
   return put(data, "requisitions", stamp({ ...doc, status: approve ? "approved" : "rejected" }, ctx, approve ? "Approved" : "Rejected", by));
+}
+
+/** Purchase Manager / Owner decision with optional remarks and stock-only acceptance. */
+export function decideMaterialRequest(
+  data: OperationsData,
+  ctx: Context,
+  id: string,
+  decision: { approve: boolean; remarks?: string; stockAccepted?: boolean; stockFulfilledQty?: Record<string, number>; byName?: string },
+): Result {
+  const doc = findDoc(data, "requisitions", id);
+  check(doc.status === "submitted", "Only a pending request can be accepted or rejected.");
+  const note = (decision.remarks ?? "").trim();
+  const action = decision.approve
+    ? decision.stockAccepted
+      ? "Accepted from available stock"
+      : "Accepted"
+    : "Rejected";
+  return put(
+    data,
+    "requisitions",
+    stamp(
+      {
+        ...doc,
+        status: decision.approve ? "approved" : "rejected",
+        handlerRemarks: note || doc.handlerRemarks,
+        stockAccepted: decision.approve ? Boolean(decision.stockAccepted) : false,
+        stockFulfilledQty: decision.approve && decision.stockFulfilledQty ? decision.stockFulfilledQty : doc.stockFulfilledQty,
+      },
+      ctx,
+      note ? `${action}: ${note}` : action,
+      decision.byName,
+    ),
+  );
+}
+
+/** Records stock allocation against an accepted request without changing inventory ledger. */
+export function allocateRequestStock(
+  data: OperationsData,
+  ctx: Context,
+  id: string,
+  stockFulfilledQty: Record<string, number>,
+  remarks?: string,
+): Result {
+  const doc = findDoc(data, "requisitions", id);
+  check(doc.status === "approved", "Only an accepted request can record stock allocation.");
+  const ordered = orderedByRequisitionLine(data);
+  const clean: Record<string, number> = {};
+  for (const line of doc.lines) {
+    const val = Math.max(0, qty(stockFulfilledQty[line.id] ?? 0));
+    const maxAllowed = Math.max(0, qty(line.quantity - (ordered.get(line.id) ?? 0)));
+    check(val <= maxAllowed, `${line.materialName}: at most ${maxAllowed} ${line.unit} can be allocated from stock.`);
+    if (val > 0) clean[line.id] = val;
+  }
+  const note = (remarks ?? "").trim();
+  return put(
+    data,
+    "requisitions",
+    stamp(
+      { ...doc, stockFulfilledQty: clean, handlerRemarks: note || doc.handlerRemarks },
+      ctx,
+      note ? `Stock allocation updated: ${note}` : "Stock allocation updated",
+    ),
+  );
+}
+
+/** Cancels a draft/pending request; non-handlers may only cancel their own. */
+export function cancelMaterialRequest(
+  data: OperationsData,
+  ctx: Context,
+  id: string,
+  userId: string,
+  canManageAll: boolean,
+): Result {
+  const doc = findDoc(data, "requisitions", id);
+  check(doc.status === "draft" || doc.status === "submitted", "Only a draft or pending request can be cancelled.");
+  check(canManageAll || doc.requesterUserId === userId, "You can only cancel your own requests.");
+  return put(data, "requisitions", stamp({ ...doc, status: "closed" }, ctx, "Cancelled"));
 }
 
 export function closeRequisition(data: OperationsData, ctx: Context, id: string): Result {
@@ -189,7 +345,8 @@ export function saveOrder(data: OperationsData, masters: MasterData, input: Orde
       const source = requisition?.lines.find((l) => l.id === requisitionLineId);
       if (!source || source.materialId !== material.id) requisitionLineId = undefined;
       else {
-        const open = qty(source.quantity - (alreadyOrdered.get(source.id) ?? 0));
+        const allocated = requisition?.stockFulfilledQty?.[source.id] ?? 0;
+        const open = qty(source.quantity - allocated - (alreadyOrdered.get(source.id) ?? 0));
         check(line.quantity <= open, `${material.name}: only ${open} ${source.unit} of ${requisition!.number} is still to be ordered.`);
       }
     }
@@ -234,7 +391,8 @@ export function orderAction(data: OperationsData, masters: MasterData, ctx: Cont
   switch (action) {
     case "submit":
       check(doc.status === "draft", "Only a draft can be submitted.");
-      return put(data, "orders", stamp({ ...doc, status: "pending_approval" }, ctx, "Submitted for approval"));
+      activeSupplier(masters, doc.supplierId);
+      return put(data, "orders", stamp({ ...doc, status: "approved" }, ctx, "Placed and ready to receive"));
     case "approve":
     case "reject": {
       check(doc.status === "pending_approval", "Only an order pending approval can be decided.");

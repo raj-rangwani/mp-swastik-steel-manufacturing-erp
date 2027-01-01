@@ -134,9 +134,13 @@ export type ActivityType =
   | "supplier_invoice"
   | "purchase_return"
   | "stock_adjustment"
-  | "stock_transfer";
+  | "stock_transfer"
+  | "enquiry"
+  | "quotation"
+  | "sales_order"
+  | "sales_invoice";
 
-export type ActivityStatus = "Created" | "Received" | "Issued" | "Completed" | "Passed";
+export type ActivityStatus = "Created" | "Received" | "Issued" | "Completed" | "Passed" | "Updated" | "Sent" | "Accepted" | "Confirmed" | "Dispatched";
 
 export interface Activity extends SampleRecord {
   id: string;

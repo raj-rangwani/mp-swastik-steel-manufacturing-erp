@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { usePermissions } from "@/auth/use-permissions";
 import { CircleCheck, CircleSlash, Copy, Eye, MoreHorizontal, Pencil, Trash2, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -30,6 +31,11 @@ export function RecordActions({
   showView?: boolean;
 }) {
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const { can } = usePermissions();
+  const mayCreate = can(`master.${module.key}`, "create");
+  const mayEdit = can(`master.${module.key}`, "edit");
+  // Deactivating, reactivating and deleting are the administrator's.
+  const mayManage = can(`master.${module.key}`, "manage");
   const used = () => findReferences(data, module.key, record.id).length;
   const usage = (count: number) => (count === 1 ? "1 record refers" : `${count} records refer`);
 
@@ -57,6 +63,8 @@ export function RecordActions({
     });
   };
 
+  if (!showView && !mayEdit && !mayCreate && !mayManage) return null;
+
   return (
     <>
       <DropdownMenu modal={false}>
@@ -73,30 +81,32 @@ export function RecordActions({
               </Link>
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onSelect={onEdit}>
-            <Pencil /> Edit
-          </DropdownMenuItem>
-          {module.duplicable && (
+          {mayEdit && (
+            <DropdownMenuItem onSelect={onEdit}>
+              <Pencil /> Edit
+            </DropdownMenuItem>
+          )}
+          {module.duplicable && mayCreate && (
             <DropdownMenuItem onSelect={onDuplicate}>
               <Copy /> Duplicate
             </DropdownMenuItem>
           )}
-          {record.status !== "active" && (
+          {mayManage && record.status !== "active" && (
             <DropdownMenuItem onSelect={() => void changeStatus(module.key, record.id, "active")}>
               <CircleCheck /> {record.status === "maintenance" ? "Return to service" : "Reactivate"}
             </DropdownMenuItem>
           )}
-          {module.statuses?.includes("maintenance") && record.status === "active" && (
+          {mayManage && module.statuses?.includes("maintenance") && record.status === "active" && (
             <DropdownMenuItem onSelect={() => void changeStatus(module.key, record.id, "maintenance")}>
               <Wrench /> Mark under maintenance
             </DropdownMenuItem>
           )}
-          {record.status !== "inactive" && (
+          {mayManage && record.status !== "inactive" && (
             <DropdownMenuItem onSelect={confirmDeactivate}>
               <CircleSlash /> Deactivate
             </DropdownMenuItem>
           )}
-          {module.deletable && (
+          {mayManage && module.deletable && (
             <DropdownMenuItem onSelect={confirmDelete} className="text-critical-dark">
               <Trash2 /> Delete
             </DropdownMenuItem>

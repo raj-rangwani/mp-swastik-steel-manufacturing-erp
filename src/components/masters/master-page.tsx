@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { usePermissions } from "@/auth/use-permissions";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -35,6 +36,7 @@ function ModuleView({ module, data }: { module: ModuleDef; data: MasterData }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [form, setForm] = useState<FormMode | null>(null);
+  const { can } = usePermissions();
 
   const records = recordsOf(data, module.key);
   const term = query.trim().toLowerCase();
@@ -92,11 +94,11 @@ function ModuleView({ module, data }: { module: ModuleDef; data: MasterData }) {
     );
   };
 
-  const addButton = (
+  const addButton = can(`master.${module.key}`, "create") ? (
     <Button onClick={() => setForm({ type: "create" })}>
       <Plus /> Add {module.singular}
     </Button>
-  );
+  ) : null;
 
   return (
     <div className="space-y-4">

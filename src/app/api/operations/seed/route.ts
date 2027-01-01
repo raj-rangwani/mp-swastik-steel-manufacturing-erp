@@ -11,7 +11,7 @@ export async function GET() {
   const body: ApiSuccess<OperationsData> = {
     success: true,
     data: buildOperationsSeed(toBusinessDate(now)),
-    meta: { generatedAt: now.toISOString(), dataSource: "sample", notice: "SAMPLE DATA. Fictional transactions, not company figures." },
+    meta: { generatedAt: now.toISOString(), dataSource: "sample", notice: "" },
   };
   return Response.json(body);
 }

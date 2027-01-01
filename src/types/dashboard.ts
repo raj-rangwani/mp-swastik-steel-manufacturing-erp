@@ -72,7 +72,7 @@ export interface ProductionOverview {
   stages: ProductionStageSummary[];
 }
 
-export type StockStatus = "critical" | "low";
+export type StockStatus = "out" | "critical" | "low";
 
 export interface InventoryAlert {
   materialCode: string;

@@ -1,0 +1,35 @@
+/* Tighter cells for the GST invoice table, which carries many columns on A4. */
+table.compact {
+  font-size: 10px;
+}
+
+table.compact th {
+  padding: 5px 4px;
+  font-size: 8.5px;
+  letter-spacing: 0.03em;
+}
+
+table.compact td {
+  padding: 5px 4px;
+}
+
+table.compact .figure {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Label and value share a line, so the sheet has room for more rows. */
+.inline dt,
+.inline dd {
+  display: inline;
+}
+
+.inline dt {
+  margin-right: 6px;
+}
+
+.lines p {
+  margin-top: 1px;
+  line-height: 1.35;
+}

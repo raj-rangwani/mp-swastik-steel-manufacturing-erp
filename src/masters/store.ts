@@ -1,6 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { currentUser, demand, recordAudit } from "@/auth/access-provider";
+import { authorizeMasters, PermissionError } from "@/auth/action-guard";
+import { actorOf } from "@/auth/user-profiles";
 import { toast } from "@/lib/toast";
 import { stockGuard } from "@/operations/guards";
 import type { FormValues, MasterData, MasterKey, RecordStatus } from "@/types/masters";
@@ -60,13 +63,18 @@ export const useMasters = () => useSyncExternalStore(subscribe, () => state, () 
 async function commit(result: ServiceResult, success: (result: ServiceResult & { ok: true }) => string) {
   if (!result.ok) return result;
   try {
+    const user = currentUser();
+    if (!user) throw new PermissionError();
+    const audit = state.status === "ready" ? authorizeMasters(user, state.data, result.changes) : [];
     const data = await repository.commit(result.changes);
+    recordAudit(actorOf(user), audit, new Date().toISOString());
     if (state.status === "ready") publish({ ...state, data });
     toast.success(success(result));
     return result;
   } catch (error) {
     const message = messageOf(error);
-    toast.error("Not saved", message);
+    // Every caller shows a refusal itself, so it is not announced twice.
+    if (!(error instanceof PermissionError)) toast.error("Not saved", message);
     return { ok: false as const, message };
   }
 }
@@ -98,6 +106,7 @@ export async function remove(key: MasterKey, id: string) {
 }
 
 export async function resetMasters() {
+  if (!demand("settings", "manage")) return;
   try {
     const data = await repository.reset();
     publish({ status: "ready", data, persistent: state.status === "ready" ? state.persistent : true });

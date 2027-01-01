@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { ProtectedRoute } from "@/auth/protected-route";
+import { usePermissions } from "@/auth/use-permissions";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -36,6 +39,28 @@ function writeCollapsed(value: boolean) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { ready, user } = usePermissions();
+  const router = useRouter();
+  const pathname = usePathname();
+  const signedOut = ready && !user;
+
+  useEffect(() => {
+    if (!signedOut) return;
+    const asked = pathname + window.location.search;
+    router.replace(asked === "/" ? "/login" : `/login?next=${encodeURIComponent(asked)}`);
+  }, [signedOut, pathname, router]);
+
+  // Nothing of the ERP is put on screen before someone has signed in.
+  if (!user) {
+    return (
+      <div role="status" className="grid min-h-screen place-items-center bg-graphite">
+        <span className="flex flex-col items-center gap-3 text-sm font-medium text-white/70">
+          <span aria-hidden className="size-7 animate-spin rounded-full border-2 border-white/20 border-t-copper-light" />
+          MP Swastik Doors
+        </span>
+      </div>
+    );
+  }
 
   return (
     <TooltipProvider delayDuration={100}>
@@ -54,7 +79,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar onOpenMenu={() => setMenuOpen(true)} />
-          <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 lg:p-6 print:p-0">{children}</main>
+          <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 lg:p-6 print:p-0">
+            <ProtectedRoute>{children}</ProtectedRoute>
+          </main>
         </div>
       </div>
     </TooltipProvider>

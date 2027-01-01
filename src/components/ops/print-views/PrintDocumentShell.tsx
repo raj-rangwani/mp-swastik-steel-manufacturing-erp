@@ -38,12 +38,9 @@ export function formatPrintDate(date?: string): string {
 
 function DefaultDoorMark() {
   return (
-    <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-      <rect width="32" height="32" rx="6" fill="#1d2934" />
-      <path d="M9 26V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v19" fill="none" stroke="#ffffff" strokeWidth="2" />
-      <path d="M13 10h6v6h-6z" fill="none" stroke="#e2a77c" strokeWidth="1.5" />
-      <circle cx="19.5" cy="19.5" r="1.4" fill="#e2a77c" />
-      <path d="M6 26h20" stroke="#ffffff" strokeWidth="2" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="4" y="3" width="16" height="18" rx="0.5" />
+      <path d="M8 3v18M12 12h.01" strokeLinecap="round" />
     </svg>
   );
 }
@@ -59,7 +56,7 @@ export interface PrintDocumentShellProps {
   /** Optional restrained disclaimer/notice displayed below the document header. */
   notice?: React.ReactNode;
   signatures: readonly PrintSignatureField[];
-  /** Optional left-side footer note (e.g., internal reference label). */
+  /** Optional footer note rendered centered beneath the ruled bill frame. */
   footerNote?: string;
   /** Optional custom back action shown only in the on-screen preview toolbar. */
   onBack?: () => void;
@@ -72,7 +69,7 @@ export interface PrintDocumentShellProps {
   children: React.ReactNode;
 }
 
-/** Shared A4 portrait document frame providing consistent industrial ERP print styling. */
+/** Shared pure monochrome ruled A4 commercial document frame used across the entire ERP. */
 export function PrintDocumentShell({
   company,
   eyebrow,
@@ -101,19 +98,19 @@ export function PrintDocumentShell({
           <div className={styles.toolbarLeft}>
             {onBack && (
               <Button variant="outline" size="sm" onClick={onBack}>
-                <ArrowLeft /> {backLabel}
+                <ArrowLeft className="size-3.5" /> {backLabel}
               </Button>
             )}
-            <span className="hidden rounded-md border border-line bg-white px-2.5 py-1 font-mono text-xs font-semibold text-charcoal sm:inline-flex">
+            <span className="hidden rounded border border-line bg-canvas px-2 py-0.5 font-mono text-xs font-semibold text-charcoal sm:inline">
               {documentNumber}
             </span>
           </div>
           <div className={styles.toolbarRight}>
             <p className={styles.toolbarHint}>
-              To download a PDF, choose &ldquo;Save as PDF&rdquo; in the print dialog.
+              Choose &ldquo;Save as PDF&rdquo; in print dialog to download.
             </p>
-            <Button onClick={() => (onPrint ? onPrint() : window.print())}>
-              <Printer /> Print / Save as PDF
+            <Button onClick={() => (onPrint ? onPrint() : window.print())} size="sm" className="gap-1.5">
+              <Printer className="size-4" /> Print / Save PDF
             </Button>
           </div>
         </div>
@@ -121,65 +118,103 @@ export function PrintDocumentShell({
 
       <div className={styles.previewScroll}>
         <article className={styles.sheet} aria-label={`${title} ${documentNumber}`}>
-          <span aria-hidden="true" className={styles.accentRule} />
-
-          <header className={styles.header}>
-            <div className={styles.brandBlock}>
-              <div className={styles.logoBox}>
-                {company.logoUrl ? (
-                  // Native img keeps print rendering deterministic without Next optimizer constraints.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={company.logoUrl} alt={`${company.name} logo`} className={styles.logoImg} />
-                ) : (
-                  <DefaultDoorMark />
-                )}
-              </div>
-              <div className="min-w-0">
-                <p className={styles.companyName}>{company.name}</p>
-                {addressLine && <p className={styles.companyMeta}>{addressLine}</p>}
-                {contactLine && <p className={styles.companyMeta}>{contactLine}</p>}
-                {company.gstin && <p className={styles.companyGstin}>GSTIN: {company.gstin}</p>}
-              </div>
+          {/* Top Document Title Bar (identical to Billing Tax Invoice) */}
+          <div className={styles.titleBar}>
+            <h1 className={styles.docTitle}>{title}</h1>
+            <div className={styles.titleMeta}>
+              {status && <span className={styles.statusStamp}>{status.replaceAll("_", " ")}</span>}
+              <span className={styles.docEyebrow}>{eyebrow}</span>
             </div>
+          </div>
 
-            <div className={styles.docBlock}>
-              <p className={styles.docEyebrow}>{eyebrow}</p>
-              <h1 className={styles.docTitle}>{title}</h1>
-              <p className={styles.docNumber}>{documentNumber}</p>
-              {date && (
-                <p className={styles.docDate}>
-                  {dateLabel}: {formatPrintDate(date)}
-                </p>
-              )}
-              {status && <span className={styles.statusPill}>{status.replaceAll("_", " ")}</span>}
-            </div>
-          </header>
+          {/* Single Continuous Ruled Border Frame — Zero Blue Boxes, Zero Rounded Cards */}
+          <div className={styles.frame}>
+            {notice && <div className={styles.noticeBar}>{notice}</div>}
 
-          {notice && <div className={styles.noticeBar}>{notice}</div>}
-
-          {children}
-
-          <footer className={styles.footerArea}>
-            <div
-              className={styles.signatureGrid}
-              style={{ gridTemplateColumns: `repeat(${Math.min(Math.max(signatures.length, 1), 4)}, minmax(0, 1fr))` }}
-            >
-              {signatures.map((sig) => (
-                <div key={sig.role} className={styles.signatureBox}>
-                  <div className={styles.signatureLine}>
-                    <p className={styles.signatureRole}>{sig.role}</p>
-                    {sig.name && <p className={styles.signatureName}>{sig.name}</p>}
-                    {sig.subtitle && <p className={styles.signatureName}>{sig.subtitle}</p>}
-                  </div>
+            <header className={styles.header}>
+              <div className={styles.brandBlock}>
+                <div className={styles.logoBox}>
+                  {company.logoUrl ? (
+                    // Native img keeps print rendering deterministic without Next optimizer constraints.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={company.logoUrl} alt={`${company.name} logo`} className={styles.logoImg} />
+                  ) : (
+                    <DefaultDoorMark />
+                  )}
                 </div>
-              ))}
-            </div>
+                <div className="min-w-0">
+                  <p className={styles.companyName}>{company.name}</p>
+                  <p className={styles.companyTagline}>Steel Doors &amp; Rolling Shutters Manufacturer</p>
+                  {addressLine && <p className={styles.companyMeta}>{addressLine}</p>}
+                  {contactLine && <p className={styles.companyMeta}>{contactLine}</p>}
+                  {company.gstin && <p className={styles.companyGstin}>GSTIN/UIN: {company.gstin}</p>}
+                </div>
+              </div>
 
-            <div className={styles.sheetFooter}>
-              <span>{footerNote || `${company.name} · ${title}`}</span>
-              <span className={styles.mono}>{documentNumber}</span>
-            </div>
-          </footer>
+              <div className={styles.docMetaWrap}>
+                <table className={styles.docMetaTable}>
+                  <tbody>
+                    <tr>
+                      <th>Document No.</th>
+                      <td className={styles.docMetaNum}>{documentNumber}</td>
+                    </tr>
+                    {date && (
+                      <tr>
+                        <th>{dateLabel}</th>
+                        <td>{formatPrintDate(date)}</td>
+                      </tr>
+                    )}
+                    {status && (
+                      <tr>
+                        <th>Status</th>
+                        <td style={{ textTransform: "capitalize" }}>{status.replaceAll("_", " ")}</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </header>
+
+            <div className={styles.body}>{children}</div>
+
+            <footer className={styles.footerArea}>
+              <div
+                className={styles.signatureGrid}
+                style={{ gridTemplateColumns: `repeat(${Math.min(Math.max(signatures.length, 1), 4)}, minmax(0, 1fr))` }}
+              >
+                {signatures.map((sig, i) => (
+                  <div
+                    key={sig.role}
+                    className={cn(
+                      styles.signatureBox,
+                      i === signatures.length - 1 && signatures.length > 1 && styles.signatureBoxLast,
+                    )}
+                  >
+                    {sig.subtitle ? (
+                      <p className={styles.signatureHeading}>{sig.subtitle}</p>
+                    ) : (
+                      <p className={styles.signatureRoleTop}>{sig.role}</p>
+                    )}
+                    <div className={styles.signatureSpace} />
+                    <div className={styles.signatureLine}>
+                      {sig.subtitle ? (
+                        <span className={styles.signatureLabel}>{sig.role}</span>
+                      ) : (
+                        <>
+                          <span className={styles.signatureName}>{sig.name || ""}</span>
+                          <span className={styles.signatureLabel}>{sig.role}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </footer>
+          </div>
+
+          <p className={styles.sheetFooter}>
+            {footerNote || `This is a computer-generated ${title.toLowerCase()}.`}
+          </p>
         </article>
       </div>
     </div>

@@ -30,7 +30,10 @@ const PERIODS = [3, 6, 12] as const;
 const axisTick = { fill: "#687781", fontSize: 11.5 };
 const toLakhs = (value: number) => `₹${(value / 100_000).toFixed(1)}L`;
 
-function ChartTooltip({ active, payload }: { active?: boolean; payload?: readonly { payload?: unknown }[] }) {
+/** What the two sales series are called when they come from confirmed orders. */
+const ORDER_LABELS: Record<string, string> = { sales: "Order value", revenueTrend: "Order trend" };
+
+function ChartTooltip({ active, payload, orders }: { active?: boolean; payload?: readonly { payload?: unknown }[]; orders?: boolean }) {
   const point = payload?.[0]?.payload as SalesTrendPoint | undefined;
   if (!active || !point) return null;
   return (
@@ -43,7 +46,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: readonl
         {SERIES.map((series) => (
           <p key={series.key} className="flex items-center gap-2 py-0.5">
             <span className="h-3 w-1 rounded-full" style={{ background: series.color }} />
-            <span className="text-muted">{series.label}</span>
+            <span className="text-muted">{(orders && ORDER_LABELS[series.key]) || series.label}</span>
             <span className="ml-auto pl-4 font-semibold tabular-nums">{formatMoney(point[series.key])}</span>
           </p>
         ))}
@@ -52,7 +55,9 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: readonl
   );
 }
 
-export function SalesAnalytics({ points }: { points: SalesTrendPoint[] }) {
+export function SalesAnalytics({ points, orders = false }: { points: SalesTrendPoint[]; orders?: boolean }) {
+  const salesName = orders ? "Order value" : "Sales";
+  const trendName = orders ? "Order trend" : "Revenue trend";
   const [months, setMonths] = useState<number>(12);
   const [view, setView] = useState<"chart" | "table">("chart");
   const reducedMotion = useReducedMotion();
@@ -65,9 +70,9 @@ export function SalesAnalytics({ points }: { points: SalesTrendPoint[] }) {
 
   const total = (key: "sales" | "purchases") => visible.reduce((sum, point) => sum + point[key], 0);
   const headline = [
-    { label: `Sales, ${months} months`, value: total("sales"), color: SERIES[0].color },
+    { label: `${salesName}, ${months} months`, value: total("sales"), color: SERIES[0].color },
     { label: `Purchases, ${months} months`, value: total("purchases"), color: SERIES[1].color },
-    { label: "Latest revenue trend", value: visible[visible.length - 1].revenueTrend, color: SERIES[2].color },
+    { label: `Latest ${trendName.toLowerCase()}`, value: visible[visible.length - 1].revenueTrend, color: SERIES[2].color },
   ];
   const animation = { isAnimationActive: !reducedMotion, animationDuration: 600 };
 
@@ -141,7 +146,7 @@ export function SalesAnalytics({ points }: { points: SalesTrendPoint[] }) {
                   axisLine={false}
                   width={48}
                 />
-                <Tooltip content={ChartTooltip} cursor={{ fill: "#202a33", fillOpacity: 0.04 }} />
+                <Tooltip content={(props) => <ChartTooltip {...props} orders={orders} />} cursor={{ fill: "#202a33", fillOpacity: 0.04 }} />
                 <Area
                   dataKey="revenueTrend"
                   type="monotone"
@@ -199,9 +204,9 @@ export function SalesAnalytics({ points }: { points: SalesTrendPoint[] }) {
             <thead className="sticky top-0 bg-canvas text-muted">
               <tr className="eyebrow">
                 <th className="px-3 py-2 text-left">Month</th>
-                <th className="px-3 py-2 text-right">Sales</th>
+                <th className="px-3 py-2 text-right">{salesName}</th>
                 <th className="px-3 py-2 text-right">Purchases</th>
-                <th className="px-3 py-2 text-right">Revenue trend</th>
+                <th className="px-3 py-2 text-right">{trendName}</th>
               </tr>
             </thead>
             <tbody className="tabular-nums">
@@ -223,7 +228,8 @@ export function SalesAnalytics({ points }: { points: SalesTrendPoint[] }) {
         </div>
       )}
       <p className="mt-3 text-xs text-muted">
-        Revenue trend is the 3-month average of sales. The latest month shows figures to date.
+        {trendName} is the 3-month average of {salesName.toLowerCase()}. The latest month shows figures to date.
+        {orders && " Order value is confirmed orders including GST, not invoiced revenue."}
       </p>
     </div>
   );

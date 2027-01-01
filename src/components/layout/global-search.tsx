@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import { usePermissions } from "@/auth/use-permissions";
 import { useMasters } from "@/masters/store";
 import { useOperations } from "@/operations/store";
 import { allNavItems } from "@/lib/navigation";
@@ -20,6 +21,7 @@ const PER_GROUP = 5;
 /** Pages, masters and transactions, found by name or number. */
 export function GlobalSearch() {
   const router = useRouter();
+  const { canAccessPath } = usePermissions();
   const masters = useMasters();
   const operations = useOperations();
   const listId = useId();
@@ -34,8 +36,19 @@ export function GlobalSearch() {
     for (const m of masters.data.materials) records.push({ group: "Materials", label: m.name, hint: m.code, href: `/inventory/stock/view?id=${m.id}` });
     for (const s of masters.data.suppliers) records.push({ group: "Suppliers", label: s.name, hint: s.code, href: `/masters/suppliers/record?id=${s.id}` });
   }
+  if (term && masters.status === "ready") {
+    for (const c of masters.data.customers) records.push({ group: "Customers", label: c.name, hint: c.code, href: `/masters/customers/record?id=${c.id}` });
+  }
   if (term && operations.status === "ready") {
     const data = operations.data;
+    for (const d of data.dispatches) records.push({ group: "Dispatches", label: d.challanNumber ? `${d.number} · ${d.challanNumber}` : d.number, hint: d.customerName, href: `/dispatch/view?id=${d.id}` });
+    for (const i of data.salesInvoices) records.push({ group: "Sales invoices", label: i.invoiceNumber || i.number, hint: i.customerName, href: `/billing/invoices/view?id=${i.id}` });
+    for (const p of data.payments) records.push({ group: "Receipts", label: p.number, hint: p.customerName, href: `/billing/receipts/print?id=${p.id}` });
+    for (const e of data.enquiries) records.push({ group: "Enquiries", label: e.number, hint: e.customerName, href: `/sales/enquiries?id=${e.id}` });
+    for (const q of data.quotations) records.push({ group: "Quotations", label: q.number, hint: q.customerName, href: `/sales/quotations/view?id=${q.id}` });
+    for (const o of data.salesOrders) records.push({ group: "Sales orders", label: o.number, hint: o.customerName, href: `/sales/orders/view?id=${o.id}` });
+    for (const i of data.inspections) records.push({ group: "Inspections", label: i.number, hint: [i.receiptNumber, i.workOrderNumber].filter(Boolean).join(" · "), href: `/manufacturing/work-orders/view?id=${i.workOrderId}&tab=quality` });
+    for (const w of data.workOrders) records.push({ group: "Work orders", label: w.number, hint: w.productName, href: `/manufacturing/work-orders/view?id=${w.id}` });
     for (const o of data.orders) records.push({ group: "Purchases", label: o.number, hint: o.supplierName, href: `/purchase/orders/view?id=${o.id}` });
     for (const g of data.receipts) records.push({ group: "Goods receipts", label: g.number, hint: g.supplierName, href: `/purchase/receipts/view?id=${g.id}` });
     for (const i of data.invoices) records.push({ group: "Supplier invoices", label: i.supplierInvoiceNumber, hint: `${i.number} · ${i.supplierName}`, href: `/purchase/invoices/view?id=${i.id}` });
@@ -48,9 +61,10 @@ export function GlobalSearch() {
     .filter((item) => !term || item.label.toLowerCase().includes(term))
     .map((item) => ({ group: "Pages", label: item.label, hint: "", href: item.href }));
   const counts: Record<string, number> = {};
-  const matches = [...records.filter((r) => `${r.label} ${r.hint}`.toLowerCase().includes(term)), ...pages].filter(
-    (r) => !term || (counts[r.group] = (counts[r.group] ?? 0) + 1) <= PER_GROUP,
-  );
+  // Results the role cannot open are not offered, and their names are not shown.
+  const matches = [...records.filter((r) => `${r.label} ${r.hint}`.toLowerCase().includes(term)), ...pages]
+    .filter((r) => canAccessPath(r.href.split("?")[0]))
+    .filter((r) => !term || (counts[r.group] = (counts[r.group] ?? 0) + 1) <= PER_GROUP);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

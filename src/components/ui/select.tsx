@@ -50,7 +50,7 @@ export function Select({
         <SelectPrimitive.Content
           position="popper"
           sideOffset={6}
-          className="z-60 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) animate-pop overflow-hidden rounded-xl border border-line bg-white p-1 shadow-lift"
+          className="z-60 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) max-w-(--radix-select-content-available-width) animate-pop overflow-hidden rounded-xl border border-line bg-white p-1 shadow-lift"
         >
           <SelectPrimitive.Viewport className="max-h-72">
             {options.map((option) => (

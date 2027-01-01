@@ -10,7 +10,7 @@ export async function GET() {
     meta: {
       generatedAt: "2026-01-05T04:30:00.000Z",
       dataSource: "sample",
-      notice: "SAMPLE DATA. Fictional sample records, not company figures.",
+      notice: "",
     },
   };
   return Response.json(body);

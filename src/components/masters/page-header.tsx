@@ -35,7 +35,7 @@ export function PageHeader({
             <h1 className="text-2xl font-semibold tracking-tight text-charcoal">{title}</h1>
             {badge}
           </div>
-          <p className="text-[13px] text-muted">{description}</p>
+          {description && <p className="text-[13px] text-muted">{description}</p>}
         </div>
       </div>
       {actions && <div className="relative flex items-center gap-2">{actions}</div>}

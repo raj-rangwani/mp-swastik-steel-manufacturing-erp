@@ -45,6 +45,8 @@ export const TONES = {
   },
 } as const;
 
+export const SampleChip = () => null;
+
 export function KpiCard({
   label,
   value,
@@ -55,6 +57,7 @@ export function KpiCard({
   caption,
   visual,
   index,
+  sample,
 }: {
   label: string;
   value: string;
@@ -65,6 +68,8 @@ export function KpiCard({
   caption: string;
   visual?: React.ReactNode;
   index: number;
+  /** The figure is not from the stored records. */
+  sample?: boolean;
 }) {
   const rising = change !== undefined && change.percent >= 0;
   const Arrow = rising ? ArrowUpRight : ArrowDownRight;
@@ -84,6 +89,7 @@ export function KpiCard({
           <Icon className="size-4" />
         </span>
         <h3 className="min-w-0 flex-1 text-[13px] font-medium leading-tight text-muted">{label}</h3>
+        {sample && <SampleChip />}
         {change && (
           // Neutral colour: whether a rise is good depends on the metric.
           <span className="inline-flex items-center gap-0.5 rounded-full border border-line bg-white/90 px-2 py-0.5 text-[11px] font-semibold tabular-nums shadow-[0_1px_2px_rgb(19_29_38_/_0.05)]">

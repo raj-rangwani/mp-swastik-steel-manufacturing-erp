@@ -13,6 +13,8 @@ export interface OperationsRepository {
 }
 
 export const OPERATIONS_KEY = "mpsd.operations.v1";
+const VERSION_KEY = `${OPERATIONS_KEY}.seed`;
+const SEED_VERSION = "2";
 
 export const DEFAULT_SETTINGS: OperationsSettings = {
   companyName: "MP Swastik Doors",
@@ -24,15 +26,35 @@ export const DEFAULT_SETTINGS: OperationsSettings = {
   criticalPercent: 50,
   allowOverReceipt: false,
   overReceiptPercent: 5,
+  dispatchRequired: [],
+  legalName: "",
+  companyCity: "",
+  companyPincode: "",
+  bankName: "",
+  bankAccountName: "",
+  bankAccountNumber: "",
+  bankIfsc: "",
+  bankBranch: "",
+  invoiceTerms: "",
+  roundInvoice: true,
+  combineDispatches: false,
+  eInvoiceApplies: "unknown",
+  // General limit between states, and Maharashtra's limit within the state. Confirm both.
+  ewayInterLimit: 50000,
+  ewayIntraLimit: 100000,
 };
 
 const LISTS = ["requisitions", "orders", "receipts", "invoices", "returns", "adjustments", "transfers", "batches", "movements"] as const;
+
+/** Added after data was first being saved, so older data does not have them yet. */
+const LATER_LISTS = ["boms", "routings", "workOrders", "materialIssues", "materialReturns", "inspections", "checklists", "finishedMovements", "enquiries", "quotations", "salesOrders", "dispatches", "salesInvoices", "payments", "compliance"] as const;
 
 /** Returns the stored data, or `null` when it is not a usable data set. */
 export function parseOperations(raw: string): OperationsData | null {
   try {
     const data = JSON.parse(raw) as OperationsData;
-    const listsValid = LISTS.every((key) => Array.isArray(data?.[key]) && data[key].every((item) => typeof item?.id === "string"));
+    for (const key of LATER_LISTS) if (data && data[key] === undefined) data[key] = [];
+    const listsValid = [...LISTS, ...LATER_LISTS].every((key) => Array.isArray(data?.[key]) && data[key].every((item) => typeof item?.id === "string"));
     const movementsValid = listsValid && data.movements.every((m) => Number.isFinite(m.quantity) && Number.isFinite(m.value));
     return movementsValid ? { ...data, settings: { ...DEFAULT_SETTINGS, ...data.settings } } : null;
   } catch {
@@ -55,7 +77,7 @@ export class LocalStorageOperationsRepository implements OperationsRepository {
     }
     if (raw !== null) {
       const data = parseOperations(raw);
-      if (data) return { data, persistent: true };
+      if (data) return { data: await this.upgrade(data), persistent: true };
     }
 
     const seed = await fetchSeed();
@@ -66,6 +88,7 @@ export class LocalStorageOperationsRepository implements OperationsRepository {
       if (existing) return { data: existing, persistent: true };
       if (latest !== null) window.localStorage.setItem(`${OPERATIONS_KEY}.unreadable`, latest);
       this.write(seed);
+      window.localStorage.setItem(VERSION_KEY, SEED_VERSION);
       return {
         data: seed,
         persistent: true,
@@ -74,6 +97,53 @@ export class LocalStorageOperationsRepository implements OperationsRepository {
     } catch {
       this.memory = seed;
       return { data: seed, persistent: false, notice: "Browser storage is full, so transactions will not be saved." };
+    }
+  }
+
+  /**
+   * Populates newly introduced workflow sections (manufacturing, QC, finished
+   * goods, sales, dispatch, billing) in existing browsers without deleting
+   * records the user already created.
+   */
+  private async upgrade(data: OperationsData): Promise<OperationsData> {
+    try {
+      if (window.localStorage.getItem(VERSION_KEY) === SEED_VERSION) return data;
+      const seed = await fetchSeed();
+      const fillEmpty = <T>(current: T[], fresh: T[]) => (current.length > 0 ? current : fresh);
+
+      const needsManufacturing = data.boms.length === 0 && data.routings.length === 0 && data.workOrders.length === 0;
+      const needsSales = data.enquiries.length === 0 && data.quotations.length === 0 && data.salesOrders.length === 0;
+      const needsDispatch = data.dispatches.length === 0 && needsSales;
+      const needsBilling = data.salesInvoices.length === 0 && needsDispatch;
+
+      const existingMovementIds = new Set(data.movements.map((m) => m.id));
+      const issueMovements = needsManufacturing
+        ? seed.movements.filter((m) => (m.sourceType === "material_issue" || m.sourceType === "material_return") && !existingMovementIds.has(m.id))
+        : [];
+
+      const next: OperationsData = {
+        ...data,
+        boms: needsManufacturing ? seed.boms : data.boms,
+        routings: needsManufacturing ? seed.routings : data.routings,
+        workOrders: needsManufacturing ? seed.workOrders : data.workOrders,
+        materialIssues: needsManufacturing ? seed.materialIssues : data.materialIssues,
+        materialReturns: needsManufacturing ? seed.materialReturns : data.materialReturns,
+        inspections: needsManufacturing ? fillEmpty(data.inspections, seed.inspections) : data.inspections,
+        checklists: fillEmpty(data.checklists, seed.checklists),
+        finishedMovements: needsManufacturing ? fillEmpty(data.finishedMovements, seed.finishedMovements) : data.finishedMovements,
+        movements: issueMovements.length > 0 ? [...data.movements, ...issueMovements] : data.movements,
+        enquiries: needsSales ? seed.enquiries : data.enquiries,
+        quotations: needsSales ? seed.quotations : data.quotations,
+        salesOrders: needsSales ? seed.salesOrders : data.salesOrders,
+        dispatches: needsDispatch ? seed.dispatches : data.dispatches,
+        salesInvoices: needsBilling ? seed.salesInvoices : data.salesInvoices,
+        payments: needsBilling ? seed.payments : data.payments,
+      };
+      this.write(next);
+      window.localStorage.setItem(VERSION_KEY, SEED_VERSION);
+      return next;
+    } catch {
+      return data;
     }
   }
 
@@ -92,6 +162,11 @@ export class LocalStorageOperationsRepository implements OperationsRepository {
     const seed = await fetchSeed();
     if (this.memory) return (this.memory = seed);
     this.write(seed);
+    try {
+      window.localStorage.setItem(VERSION_KEY, SEED_VERSION);
+    } catch {
+      // ignore
+    }
     return seed;
   }
 

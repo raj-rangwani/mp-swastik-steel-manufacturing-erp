@@ -36,7 +36,9 @@ export function nextNumber(records: { number: string }[], prefix: string, date: 
   return `${stem}${String(highest + 1).padStart(4, "0")}`;
 }
 
-type Collection = "requisitions" | "orders" | "receipts" | "invoices" | "returns" | "adjustments" | "transfers";
+type Collection =
+  | "requisitions" | "orders" | "receipts" | "invoices" | "returns" | "adjustments" | "transfers"
+  | "boms" | "routings" | "workOrders" | "materialIssues" | "materialReturns" | "inspections" | "enquiries" | "quotations" | "salesOrders" | "dispatches";
 
 export function findDoc<K extends Collection>(data: OperationsData, key: K, id: string): OperationsData[K][number] {
   const record = (data[key] as DocBase[]).find((item) => item.id === id);

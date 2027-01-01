@@ -3,30 +3,47 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { FileText, Plus } from "lucide-react";
+import { usePermissions } from "@/auth/use-permissions";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  Clock,
+  Eye,
+  FileText,
+  IndianRupee,
+  Plus,
+  Printer,
+  ReceiptText,
+  Wallet,
+} from "lucide-react";
 import { ConfirmDialog, type Confirmation } from "@/components/masters/confirm-dialog";
 import { PageHeader } from "@/components/masters/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Tooltip } from "@/components/ui/tooltip";
 import { addDays, toBusinessDate } from "@/lib/date";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { sum } from "@/operations/core";
 import { billable, dueDateFor, invoiceAction, isInterState, lineAmounts, matchInvoice, orderTotals, saveInvoice, uninvoicedReceipts, type InvoiceInput } from "@/operations/purchase";
 import { run } from "@/operations/store";
+import type { MasterData } from "@/types/masters";
 import type { Invoice, OperationsData } from "@/types/operations";
+import { PrintableSupplierInvoice, type SupplierInvoicePrintData } from "./print-views";
 import {
   ApproveDialog,
   Cell,
   DataTable,
   ErpGate,
-  Facts,
   FormGrid,
   Grid,
-  History,
   NotFound,
   num,
   rupees,
-  SampleTag,
   SelectField,
   StatusPill,
   statusLabel,
@@ -43,45 +60,278 @@ const orderNo = (data: OperationsData, id: string) => data.orders.find((o) => o.
 const grnNos = (data: OperationsData, ids: string[]) => ids.map((id) => data.receipts.find((g) => g.id === id)?.number).join(", ");
 const gstOf = (i: Invoice) => i.cgst + i.sgst + i.igst;
 
+const MS_PER_DAY = 86_400_000;
+function daysBetween(fromIso: string, toIso: string): number {
+  return Math.round((new Date(`${toIso}T00:00:00Z`).getTime() - new Date(`${fromIso}T00:00:00Z`).getTime()) / MS_PER_DAY);
+}
+
+function buildInvoicePrintData(doc: Invoice, masters: MasterData, data: OperationsData): SupplierInvoicePrintData {
+  const supplier = masters.suppliers.find((s) => s.id === doc.supplierId);
+  const { settings } = data;
+  return {
+    company: {
+      name: settings.companyName,
+      address: settings.companyAddress || undefined,
+      state: settings.companyState || undefined,
+      gstin: settings.companyGstin || undefined,
+    },
+    recordNumber: doc.number,
+    supplierInvoiceNumber: doc.supplierInvoiceNumber,
+    invoiceDate: doc.invoiceDate,
+    recordedDate: doc.date,
+    dueDate: doc.dueDate || undefined,
+    purchaseOrderNumber: orderNo(data, doc.orderId),
+    grnNumbers: doc.grnIds.map((id) => data.receipts.find((g) => g.id === id)?.number ?? "").filter(Boolean),
+    recordStatus: statusLabel(doc.status),
+    paymentStatus: statusLabel(doc.paymentStatus),
+    supplier: {
+      name: supplier?.name ?? doc.supplierName,
+      contactPerson: supplier?.contactPerson || undefined,
+      phone: supplier?.mobile || undefined,
+      email: supplier?.email || undefined,
+      address: [supplier?.address1, supplier?.city, supplier?.state, supplier?.pin].filter(Boolean).join(", ") || undefined,
+      gstin: supplier?.gstin || undefined,
+    },
+    lines: doc.lines.map((line) => {
+      const material = masters.materials.find((m) => m.id === line.materialId);
+      return {
+        materialCode: material?.code,
+        materialName: line.materialName,
+        hsnCode: material?.hsnCode || undefined,
+        quantity: line.quantity,
+        unit: line.unit,
+        rate: line.unitPrice,
+        gstRate: line.gstRate,
+      };
+    }),
+    totals: {
+      subtotal: doc.taxable,
+      taxableAmount: doc.taxable,
+      cgst: doc.cgst,
+      sgst: doc.sgst,
+      igst: doc.igst,
+      otherCharges: doc.otherCharges,
+      grandTotal: doc.total,
+    },
+    remarks: [doc.notes, doc.approvalNote && `Approval note: ${doc.approvalNote}`].filter(Boolean).join("\n") || undefined,
+    recordedBy: doc.history.find((h) => h.action === "Recorded")?.by,
+    authorisedBy: doc.history.find((h) => h.action === "Approved")?.by,
+  };
+}
+
 function Comparison({ match }: { match: ReturnType<typeof matchInvoice> }) {
   return (
     <div className="space-y-3">
-      <Grid
-        head={["Material", "PO qty", "GRN accepted", "Unbilled", "Invoice qty", "PO rate", "Invoice rate", "PO GST", "Invoice GST", "Differences"]}
-        numeric={[1, 2, 3, 4, 5, 6, 7, 8]}
-        rows={match.rows.map((r) => [
-          r.materialName,
-          `${num(r.orderedQuantity)} ${r.unit}`,
-          num(r.acceptedQuantity),
-          num(r.billableQuantity),
-          num(r.quantity),
-          rupees(r.orderRate),
-          rupees(r.unitPrice),
-          `${r.orderGst}%`,
-          `${r.gstRate}%`,
-          r.issues.length ? <span key="i" className="text-critical-dark">{r.issues.join("; ")}</span> : r.quantity < r.billableQuantity ? "Billed short" : "None",
-        ])}
-      />
+      <div className="overflow-x-auto">
+        <table className="w-full text-[13px]">
+          <thead>
+            <tr className="border-b border-line text-[10.5px] font-semibold uppercase tracking-wide text-muted">
+              <th className="px-3 py-2.5 text-left">Material</th>
+              <th className="px-3 py-2.5 text-right">Qty (Bill / PO)</th>
+              <th className="px-3 py-2.5 text-right">Rate (Bill / PO)</th>
+              <th className="px-3 py-2.5 text-right">GST</th>
+              <th className="px-3 py-2.5 text-right">Line Total</th>
+              <th className="px-3 py-2.5 text-left">Check</th>
+            </tr>
+          </thead>
+          <tbody>
+            {match.rows.map((r) => {
+              const rateDiff = Math.round((r.unitPrice - r.orderRate) * 100) / 100;
+              const qtyMismatch = r.quantity > r.billableQuantity;
+              const gstMismatch = r.gstRate !== r.orderGst;
+              const hasIssue = r.issues.length > 0;
+              const lineTotal = Math.round(r.quantity * r.unitPrice * (1 + r.gstRate / 100) * 100) / 100;
+              return (
+                <tr
+                  key={r.materialId}
+                  className={cn(
+                    "border-b border-line/70 transition-colors last:border-0",
+                    hasIssue ? "bg-critical/[0.035] hover:bg-critical/[0.06]" : "hover:bg-canvas/50",
+                  )}
+                >
+                  <td className="px-3 py-3">
+                    <span className="font-bold text-charcoal">{r.materialName}</span>
+                    <span className="block text-[11px] text-muted">
+                      GRN accepted: {num(r.acceptedQuantity)} {r.unit} · Unbilled: {num(r.billableQuantity)} {r.unit}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                    <span className={cn("font-bold", qtyMismatch ? "text-critical-dark" : "text-charcoal")}>
+                      {num(r.quantity)} {r.unit}
+                    </span>
+                    <span className="block text-[11px] text-muted">PO: {num(r.orderedQuantity)}</span>
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                    <span className={cn("font-bold", Math.abs(rateDiff) > 0.009 ? "text-critical-dark" : "text-charcoal")}>
+                      {rupees(r.unitPrice)}
+                    </span>
+                    <span className="block text-[11px] text-muted">
+                      PO: {rupees(r.orderRate)}
+                      {Math.abs(rateDiff) > 0.009 && (
+                        <span className={cn("ml-1 font-semibold", rateDiff > 0 ? "text-critical-dark" : "text-[#2b684d]")}>
+                          ({rateDiff > 0 ? "+" : "−"}₹{Math.abs(rateDiff).toFixed(2)})
+                        </span>
+                      )}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                    <span className={cn("font-semibold", gstMismatch ? "text-critical-dark" : "text-charcoal")}>
+                      {r.gstRate}%
+                    </span>
+                    {gstMismatch && <span className="block text-[11px] text-muted">PO: {r.orderGst}%</span>}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums text-charcoal">
+                    {rupees(lineTotal)}
+                  </td>
+                  <td className="px-3 py-3">
+                    {hasIssue ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-critical/35 bg-critical/10 px-2.5 py-0.5 text-[11px] font-semibold text-critical-dark">
+                        <AlertTriangle className="size-3" /> {r.issues.join("; ")}
+                      </span>
+                    ) : r.quantity < r.billableQuantity ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber/40 bg-amber/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#8a5b1d]">
+                        Billed short
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-success/35 bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#2b684d]">
+                        <CheckCircle2 className="size-3" /> Match OK
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       {match.differences.length > 0 && (
-        <ul className="rounded-lg border border-critical/40 bg-critical/10 px-4 py-2 text-[13px] text-critical-dark">
-          {match.differences.map((d) => (
-            <li key={d}>{d}</li>
-          ))}
-        </ul>
+        <div className="rounded-xl border border-critical/35 bg-linear-to-r from-critical/[0.08] to-critical/[0.03] px-4 py-3 text-[12.5px] text-critical-dark shadow-[0_4px_14px_-8px_rgb(192_90_82_/_0.35)]">
+          <p className="mb-1.5 flex items-center gap-1.5 font-bold uppercase tracking-wider text-[10.5px]">
+            <AlertTriangle className="size-3.5" /> Amount Differences vs Purchase Order
+          </p>
+          <ul className="grid gap-1 sm:grid-cols-2">
+            {match.differences.map((d) => (
+              <li key={d} className="font-medium">
+                {d}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
 }
 
-function List({ data }: Erp) {
+type InvoiceQuickFilter = "all" | "needs_review" | "unpaid" | "paid";
+
+function List({ masters, data }: Erp) {
+  const today = toBusinessDate(new Date());
+  const [quick, setQuick] = useState<InvoiceQuickFilter>("all");
+  const [printDoc, setPrintDoc] = useState<Invoice | null>(null);
   const pending = uninvoicedReceipts(data);
+
+  const enriched = data.invoices.map((inv) => {
+    const match = matchInvoice(data, inv, inv.id);
+    const diffDays = inv.dueDate ? daysBetween(today, inv.dueDate) : 999;
+    const overdue = inv.status !== "cancelled" && inv.paymentStatus === "unpaid" && diffDays < 0;
+    const needsReview = inv.status === "recorded" || match.status === "mismatch";
+    return {
+      inv,
+      matchStatus: match.status,
+      poNumber: orderNo(data, inv.orderId),
+      grnText: grnNos(data, inv.grnIds),
+      gst: gstOf(inv),
+      overdue,
+      overdueDays: overdue ? Math.abs(diffDays) : 0,
+      needsReview,
+    };
+  });
+
+  const live = enriched.filter((r) => r.inv.status !== "cancelled");
+  const totalValue = sum(live, (r) => r.inv.total);
+  const unpaidRows = live.filter((r) => r.inv.paymentStatus === "unpaid");
+  const unpaidValue = sum(unpaidRows, (r) => r.inv.total);
+  const paidRows = live.filter((r) => r.inv.paymentStatus === "paid");
+  const paidValue = sum(paidRows, (r) => r.inv.total);
+  const reviewRows = live.filter((r) => r.needsReview);
+  const mismatchCount = live.filter((r) => r.matchStatus === "mismatch").length;
+
+  const visibleRows = enriched.filter((r) => {
+    if (quick === "needs_review") return r.inv.status !== "cancelled" && r.needsReview;
+    if (quick === "unpaid") return r.inv.status !== "cancelled" && r.inv.paymentStatus === "unpaid";
+    if (quick === "paid") return r.inv.status !== "cancelled" && r.inv.paymentStatus === "paid";
+    return true;
+  });
+
+  const cards: {
+    id: InvoiceQuickFilter;
+    label: string;
+    value: string;
+    hint: string;
+    icon: typeof FileText;
+    bar: string;
+    wash: string;
+    iconClass: string;
+    ring: string;
+    pulse?: boolean;
+  }[] = [
+    {
+      id: "all",
+      label: "Total Billed",
+      value: formatMoney(totalValue),
+      hint: `${live.length} active invoice${live.length === 1 ? "" : "s"}`,
+      icon: IndianRupee,
+      bar: "from-graphite to-steel",
+      wash: "from-steel/[0.06]",
+      iconClass: "bg-graphite/8 text-charcoal ring-1 ring-graphite/12",
+      ring: "border-graphite/45 ring-2 ring-graphite/15",
+    },
+    {
+      id: "needs_review",
+      label: "Needs Review",
+      value: String(reviewRows.length),
+      hint: mismatchCount > 0 ? `${mismatchCount} rate/qty mismatch` : "Pending approval",
+      icon: AlertTriangle,
+      bar: mismatchCount > 0 ? "from-critical to-amber" : "from-amber to-[#e3b165]",
+      wash: mismatchCount > 0 ? "from-critical/[0.07]" : "from-amber/[0.07]",
+      iconClass:
+        mismatchCount > 0
+          ? "bg-critical/15 text-critical-dark ring-1 ring-critical/25"
+          : "bg-amber/15 text-[#8a5b1d] ring-1 ring-amber/25",
+      ring: mismatchCount > 0 ? "border-critical/60 ring-2 ring-critical/20" : "border-amber/60 ring-2 ring-amber/20",
+      pulse: reviewRows.length > 0,
+    },
+    {
+      id: "unpaid",
+      label: "Unpaid Balance",
+      value: formatMoney(unpaidValue),
+      hint: `${unpaidRows.length} awaiting payment`,
+      icon: Clock,
+      bar: "from-copper to-copper-light",
+      wash: "from-copper/[0.06]",
+      iconClass: "bg-copper/15 text-copper-dark ring-1 ring-copper/25",
+      ring: "border-copper/60 ring-2 ring-copper/20",
+    },
+    {
+      id: "paid",
+      label: "Settled / Paid",
+      value: formatMoney(paidValue),
+      hint: `${paidRows.length} marked paid`,
+      icon: Wallet,
+      bar: "from-success to-[#6eb090]",
+      wash: "from-success/[0.07]",
+      iconClass: "bg-success/15 text-[#2b684d] ring-1 ring-success/25",
+      ring: "border-success/55 ring-2 ring-success/20",
+    },
+  ];
+
   return (
     <div className="space-y-4">
       <PageHeader
-        icon={FileText}
+        icon={ReceiptText}
         eyebrow="Purchase Management"
-        title="Purchase Invoice Register"
-        description="Supplier invoices checked against the order and receipt. No payments are processed."
+        title="Supplier Invoices"
+        description=""
         actions={
           <Button asChild>
             <Link href={`${BASE}/new`}>
@@ -90,76 +340,280 @@ function List({ data }: Erp) {
           </Button>
         }
       />
+
+      {/* Interactive KPI filter cards */}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map((card, index) => {
+          const active = quick === card.id && card.id !== "all";
+          const Icon = card.icon;
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => setQuick((cur) => (cur === card.id ? "all" : card.id))}
+              style={{ animationDelay: `${index * 40}ms` }}
+              className="group block text-left animate-rise focus-visible:outline-none"
+            >
+              <Card
+                className={cn(
+                  "relative h-full overflow-hidden bg-linear-to-br to-white p-4 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lift",
+                  card.wash,
+                  active && card.ring,
+                )}
+              >
+                <span className={cn("absolute inset-x-0 top-0 h-[3px] bg-linear-to-r", card.bar)} />
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-xs font-medium text-muted">
+                      {card.label}
+                      {card.pulse && <span className="size-1.5 animate-pulse-soft rounded-full bg-critical" />}
+                    </p>
+                    <p className="mt-1 truncate text-2xl font-bold tabular-nums tracking-tight text-charcoal">
+                      {card.value}
+                    </p>
+                  </div>
+                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl transition-transform duration-200 group-hover:scale-105", card.iconClass)}>
+                    <Icon className="size-4" />
+                  </span>
+                </div>
+                <p
+                  className={cn(
+                    "mt-1.5 text-[11.5px]",
+                    card.id === "needs_review" && mismatchCount > 0 ? "font-semibold text-critical-dark" : "text-muted",
+                  )}
+                >
+                  {card.hint}
+                </p>
+              </Card>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Actionable Ready-to-Bill GRN ribbon */}
       {pending.length > 0 && (
-        <p className="text-[13px] text-muted">
-          Awaiting a supplier invoice:{" "}
-          {pending.map((g, i) => (
-            <span key={g.id}>
-              {i > 0 && ", "}
-              <Link href={`${BASE}/new?grn=${g.id}`} className="font-medium text-copper-dark hover:underline">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-copper/25 bg-linear-to-r from-copper/[0.07] via-white to-amber/[0.05] px-4 py-3 shadow-[0_6px_18px_-10px_rgb(196_116_63_/_0.32)] animate-rise">
+          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-copper-dark">
+            <span className="size-2 animate-pulse-soft rounded-full bg-copper" />
+            Ready to bill ({pending.length})
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {pending.map((g) => (
+              <Link
+                key={g.id}
+                href={`${BASE}/new?grn=${g.id}`}
+                className="inline-flex items-center gap-1 rounded-full border border-copper/35 bg-white px-2.5 py-1 font-mono text-[11.5px] font-semibold text-copper-dark shadow-[0_1px_4px_-1px_rgb(19_29_38_/_0.08)] transition-all duration-150 hover:-translate-y-px hover:border-copper hover:bg-copper hover:text-white hover:shadow-copper"
+              >
                 {g.number}
+                <ArrowRight className="size-3" />
               </Link>
-            </span>
-          ))}
-        </p>
+            ))}
+          </div>
+        </div>
       )}
+
       <DataTable
-        rows={data.invoices}
-        rowKey={(i) => i.id}
-        href={(i) => `${BASE}/view?id=${i.id}`}
+        rows={visibleRows}
+        rowKey={(r) => r.inv.id}
+        href={(r) => `${BASE}/view?id=${r.inv.id}`}
         searchLabel="Search invoices"
         initialSort={{ key: "number", descending: true }}
-        dateOf={(i) => i.invoiceDate}
+        dateOf={(r) => r.inv.invoiceDate}
         filters={[
-          { label: "Matching", value: (i) => matchInvoice(data, i, i.id).status, options: statusOptions("matched", "partial", "mismatch") },
-          { label: "Payment", value: (i) => i.paymentStatus, options: statusOptions("unpaid", "paid") },
+          { label: "Matching", value: (r) => r.matchStatus, options: statusOptions("matched", "partial", "mismatch") },
+          { label: "Payment", value: (r) => r.inv.paymentStatus, options: statusOptions("unpaid", "paid") },
         ]}
         columns={[
-          { key: "number", label: "Record No.", value: (i) => i.number, mono: true },
-          { key: "supplierNo", label: "Invoice No.", value: (i) => i.supplierInvoiceNumber },
-          { key: "supplier", label: "Supplier", value: (i) => i.supplierName },
-          { key: "date", label: "Invoice Date", value: (i) => i.invoiceDate, render: (i) => formatDate(i.invoiceDate) },
-          { key: "po", label: "PO", value: (i) => orderNo(data, i.orderId), mono: true },
-          { key: "grn", label: "GRN", value: (i) => grnNos(data, i.grnIds), mono: true },
-          { key: "amount", label: "Amount", value: (i) => i.total, render: (i) => rupees(i.total), align: "right" },
-          { key: "gst", label: "GST", value: gstOf, render: (i) => rupees(gstOf(i)), align: "right" },
-          { key: "match", label: "Matching", value: (i) => statusLabel(matchInvoice(data, i, i.id).status), render: (i) => <StatusPill status={matchInvoice(data, i, i.id).status} /> },
-          { key: "status", label: "Record", value: (i) => statusLabel(i.status), render: (i) => <StatusPill status={i.status} /> },
-          { key: "payment", label: "Payment", value: (i) => statusLabel(i.paymentStatus), render: (i) => <StatusPill status={i.paymentStatus} /> },
+          {
+            key: "number",
+            label: "Invoice",
+            value: (r) => `${r.inv.supplierInvoiceNumber} ${r.inv.number}`,
+            render: (r) => (
+              <div className="min-w-28">
+                <span
+                  className={cn(
+                    "block font-mono text-[12.5px] font-bold",
+                    r.matchStatus === "mismatch"
+                      ? "text-critical-dark"
+                      : r.inv.paymentStatus === "paid"
+                        ? "text-[#2b684d]"
+                        : "text-charcoal",
+                  )}
+                >
+                  {r.inv.supplierInvoiceNumber}
+                </span>
+                <span className="mt-0.5 block font-mono text-[10.5px] text-muted">{r.inv.number}</span>
+              </div>
+            ),
+          },
+          {
+            key: "supplier",
+            label: "Supplier & Ref",
+            value: (r) => `${r.inv.supplierName} ${r.poNumber} ${r.grnText}`,
+            render: (r) => (
+              <div className="min-w-44">
+                <span className="block font-semibold text-charcoal">{r.inv.supplierName}</span>
+                <span className="mt-0.5 block font-mono text-[10.5px] text-muted">
+                  {r.poNumber} · {r.grnText || "—"}
+                </span>
+              </div>
+            ),
+          },
+          {
+            key: "date",
+            label: "Invoice Date",
+            value: (r) => r.inv.invoiceDate,
+            render: (r) => (
+              <div className="whitespace-nowrap">
+                <span className="block font-medium text-charcoal tabular-nums">{formatDate(r.inv.invoiceDate)}</span>
+                {r.overdue ? (
+                  <span className="mt-0.5 inline-flex items-center gap-1 rounded bg-critical/10 px-1.5 py-px text-[10.5px] font-semibold text-critical-dark">
+                    <AlertTriangle className="size-3" /> {r.overdueDays}d overdue
+                  </span>
+                ) : (
+                  r.inv.dueDate && (
+                    <span className="mt-0.5 block text-[10.5px] text-muted tabular-nums">
+                      Due {formatDate(r.inv.dueDate)}
+                    </span>
+                  )
+                )}
+              </div>
+            ),
+          },
+          {
+            key: "amount",
+            label: "Amount",
+            value: (r) => r.inv.total,
+            align: "right",
+            render: (r) => (
+              <div className="whitespace-nowrap">
+                <span
+                  className={cn(
+                    "block text-[13.5px] font-bold tabular-nums",
+                    r.inv.paymentStatus === "paid"
+                      ? "text-[#2b684d]"
+                      : r.matchStatus === "mismatch"
+                        ? "text-critical-dark"
+                        : "text-charcoal",
+                  )}
+                >
+                  {rupees(r.inv.total)}
+                </span>
+                <span className="mt-0.5 block text-[10.5px] text-muted tabular-nums">
+                  GST {rupees(r.gst)}
+                </span>
+              </div>
+            ),
+          },
+          {
+            key: "match",
+            label: "Match",
+            value: (r) => statusLabel(r.matchStatus),
+            render: (r) => <StatusPill status={r.matchStatus} />,
+          },
+          {
+            key: "payment",
+            label: "Status",
+            value: (r) => (r.inv.status === "recorded" ? "Pending Approval" : statusLabel(r.inv.paymentStatus)),
+            render: (r) => (
+              <StatusPill status={r.inv.status === "cancelled" ? "cancelled" : r.inv.status === "recorded" ? "recorded" : r.inv.paymentStatus} />
+            ),
+          },
         ]}
+        actions={(r) => (
+          <div className="inline-flex items-center gap-1.5">
+            {r.inv.status === "recorded" && (
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className={cn(
+                  "h-7 px-2.5 text-xs",
+                  r.matchStatus === "mismatch"
+                    ? "border-critical/45 bg-critical/10 text-critical-dark hover:bg-critical/15"
+                    : "border-amber/45 bg-amber/10 text-[#7d5620] hover:bg-amber/20",
+                )}
+              >
+                <Link href={`${BASE}/view?id=${r.inv.id}`}>
+                  <Eye className="size-3.5" /> Review
+                </Link>
+              </Button>
+            )}
+            <Tooltip side="top" label="Print invoice record">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7 text-steel hover:text-copper-dark"
+                aria-label={`Print ${r.inv.supplierInvoiceNumber}`}
+                onClick={() => setPrintDoc(r.inv)}
+              >
+                <Printer className="size-3.5" />
+              </Button>
+            </Tooltip>
+          </div>
+        )}
       />
+
+      <Dialog open={printDoc !== null} onOpenChange={(open) => !open && setPrintDoc(null)}>
+        {printDoc && (
+          <DialogContent className="flex max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-4xl flex-col overflow-hidden p-0">
+            <DialogTitle className="sr-only">Print {printDoc.supplierInvoiceNumber}</DialogTitle>
+            <div className="flex-1 overflow-y-auto bg-canvas p-4 sm:p-6">
+              <PrintableSupplierInvoice
+                data={buildInvoicePrintData(printDoc, masters, data)}
+                onBack={() => setPrintDoc(null)}
+                backLabel="Close"
+              />
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }
 
 function View({ masters, data }: Erp) {
   const id = useSearchParams().get("id");
+  const today = toBusinessDate(new Date());
   const [approving, setApproving] = useState(false);
+  const { can } = usePermissions();
+  const [printOpen, setPrintOpen] = useState(false);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const doc = data.invoices.find((i) => i.id === id);
   if (!doc) return <NotFound back={BASE} label="Back to the invoice register" />;
+
   const match = matchInvoice(data, doc, doc.id);
+  const diffDays = doc.dueDate ? daysBetween(today, doc.dueDate) : 999;
+  const overdue = doc.status !== "cancelled" && doc.paymentStatus === "unpaid" && diffDays < 0;
   const act = (action: "cancel" | "paid" | "unpaid", done: string) =>
     void run((d, ctx) => invoiceAction(d, masters, ctx, doc.id, action), `${doc.number} ${done}`);
+
+  const headerBandClass =
+    match.status === "mismatch"
+      ? "from-critical/[0.08] via-white to-amber/[0.04]"
+      : match.status === "partial"
+        ? "from-amber/[0.08] via-white to-canvas/40"
+        : "from-success/[0.08] via-white to-canvas/40";
 
   return (
     <div className="space-y-4">
       <PageHeader
-        icon={FileText}
-        eyebrow={`Purchase Invoice · ${doc.number}`}
+        icon={ReceiptText}
+        eyebrow={`Supplier Invoice · ${doc.number}`}
         title={doc.supplierInvoiceNumber}
         badge={
-          <>
+          <div className="flex flex-wrap items-center gap-1.5">
             <StatusPill status={match.status} />
-            <StatusPill status={doc.status} />
-            <StatusPill status={doc.paymentStatus} />
-            <SampleTag record={doc} />
-          </>
+            <StatusPill status={doc.status === "cancelled" ? "cancelled" : doc.status === "recorded" ? "recorded" : doc.paymentStatus} />
+          </div>
         }
-        description={doc.supplierName}
+        description=""
         actions={
           <div className="flex flex-wrap justify-end gap-2">
-            {doc.status !== "cancelled" && doc.paymentStatus === "unpaid" && (
+            <Button variant="outline" onClick={() => setPrintOpen(true)}>
+              <Printer /> Print / PDF
+            </Button>
+            {doc.status !== "cancelled" && doc.paymentStatus === "unpaid" && can("purchase.invoice", "cancel") && (
               <Button
                 variant="outline"
                 onClick={() =>
@@ -174,8 +628,9 @@ function View({ masters, data }: Erp) {
                 Cancel record
               </Button>
             )}
-            {doc.status === "recorded" && <Button onClick={() => setApproving(true)}>Approve</Button>}
+            {doc.status === "recorded" && can("purchase.invoice", "approve") && <Button onClick={() => setApproving(true)}>Approve</Button>}
             {doc.status === "approved" &&
+              can("purchase.invoice", "manage") &&
               (doc.paymentStatus === "unpaid" ? (
                 <Button onClick={() => act("paid", "marked paid")}>Mark as paid</Button>
               ) : (
@@ -186,34 +641,121 @@ function View({ masters, data }: Erp) {
           </div>
         }
       />
-      <SectionCard title="Invoice details">
-        <Facts
-          items={[
-            ["Invoice date", formatDate(doc.invoiceDate)],
-            ["Due date", formatDate(doc.dueDate)],
-            [
-              "Purchase order",
-              <Link key="po" href={`/purchase/orders/view?id=${doc.orderId}`} className="font-medium text-copper-dark">
+
+      {/* Single unified executive invoice card */}
+      <Card className="overflow-hidden p-0 animate-rise">
+        {/* Colored status-graded summary band */}
+        <div className={cn("grid gap-5 border-b border-line bg-linear-to-r px-6 py-5 sm:grid-cols-2 lg:grid-cols-4", headerBandClass)}>
+          <div className="min-w-0">
+            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">Supplier</p>
+            <p className="mt-1 flex items-center gap-1.5 text-[16px] font-bold text-charcoal">
+              <Building2 className="size-4 shrink-0 text-steel" />
+              <span className="truncate">{doc.supplierName}</span>
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <Link
+                href={`/purchase/orders/view?id=${doc.orderId}`}
+                className="rounded-full border border-line bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-copper-dark hover:border-copper-light"
+              >
                 {orderNo(data, doc.orderId)}
-              </Link>,
-            ],
-            ["Goods receipts", grnNos(data, doc.grnIds)],
-            ["Taxable amount", rupees(doc.taxable)],
-            ["CGST / SGST", `${rupees(doc.cgst)} / ${rupees(doc.sgst)}`],
-            ["IGST", rupees(doc.igst)],
-            ["Other charges", rupees(doc.otherCharges)],
-            ["Invoice total", <strong key="t">{rupees(doc.total)}</strong>],
-            ["Notes", doc.notes],
-            ["Approval reason", doc.approvalNote],
-          ]}
-        />
-      </SectionCard>
-      <SectionCard title="Order, receipt and invoice comparison" description="Differences under ₹1 are treated as rounding.">
-        <Comparison match={match} />
-      </SectionCard>
-      <SectionCard title="History">
-        <History record={doc} />
-      </SectionCard>
+              </Link>
+              {doc.grnIds.map((grnId) => {
+                const grn = data.receipts.find((g) => g.id === grnId);
+                return (
+                  <Link
+                    key={grnId}
+                    href={`/purchase/receipts/view?id=${grnId}`}
+                    className="rounded-full border border-line bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-steel hover:border-copper-light hover:text-copper-dark"
+                  >
+                    {grn?.number ?? "GRN"}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">Invoice & Due Date</p>
+            <p className="mt-1 text-[15px] font-bold text-charcoal tabular-nums">
+              {formatDate(doc.invoiceDate)}
+            </p>
+            <p
+              className={cn(
+                "mt-0.5 text-[12px] font-semibold tabular-nums",
+                overdue ? "text-critical-dark" : doc.paymentStatus === "paid" ? "text-[#2b684d]" : "text-muted",
+              )}
+            >
+              {doc.paymentStatus === "paid"
+                ? "Paid"
+                : overdue
+                  ? `Overdue by ${Math.abs(diffDays)}d`
+                  : doc.dueDate
+                    ? `Due ${formatDate(doc.dueDate)}`
+                    : "—"}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">Tax Breakdown</p>
+            <p className="mt-1 text-[13.5px] font-semibold text-charcoal tabular-nums">
+              Taxable: {rupees(doc.taxable)}
+            </p>
+            <p className="mt-0.5 text-[12px] text-muted tabular-nums">
+              {doc.igst > 0
+                ? `IGST: ${rupees(doc.igst)}`
+                : `CGST: ${rupees(doc.cgst)} · SGST: ${rupees(doc.sgst)}`}
+              {doc.otherCharges > 0 && ` · +${rupees(doc.otherCharges)}`}
+            </p>
+          </div>
+
+          <div className="sm:text-right">
+            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">Invoice Total</p>
+            <p
+              className={cn(
+                "mt-1 text-[24px] font-bold leading-tight tracking-tight tabular-nums",
+                match.status === "mismatch"
+                  ? "text-critical-dark"
+                  : doc.paymentStatus === "paid"
+                    ? "text-[#2b684d]"
+                    : "text-charcoal",
+              )}
+            >
+              {rupees(doc.total)}
+            </p>
+            <p className="mt-0.5 text-[11.5px] font-medium text-muted">
+              GST total {rupees(gstOf(doc))}
+            </p>
+          </div>
+        </div>
+
+        {/* Embedded 3-way match comparison */}
+        <div className="px-6 py-4">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-steel">
+              Order, Receipt &amp; Invoice Verification
+            </p>
+            <p className="text-xs text-muted">Differences under ₹1 are treated as rounding.</p>
+          </div>
+          <Comparison match={match} />
+        </div>
+
+        {/* Conditional notes footer */}
+        {(doc.notes || doc.approvalNote) && (
+          <div className="flex flex-wrap gap-x-8 gap-y-2 border-t border-line bg-canvas/45 px-6 py-3 text-[12.5px]">
+            {doc.notes && (
+              <p className="text-ink">
+                <strong className="font-semibold text-muted">Note:</strong> {doc.notes}
+              </p>
+            )}
+            {doc.approvalNote && (
+              <p className="text-ink">
+                <strong className="font-semibold text-muted">Approval Reason:</strong> {doc.approvalNote}
+              </p>
+            )}
+          </div>
+        )}
+      </Card>
+
       <ApproveDialog
         masters={masters}
         onClose={() => setApproving(false)}
@@ -231,6 +773,21 @@ function View({ masters, data }: Erp) {
         }
       />
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
+
+      <Dialog open={printOpen} onOpenChange={setPrintOpen}>
+        {printOpen && (
+          <DialogContent className="flex max-h-[calc(100vh-2rem)] w-[calc(100%-2rem)] max-w-4xl flex-col overflow-hidden p-0">
+            <DialogTitle className="sr-only">Print {doc.supplierInvoiceNumber}</DialogTitle>
+            <div className="flex-1 overflow-y-auto bg-canvas p-4 sm:p-6">
+              <PrintableSupplierInvoice
+                data={buildInvoicePrintData(doc, masters, data)}
+                onBack={() => setPrintOpen(false)}
+                backLabel="Close"
+              />
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }

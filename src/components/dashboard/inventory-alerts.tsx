@@ -5,6 +5,14 @@ import { cn } from "@/lib/utils";
 import type { InventoryAlert, StockStatus } from "@/types/dashboard";
 
 const STATUS = {
+  out: {
+    label: "Out of Stock",
+    icon: OctagonAlert,
+    badge: "border-critical/50 bg-critical/15 text-critical-dark",
+    bar: "bg-critical",
+    edge: "shadow-[inset_3px_0_0_var(--color-critical)]",
+    row: "bg-critical/[0.06]",
+  },
   critical: {
     label: "Critical",
     icon: OctagonAlert,
@@ -42,7 +50,7 @@ export function InventoryAlerts({ alerts }: { alerts: InventoryAlert[] }) {
         <tbody>
           {alerts.map((alert) => {
             const status = STATUS[alert.status];
-            const level = Math.min(Math.round((alert.availableStock / alert.minimumStock) * 100), 100);
+            const level = alert.minimumStock > 0 ? Math.min(Math.round((alert.availableStock / alert.minimumStock) * 100), 100) : 0;
             const Icon = status.icon;
             return (
               <tr

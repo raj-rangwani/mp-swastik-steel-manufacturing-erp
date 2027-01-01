@@ -4,12 +4,17 @@
  * transaction shows everywhere at once. A database repository would feed the
  * same functions.
  */
-import { isWithin, recentMonths } from "@/lib/date";
+import { isWithin, recentMonths, toBusinessDate } from "@/lib/date";
 import type { Activity, ActivityStatus, ActivityType } from "@/types/domain";
 import type { MasterData } from "@/types/masters";
 import type { OperationsData } from "@/types/operations";
+import { billingSummary } from "./billing";
 import { round, sum } from "./core";
+import { salesSummary } from "./fulfilment";
+import { qcPosition } from "./manufacturing";
+import { shortages } from "./manufacturing-selectors";
 import { orderTotals, receivableOrders, uninvoicedReceipts } from "./purchase";
+import { openRework } from "./quality";
 import { stockRows } from "./stock";
 
 /** Orders that count as purchases: approved, including those since closed. */
@@ -39,14 +44,29 @@ export function monthlyPurchases(data: OperationsData, today: string, months = 6
 
 /** Work that is waiting on someone. */
 export function pendingWork(data: OperationsData, masters: MasterData) {
+  const sales = salesSummary(data, toBusinessDate(new Date()));
+  const billing = billingSummary(data, toBusinessDate(new Date()));
   return {
+    dispatchesToInvoice: billing.toInvoice,
+    customerOverdue: billing.overdue,
+    customerPending: billing.pending,
+    quotationsWaiting: sales.awaitingResponse,
+    ordersToPlan: sales.needProduction,
+    deliveriesDue: sales.upcoming,
+    lateDeliveries: sales.upcoming.filter((p) => p.days < 0),
+    readyToDispatch: sales.positions.filter((p) => p.order.status === "confirmed" && p.available > 0),
+    dispatchDrafts: data.dispatches.filter((d) => d.status === "draft"),
     lowStock: stockRows(data, masters).filter((r) => r.material.status === "active" && r.status !== "in"),
     awaiting: receivableOrders(data),
+    pendingRequests: data.requisitions.filter((r) => r.status === "submitted"),
     receipts: data.receipts.filter((g) => g.status === "draft" || g.status === "pending_inspection"),
     approvals: data.orders.filter((o) => o.status === "pending_approval"),
     uninvoiced: uninvoicedReceipts(data),
     unpaid: data.invoices.filter((i) => i.status !== "cancelled" && i.paymentStatus === "unpaid"),
     transfers: data.transfers.filter((t) => t.status === "draft" || t.status === "submitted"),
+    shortOrders: [...new Set(shortages(data).map((s) => s.order))],
+    inspections: data.workOrders.filter((o) => qcPosition(data, o).awaiting > 0),
+    rework: openRework(data),
   };
 }
 

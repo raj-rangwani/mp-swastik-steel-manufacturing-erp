@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { usePermissions } from "@/auth/use-permissions";
 import { ArrowLeft, FileText, History, Link2, Pencil } from "lucide-react";
 import { SectionCard } from "@/components/shared/section-card";
 import { EmptyState } from "@/components/shared/states";
@@ -213,6 +214,7 @@ function ModulePanels({ module, data, record }: { module: ModuleDef; data: Maste
 function Detail({ module, data, record }: { module: ModuleDef; data: MasterData; record: AnyRecord }) {
   const router = useRouter();
   const [form, setForm] = useState<FormMode | null>(null);
+  const { can } = usePermissions();
   const references = findReferences(data, module.key, record.id);
 
   return (
@@ -225,12 +227,14 @@ function Detail({ module, data, record }: { module: ModuleDef; data: MasterData;
         eyebrow={`${module.singular} · ${record.code}`}
         title={record.name}
         badge={<StatusBadge status={record.status} />}
-        description={`Created ${formatDateTime(record.createdAt)} · Updated ${formatDateTime(record.updatedAt)}${record.isSample ? " · Illustrative record" : ""}`}
+        description={`Created ${formatDateTime(record.createdAt)} · Updated ${formatDateTime(record.updatedAt)}`}
         actions={
           <>
-            <Button onClick={() => setForm({ type: "edit", record })}>
-              <Pencil /> Edit
-            </Button>
+            {can(`master.${module.key}`, "edit") && (
+              <Button onClick={() => setForm({ type: "edit", record })}>
+                <Pencil /> Edit
+              </Button>
+            )}
             <RecordActions
               module={module}
               data={data}

@@ -1,9 +1,13 @@
-/* Isolated A4 print & preview styles for MP Swastik Doors printable documents. */
+/* Pure monochrome classic commercial A4 ruled bill stylesheet — shared across all ERP printable documents. */
 
 .wrapper {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  max-width: 210mm;
+  margin-inline: auto;
+  width: 100%;
+  padding-bottom: 2rem;
 }
 
 .toolbar {
@@ -12,15 +16,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-inline: auto;
   width: 100%;
-  max-width: 210mm;
+  padding: 0.625rem 1rem;
+  background: #ffffff;
+  border: 1px solid #dfe6ec;
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 10px -6px rgb(19 29 38 / 0.12);
 }
 
 .toolbarLeft {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.625rem;
   min-width: 0;
 }
 
@@ -39,56 +46,95 @@
 .previewScroll {
   width: 100%;
   overflow-x: auto;
-  padding-bottom: 0.5rem;
 }
 
-/* A4 portrait paper sheet preview on screen */
+/* Pure white A4 paper sheet */
 .sheet {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
   margin-inline: auto;
   width: 100%;
   max-width: 210mm;
-  min-height: 297mm;
-  padding: 13mm 13mm 14mm;
+  padding: 1.75rem 2rem;
   background: #ffffff;
-  color: #1e2b36;
-  border: 1px solid #dfe6ec;
-  border-radius: 10px;
-  box-shadow: 0 2px 6px rgb(19 29 38 / 0.06), 0 18px 42px -18px rgb(29 41 52 / 0.22);
-  font-size: 12px;
-  line-height: 1.45;
-  overflow: hidden;
+  color: #171717;
+  box-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.18);
+  outline: 1px solid rgb(212 212 212 / 0.8);
+  font-size: 11px;
+  line-height: 1.4;
 }
 
-.accentRule {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: linear-gradient(90deg, #1d2934 0%, #1d2934 62%, #c4743f 100%);
+/* Title bar right above the ruled border frame */
+.titleBar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.375rem;
+}
+
+.docTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #171717;
+}
+
+.titleMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 10px;
+}
+
+.statusStamp {
+  padding: 0.1rem 0.375rem;
+  border: 1px solid #404040;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #262626;
+}
+
+.docEyebrow {
+  font-style: italic;
+  color: #525252;
+}
+
+/* Single continuous commercial ruled frame — zero rounded corners, zero blue boxes */
+.frame {
+  border: 1px solid #262626;
+  background: #ffffff;
+}
+
+.noticeBar {
+  padding: 0.4rem 0.875rem;
+  border-bottom: 1px solid #262626;
+  background: #f5f5f5;
+  color: #171717;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  break-inside: avoid;
+  page-break-inside: avoid;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
+/* 1. Letterhead + Flush Metadata Table */
 .header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1.25rem;
-  padding-top: 0.2rem;
-  padding-bottom: 0.9rem;
-  border-bottom: 2px solid #1d2934;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  border-bottom: 1px solid #262626;
 }
 
 .brandBlock {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  max-width: 56%;
-  min-width: 220px;
+  padding: 0.95rem 1rem;
+  min-width: 0;
 }
 
 .logoBox {
@@ -97,10 +143,10 @@
   width: 40px;
   height: 40px;
   flex-shrink: 0;
-  border-radius: 7px;
-  overflow: hidden;
-  border: 1px solid #e2e6e9;
+  border: 1px solid #262626;
   background: #ffffff;
+  color: #171717;
+  overflow: hidden;
 }
 
 .logoImg {
@@ -110,142 +156,146 @@
 }
 
 .companyName {
-  font-size: 1.15rem;
+  margin: 0;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
   line-height: 1.2;
-  color: #131d26;
+  color: #0a0a0a;
+}
+
+.companyTagline {
+  margin: 0.05rem 0 0;
+  font-size: 10.5px;
+  color: #525252;
 }
 
 .companyMeta {
-  margin-top: 0.2rem;
-  font-size: 11px;
-  line-height: 1.45;
-  color: #4a5a66;
+  margin: 0.2rem 0 0;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #404040;
   white-space: pre-line;
 }
 
 .companyGstin {
-  margin-top: 0.2rem;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #1d2934;
-}
-
-.docBlock {
-  text-align: right;
-  margin-left: auto;
-  min-width: 195px;
-}
-
-.docEyebrow {
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #9a5226;
-}
-
-.docTitle {
-  margin-top: 0.15rem;
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  text-transform: uppercase;
-  color: #131d26;
-}
-
-.docNumber {
-  margin-top: 0.35rem;
+  margin: 0.15rem 0 0;
   font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, monospace);
-  font-size: 13px;
-  font-weight: 600;
-  color: #1d2934;
-}
-
-.docDate {
-  margin-top: 0.1rem;
-  font-size: 11px;
-  color: #52626e;
-}
-
-.statusPill {
-  display: inline-flex;
-  align-items: center;
-  margin-top: 0.35rem;
-  padding: 0.12rem 0.5rem;
-  border: 1px solid #cbd5dd;
-  border-radius: 4px;
-  background: #f4f7f9;
-  color: #2f4250;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-}
-
-.noticeBar {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid #e5d2c3;
-  border-left: 3px solid #9a5226;
-  border-radius: 4px;
-  background: #fcf8f5;
-  color: #623c23;
   font-size: 10.5px;
-  line-height: 1.4;
-  break-inside: avoid;
-  page-break-inside: avoid;
+  font-weight: 700;
+  color: #0a0a0a;
+}
+
+.docMetaWrap {
+  border-left: 1px solid #262626;
+}
+
+.docMetaTable {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  font-size: 10.5px;
+}
+
+.docMetaTable tr + tr {
+  border-top: 1px solid #d4d4d4;
+}
+
+.docMetaTable th {
+  width: 42%;
+  padding: 0.35rem 0.625rem;
+  border-right: 1px solid #d4d4d4;
+  background: #fafafa;
+  text-align: left;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #525252;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
+.docMetaTable td {
+  padding: 0.35rem 0.625rem;
+  font-weight: 600;
+  color: #0a0a0a;
+}
+
+.docMetaNum {
+  font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* Body stacks every section flush with single hairline dividers */
+.body {
+  display: flex;
+  flex-direction: column;
+}
+
+.body > * + * {
+  border-top: 1px solid #262626;
+}
+
+/* Grids become flush ruled columns */
 .infoGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
   break-inside: avoid;
   page-break-inside: avoid;
+}
+
+.infoGrid > * + * {
+  border-left: 1px solid #262626;
 }
 
 .infoGrid3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.65rem;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
+.infoGrid3 > * {
+  min-width: 0;
+}
+
+/* When infoGrid3 sits directly inside .body (not inside infoCard), draw vertical dividers */
+.body > .infoGrid3 > * {
+  padding: 0.6rem 0.85rem;
+}
+
+.body > .infoGrid3 > * + * {
+  border-left: 1px solid #d4d4d4;
+}
+
 .infoCard {
-  padding: 0.65rem 0.8rem;
-  border: 1px solid #dbe3ea;
-  border-radius: 6px;
-  background: #f8fafc;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+  padding: 0.65rem 0.875rem;
+  background: #ffffff;
+  border: none;
+  border-radius: 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.infoCard .infoGrid3 {
+  gap: 0.5rem 0.875rem;
 }
 
 .infoCardTitle {
-  margin-bottom: 0.35rem;
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid #e3e9ee;
-  font-size: 9.5px;
+  margin: 0 0 0.35rem;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #4e6878;
+  color: #737373;
 }
 
 .metaList {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.35rem 0.85rem;
+  gap: 0.35rem 0.875rem;
 }
 
 .metaItem {
@@ -257,31 +307,31 @@
 }
 
 .metaLabel {
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #647480;
+  color: #737373;
 }
 
 .metaValue {
-  margin-top: 0.05rem;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: #131d26;
+  margin-top: 0.08rem;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0a0a0a;
   overflow-wrap: anywhere;
 }
 
 .mono {
   font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, monospace);
-  font-size: 11px;
+  font-size: 10.5px;
 }
 
+/* Flush route strip (Stock Transfer) */
 .routeStrip {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: stretch;
-  gap: 0.75rem;
   break-inside: avoid;
   page-break-inside: avoid;
 }
@@ -289,42 +339,48 @@
 .routeArrow {
   display: grid;
   place-items: center;
-  color: #9a5226;
-  padding-inline: 0.25rem;
+  padding-inline: 0.75rem;
+  border-left: 1px solid #d4d4d4;
+  border-right: 1px solid #d4d4d4;
+  background: #fafafa;
+  color: #262626;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .routeLabel {
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #9a5226;
+  color: #737373;
 }
 
 .routeWarehouse {
   margin-top: 0.2rem;
   font-size: 12.5px;
   font-weight: 700;
-  color: #131d26;
+  color: #0a0a0a;
 }
 
 .routeLocation {
-  margin-top: 0.1rem;
-  font-size: 11px;
-  color: #4e6878;
+  margin-top: 0.08rem;
+  font-size: 10.5px;
+  color: #525252;
 }
 
+/* Continuous neutral ruled tables — zero dark blue headers */
 .tableWrap {
   width: 100%;
-  border: 1px solid #cbd5dd;
-  border-radius: 6px;
-  overflow: hidden;
+  overflow-x: auto;
+  border: none;
+  border-radius: 0;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 10.5px;
   line-height: 1.35;
 }
 
@@ -333,15 +389,16 @@
 }
 
 .table th {
-  padding: 0.5rem 0.55rem;
-  background: #1d2934;
-  color: #ffffff;
-  font-size: 9.5px;
-  font-weight: 600;
+  padding: 0.48rem 0.55rem;
+  background: #f5f5f5;
+  color: #171717;
+  font-size: 9px;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-align: left;
-  border-right: 1px solid rgb(255 255 255 / 0.12);
+  border-bottom: 1px solid #262626;
+  border-right: 1px solid #d4d4d4;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -352,10 +409,14 @@
 
 .table td {
   padding: 0.5rem 0.55rem;
-  border-top: 1px solid #e2e8ed;
-  border-right: 1px solid #eef2f5;
+  border-top: 1px solid #d4d4d4;
+  border-right: 1px solid #d4d4d4;
   vertical-align: top;
-  color: #1e2b36;
+  color: #171717;
+}
+
+.table tbody tr:first-child td {
+  border-top: none;
 }
 
 .table td:last-child {
@@ -365,12 +426,6 @@
 .table tbody tr {
   break-inside: avoid;
   page-break-inside: avoid;
-}
-
-.table tbody tr:nth-child(even) td {
-  background: #f9fbfc;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
 }
 
 .alignRight {
@@ -385,68 +440,78 @@
 }
 
 .itemName {
-  font-weight: 600;
-  color: #131d26;
+  font-weight: 700;
+  color: #0a0a0a;
 }
 
 .itemSub {
   display: block;
   margin-top: 0.1rem;
-  font-size: 10px;
-  color: #647480;
+  font-size: 9.5px;
+  color: #525252;
 }
 
 .tableFooterRow td {
-  background: #f1f5f8;
-  border-top: 1.5px solid #98a9b7;
+  background: #f5f5f5;
+  border-top: 1px solid #262626;
   font-weight: 700;
-  color: #131d26;
+  color: #0a0a0a;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
+/* Flush split footer (Words/Remarks/Terms | Totals Ledger) */
 .bottomRow {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
+  flex-wrap: nowrap;
+  align-items: stretch;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
+.bottomRow > * {
+  min-width: 0;
+}
+
+.bottomRow > * + * {
+  border-left: 1px solid #262626;
+}
+
 .remarksBox {
-  flex: 1 1 240px;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid #dbe3ea;
-  border-radius: 6px;
-  background: #fafcfd;
+  flex: 1 1 auto;
+  padding: 0.65rem 0.875rem;
+  border: none;
+  border-radius: 0;
+  background: #ffffff;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
 .remarksTitle {
-  font-size: 9.5px;
+  margin: 0;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #4e6878;
+  color: #737373;
 }
 
 .remarksText {
   margin-top: 0.2rem;
-  font-size: 11px;
-  color: #2c3d49;
+  font-size: 10.5px;
+  color: #262626;
   white-space: pre-line;
 }
 
 .totalsCard {
-  margin-left: auto;
-  width: 100%;
-  max-width: 270px;
-  border: 1px solid #cbd5dd;
-  border-radius: 6px;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 0 0 265px;
+  width: 265px;
+  border: none;
+  border-radius: 0;
+  background: #ffffff;
   break-inside: avoid;
   page-break-inside: avoid;
 }
@@ -455,154 +520,172 @@
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.36rem 0.7rem;
-  border-bottom: 1px solid #e6ecf1;
-  font-size: 11px;
+  padding: 0.35rem 0.875rem;
+  border-bottom: 1px solid #e5e5e5;
+  font-size: 10.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .totalsLabel {
-  color: #4f606c;
+  color: #404040;
 }
 
 .totalsValue {
   font-weight: 600;
-  color: #131d26;
+  color: #0a0a0a;
 }
 
 .grandTotalRow {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 0.75rem;
-  padding: 0.55rem 0.7rem;
-  background: #1d2934;
-  color: #ffffff;
-  font-size: 12.5px;
+  margin-top: auto;
+  padding: 0.6rem 0.875rem;
+  background: #f5f5f5;
+  color: #0a0a0a;
+  font-size: 13px;
   font-weight: 700;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
-  border-top: 2px solid #c4743f;
+  border-top: 2px solid #171717;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
-.diffPositive {
+.diffPositive,
+.diffNegative,
+.diffNeutral {
   display: inline-block;
-  padding: 0.08rem 0.4rem;
-  border: 1px solid #a9cbb9;
-  border-radius: 4px;
-  background: #f1f7f4;
-  color: #245740;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid #737373;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+  background: #fafafa;
+  color: #171717;
 }
 
 .diffNegative {
-  display: inline-block;
-  padding: 0.08rem 0.4rem;
-  border: 1px solid #dfbbb7;
-  border-radius: 4px;
-  background: #fbf3f2;
-  color: #85312a;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+  border-color: #262626;
+  background: #f5f5f5;
 }
 
-.diffNeutral {
-  display: inline-block;
-  padding: 0.08rem 0.4rem;
-  border: 1px solid #d4dde4;
-  border-radius: 4px;
-  background: #f4f7f9;
-  color: #4a5a66;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
+/* Flush horizontal summary strip */
 .summaryStrip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.65rem;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
+.summaryStrip > * + * {
+  border-left: 1px solid #d4d4d4;
+}
+
 .summaryTile {
-  padding: 0.55rem 0.7rem;
-  border: 1px solid #dbe3ea;
-  border-radius: 6px;
-  background: #f8fafc;
+  padding: 0.55rem 0.875rem;
+  border: none;
+  border-radius: 0;
+  background: #fafafa;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
 .summaryLabel {
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #647480;
+  color: #737373;
 }
 
 .summaryValue {
-  margin-top: 0.15rem;
-  font-size: 13.5px;
+  margin-top: 0.12rem;
+  font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: #131d26;
+  color: #0a0a0a;
 }
 
+/* Attached dual/multi signature block inside the frame */
 .footerArea {
-  margin-top: auto;
-  padding-top: 1.5rem;
+  border-top: 1px solid #262626;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
 .signatureGrid {
   display: grid;
-  gap: 1.25rem;
-  padding-top: 1.5rem;
 }
 
 .signatureBox {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: space-between;
+  padding: 0.75rem 0.875rem;
   min-width: 0;
 }
 
-.signatureLine {
-  border-top: 1px solid #1d2934;
-  padding-top: 0.35rem;
-  text-align: center;
+.signatureBox + .signatureBox {
+  border-left: 1px solid #262626;
 }
 
-.signatureRole {
+.signatureBoxLast {
+  text-align: right;
+}
+
+.signatureHeading {
+  margin: 0;
   font-size: 10.5px;
   font-weight: 700;
-  color: #131d26;
+  color: #0a0a0a;
+}
+
+.signatureRoleTop {
+  margin: 0;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #737373;
+}
+
+.signatureSpace {
+  height: 3.25rem;
+}
+
+.signatureLine {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-top: 1px solid #d4d4d4;
+  padding-top: 0.25rem;
+}
+
+.signatureBoxLast .signatureLine {
+  justify-content: flex-end;
 }
 
 .signatureName {
-  margin-top: 0.1rem;
   font-size: 10px;
-  color: #4e6878;
+  font-weight: 600;
+  color: #171717;
+}
+
+.signatureLabel {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #525252;
 }
 
 .sheetFooter {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid #e2e8ed;
+  margin: 0.5rem 0 0;
+  text-align: center;
   font-size: 9.5px;
-  color: #647480;
+  color: #737373;
 }
 
 .noPrint {
@@ -611,8 +694,16 @@
 
 @media (max-width: 640px) {
   .sheet {
-    min-height: auto;
     padding: 1rem;
+  }
+
+  .header {
+    grid-template-columns: 1fr;
+  }
+
+  .docMetaWrap {
+    border-left: none;
+    border-top: 1px solid #262626;
   }
 
   .infoGrid,
@@ -621,17 +712,55 @@
     grid-template-columns: 1fr;
   }
 
+  .infoGrid > * + *,
+  .body > .infoGrid3 > * + *,
+  .summaryStrip > * + * {
+    border-left: none;
+    border-top: 1px solid #d4d4d4;
+  }
+
+  .bottomRow {
+    flex-direction: column;
+  }
+
+  .bottomRow > * + * {
+    border-left: none;
+    border-top: 1px solid #262626;
+  }
+
+  .totalsCard {
+    width: 100%;
+    flex: none;
+  }
+
   .routeStrip {
     grid-template-columns: 1fr;
   }
 
   .routeArrow {
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid #d4d4d4;
+    border-bottom: 1px solid #d4d4d4;
+    padding-block: 0.35rem;
     transform: rotate(90deg);
   }
 
-  .docBlock {
+  .signatureGrid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .signatureBox + .signatureBox {
+    border-left: none;
+    border-top: 1px solid #262626;
+  }
+
+  .signatureBoxLast {
     text-align: left;
-    margin-left: 0;
+  }
+
+  .signatureBoxLast .signatureLine {
+    justify-content: flex-start;
   }
 }
 
@@ -646,7 +775,9 @@
   }
 
   .wrapper {
+    max-width: none;
     gap: 0;
+    padding-bottom: 0;
   }
 
   .previewScroll {
@@ -656,16 +787,10 @@
 
   .sheet {
     max-width: none;
-    min-height: 270mm;
-    padding: 4mm 0 0;
+    padding: 0;
     margin: 0;
-    border: none;
-    border-radius: 0;
     box-shadow: none;
+    outline: none;
     background: #ffffff;
-  }
-
-  .accentRule {
-    height: 3px;
   }
 }

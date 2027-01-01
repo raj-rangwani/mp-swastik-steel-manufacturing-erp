@@ -4,7 +4,15 @@
  * keep a copy of names and units so history survives later master changes.
  */
 
-type Entry = { at: string; action: string; by?: string };
+import type { Actor } from "@/auth/types";
+import type { ComplianceRecord, Payment, SalesInvoice } from "./billing";
+import type { Bom, MaterialDoc, Routing, WorkOrder } from "./manufacturing";
+import type { Checklist, FinishedMovement, Inspection } from "./quality";
+import type { Dispatch } from "./dispatch";
+import type { Enquiry, Quotation, SalesOrder } from "./sales";
+
+/** `actor` is who saved the step; it is never rewritten when roles change later. */
+type Entry = { at: string; action: string; by?: string; actor?: Actor };
 
 export type DocBase = {
   id: string;
@@ -35,9 +43,22 @@ export type RequisitionLine = ItemRef & { id: string; quantity: number; warehous
 export type Requisition = DocBase & {
   departmentId: string;
   requestedById: string;
+  /** Signed-in user profile snapshot for role-based visibility ("My Material Requests"). */
+  requesterUserId?: string;
+  requesterName?: string;
+  requesterRole?: string;
+  assignedToRole?: string;
+  /** Optional link to the Work Order that raised this shortage request. */
+  workOrderId?: string;
+  workOrderNumber?: string;
   requiredDate: string;
   priority: Priority;
   remarks: string;
+  handlerRemarks?: string;
+  /** Accepted using available stock without raising a Purchase Order. */
+  stockAccepted?: boolean;
+  /** Optional per-line quantity fulfilled directly from available stock (in line purchase unit). */
+  stockFulfilledQty?: Record<string, number>;
   status: "draft" | "submitted" | "approved" | "rejected" | "closed";
   lines: RequisitionLine[];
 };
@@ -202,11 +223,12 @@ export type MovementType =
   | "adjustment_out"
   | "transfer_out"
   | "transfer_in"
-  // Reserved for later stages; nothing posts these yet.
   | "material_issue"
+  | "material_return"
+  // Reserved for a later stage; nothing posts this yet.
   | "dispatch";
 
-export type SourceType = "opening" | "grn" | "return" | "adjustment" | "transfer";
+export type SourceType = "opening" | "grn" | "return" | "adjustment" | "transfer" | "material_issue" | "material_return";
 
 /** One immutable ledger entry. `quantity` and `value` are signed. */
 export type Movement = {
@@ -241,6 +263,27 @@ export type OperationsSettings = {
   criticalPercent: number;
   allowOverReceipt: boolean;
   overReceiptPercent: number;
+  /** Transport details that must be filled before a dispatch is confirmed. */
+  dispatchRequired: string[];
+  /** Registered business name, when it differs from the trading name. */
+  legalName: string;
+  companyCity: string;
+  companyPincode: string;
+  bankName: string;
+  bankAccountName: string;
+  bankAccountNumber: string;
+  bankIfsc: string;
+  bankBranch: string;
+  invoiceTerms: string;
+  /** Round the invoice total to the nearest rupee. */
+  roundInvoice: boolean;
+  /** Allow one invoice for several dispatches of an order to the same site. */
+  combineDispatches: boolean;
+  /** Depends on turnover, so the company has to say. */
+  eInvoiceApplies: "unknown" | "yes" | "no";
+  /** An e-way bill applies above these consignment values. */
+  ewayInterLimit: number;
+  ewayIntraLimit: number;
 };
 
 export type OperationsData = {
@@ -253,5 +296,20 @@ export type OperationsData = {
   transfers: Transfer[];
   batches: Batch[];
   movements: Movement[];
+  boms: Bom[];
+  routings: Routing[];
+  workOrders: WorkOrder[];
+  materialIssues: MaterialDoc[];
+  materialReturns: MaterialDoc[];
+  inspections: Inspection[];
+  checklists: Checklist[];
+  finishedMovements: FinishedMovement[];
+  enquiries: Enquiry[];
+  quotations: Quotation[];
+  salesOrders: SalesOrder[];
+  dispatches: Dispatch[];
+  salesInvoices: SalesInvoice[];
+  payments: Payment[];
+  compliance: ComplianceRecord[];
   settings: OperationsSettings;
 };

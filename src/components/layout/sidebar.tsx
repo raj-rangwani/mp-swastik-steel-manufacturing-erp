@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { filterNavigation } from "@/auth/permission-check";
+import { usePermissions } from "@/auth/use-permissions";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip } from "@/components/ui/tooltip";
 import { mainNavigation, utilityNavigation, type NavItem } from "@/lib/navigation";
@@ -18,7 +20,10 @@ interface SidebarProps {
 
 function NavLink({ item, collapsed, onNavigate }: { item: NavItem } & SidebarProps) {
   const pathname = usePathname();
-  const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+  const active =
+    pathname === item.href ||
+    (item.href !== "/" && pathname.startsWith(`${item.href}/`)) ||
+    Boolean(item.matchPaths?.some((p) => pathname === p || pathname.startsWith(`${p}/`)));
   const Icon = item.icon;
 
   const link = (
@@ -55,10 +60,13 @@ function NavLink({ item, collapsed, onNavigate }: { item: NavItem } & SidebarPro
 /** Parent section: clicking the row toggles an animated inline dropdown in the sidebar (or a flyout when collapsed). */
 function NavSection({ item, collapsed, onNavigate }: { item: NavItem } & SidebarProps) {
   const pathname = usePathname();
-  const inside = pathname === item.href || pathname.startsWith(`${item.href}/`);
+  const inside =
+    pathname === item.href ||
+    pathname.startsWith(`${item.href}/`) ||
+    Boolean(item.matchPaths?.some((p) => pathname === p || pathname.startsWith(`${p}/`)));
   const [toggled, setToggled] = useState<{ path: string; open: boolean } | null>(null);
   const [flyout, setFlyout] = useState(false);
-  // Manual toggle persists until the next navigation; otherwise automatically opens for the active section.
+  // Manual toggle persists until the next navigation; otherwise automatically opens strictly for the active section.
   const open = toggled?.path === pathname ? toggled.open : inside;
   const Icon = item.icon;
 
@@ -177,12 +185,7 @@ function NavSection({ item, collapsed, onNavigate }: { item: NavItem } & Sidebar
         )}
       >
         <div className="overflow-hidden">
-          <ul
-            ref={(list) => {
-              if (open && list) list.scrollIntoView({ block: "nearest", behavior: "smooth" });
-            }}
-            className="ml-5 mt-1 space-y-0.5 border-l border-copper/25 pb-1 pl-2"
-          >
+          <ul className="ml-5 mt-1 space-y-0.5 border-l border-copper/25 pb-1 pl-2">
             {childLinks(true)}
           </ul>
         </div>
@@ -192,6 +195,11 @@ function NavSection({ item, collapsed, onNavigate }: { item: NavItem } & Sidebar
 }
 
 export function Sidebar({ collapsed = false, onToggle, onNavigate }: SidebarProps) {
+  const { user } = usePermissions();
+  // Nothing is listed until the role is known, so a restricted page never flashes in the menu.
+  const groups = user ? mainNavigation.map((group) => ({ ...group, items: filterNavigation(user, group.items) })).filter((group) => group.items.length > 0) : [];
+  const utilities = user ? filterNavigation(user, utilityNavigation) : [];
+
   const navLink = (item: NavItem) => (
     <li key={item.href}>
       {item.children ? (
@@ -213,7 +221,7 @@ export function Sidebar({ collapsed = false, onToggle, onNavigate }: SidebarProp
       <Brand collapsed={collapsed} />
       <div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden [scrollbar-color:rgba(255,255,255,0.16)_transparent] [scrollbar-width:thin]">
         <nav aria-label="Main" className="px-2.5 py-3.5">
-          {mainNavigation.map((group, index) => (
+          {groups.map((group, index) => (
             <div key={group.label} className={cn(index > 0 && "mt-4")}>
               {collapsed ? (
                 index > 0 && <div className="mx-2 mb-3 border-t border-white/10" />
@@ -227,7 +235,7 @@ export function Sidebar({ collapsed = false, onToggle, onNavigate }: SidebarProp
           ))}
         </nav>
         <div className="mt-auto border-t border-white/10 px-2.5 py-2.5">
-          <ul className="space-y-1">{utilityNavigation.map(navLink)}</ul>
+          <ul className="space-y-1">{utilities.map(navLink)}</ul>
         </div>
       </div>
       {onToggle && (

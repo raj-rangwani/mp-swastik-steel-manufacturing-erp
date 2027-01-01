@@ -79,6 +79,20 @@ const BAD = "border-critical/40 bg-critical/10 text-critical-dark";
 const PROGRESS = "border-steel/30 bg-steel/10 text-[#3f515d]";
 
 const STATUSES: Record<string, [string, string]> = {
+  dispatched: ["Dispatched", GOOD],
+  reversed: ["Reversed", BAD],
+  partially_dispatched: ["Partially Dispatched", WAITING],
+  fully_dispatched: ["Fully Dispatched", GOOD],
+  ready_to_bill: ["Ready to Bill", WAITING],
+  billed: ["Billed", GOOD],
+  invoice_paid: ["Paid", GOOD],
+  partially_paid: ["Partially Paid", WAITING],
+  overdue: ["Overdue", BAD],
+  received: ["Received", GOOD],
+  not_invoiced: ["Not Invoiced", NEUTRAL],
+  partially_invoiced: ["Partially Invoiced", WAITING],
+  fully_invoiced: ["Fully Invoiced", GOOD],
+  not_ready: ["Not for Billing", NEUTRAL],
   draft: ["Draft", NEUTRAL],
   submitted: ["Submitted", WAITING],
   pending_approval: ["Pending Approval", WAITING],
@@ -87,6 +101,8 @@ const STATUSES: Record<string, [string, string]> = {
   rejected: ["Rejected", BAD],
   partially_ordered: ["Partially Ordered", WAITING],
   ordered: ["Ordered", GOOD],
+  partially_fulfilled: ["Partially Fulfilled", WAITING],
+  fulfilled: ["Fulfilled", GOOD],
   partially_received: ["Partially Received", WAITING],
   fully_received: ["Fully Received", GOOD],
   accepted: ["Accepted", GOOD],
@@ -109,6 +125,31 @@ const STATUSES: Record<string, [string, string]> = {
   normal: ["Normal", NEUTRAL],
   high: ["High", WAITING],
   urgent: ["Urgent", BAD],
+  planned: ["Planned", NEUTRAL],
+  pending: ["Pending", NEUTRAL],
+  in_progress: ["In Progress", PROGRESS],
+  on_hold: ["On Hold", WAITING],
+  completed: ["Completed", GOOD],
+  ready_for_qc: ["Ready for Inspection", GOOD],
+  rework: ["Rework Required", WAITING],
+  pass: ["Pass", GOOD],
+  fail: ["Fail", BAD],
+  active: ["Active", GOOD],
+  inactive: ["Inactive", NEUTRAL],
+  issued: ["Issued", GOOD],
+  partly_available: ["Partially Available", WAITING],
+  shortage: ["Shortage", BAD],
+  new: ["New", PROGRESS],
+  under_discussion: ["Under Discussion", WAITING],
+  quotation_prepared: ["Quotation Prepared", PROGRESS],
+  converted: ["Converted to Order", GOOD],
+  sent: ["Sent", PROGRESS],
+  expired: ["Expired", WAITING],
+  revised: ["Revised", NEUTRAL],
+  awaiting_production: ["Awaiting Production", WAITING],
+  in_production: ["In Production", PROGRESS],
+  partially_ready: ["Partially Ready", WAITING],
+  ready_for_dispatch: ["Ready for Dispatch", GOOD],
 };
 
 export const statusLabel = (status: string) => STATUSES[status]?.[0] ?? status;
@@ -129,9 +170,8 @@ export function StatusPill({ status }: { status: string }) {
   );
 }
 
-/** Marks seeded records, so they are never read as the company's own transactions. */
-export const SampleTag = ({ record }: { record: { isSample: boolean } }) =>
-  record.isSample ? <span className="rounded border border-line px-1.5 text-[10px] uppercase tracking-wide text-muted">Illustrative</span> : null;
+/** Kept for API compatibility; badges are not shown in client-facing views. */
+export const SampleTag = ({ record }: { record: { isSample: boolean } }) => (record.isSample ? null : null);
 
 /**
  * Next keeps visited pages mounted, so a saved form would return with its old
@@ -233,8 +273,8 @@ export function DataTable<T>({
 
   return (
     <Card className="min-w-0 overflow-hidden">
-      <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
-        <div className="relative min-w-52 flex-1 sm:max-w-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-line p-3">
+        <div className="relative w-full min-w-52 sm:max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <Input
             type="search"
@@ -248,40 +288,42 @@ export function DataTable<T>({
             }}
           />
         </div>
-        {filters.map((filter) => (
-          <Select
-            key={filter.label}
-            label={`Filter by ${filter.label}`}
-            className="min-w-36 max-w-60"
-            value={chosen[filter.label] || ALL}
-            options={[{ value: ALL, label: `${filter.label}: All` }, ...filter.options]}
-            onValueChange={(value) => {
-              setChosen((existing) => ({ ...existing, [filter.label]: value === ALL ? "" : value }));
-              setPage(1);
-            }}
-          />
-        ))}
-        {dateOf &&
-          (["from", "to"] as const).map((key) => (
-            <label key={key} className="flex items-center gap-1.5 text-xs capitalize text-muted">
-              {key}
-              <Input
-                type="date"
-                className="w-36"
-                value={range[key]}
-                onChange={(event) => {
-                  setRange((existing) => ({ ...existing, [key]: event.target.value }));
-                  setPage(1);
-                }}
-              />
-            </label>
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          {filters.map((filter) => (
+            <Select
+              key={filter.label}
+              label={`Filter by ${filter.label}`}
+              className="min-w-36 max-w-60"
+              value={chosen[filter.label] || ALL}
+              options={[{ value: ALL, label: `${filter.label}: All` }, ...filter.options]}
+              onValueChange={(value) => {
+                setChosen((existing) => ({ ...existing, [filter.label]: value === ALL ? "" : value }));
+                setPage(1);
+              }}
+            />
           ))}
-        {filtered && (
-          <Button variant="ghost" size="sm" onClick={clear}>
-            <X /> Clear
-          </Button>
-        )}
-        {toolbar && <div className="ml-auto">{toolbar(sorted)}</div>}
+          {dateOf &&
+            (["from", "to"] as const).map((key) => (
+              <label key={key} className="flex items-center gap-1.5 text-xs capitalize text-muted">
+                {key}
+                <Input
+                  type="date"
+                  className="w-36"
+                  value={range[key]}
+                  onChange={(event) => {
+                    setRange((existing) => ({ ...existing, [key]: event.target.value }));
+                    setPage(1);
+                  }}
+                />
+              </label>
+            ))}
+          {filtered && (
+            <Button variant="ghost" size="sm" onClick={clear}>
+              <X /> Clear
+            </Button>
+          )}
+          {toolbar && toolbar(sorted)}
+        </div>
       </div>
 
       {visible.length === 0 ? (
@@ -332,7 +374,7 @@ export function DataTable<T>({
                       if (target && event.currentTarget.contains(element) && !element.closest("a, button")) router.push(target);
                     }}
                     className={cn(
-                      "group border-b border-line/70 transition-colors last:border-0 hover:bg-linear-to-r hover:from-copper/[0.05] hover:via-canvas/80 hover:to-transparent",
+                      "group border-b border-line/70 bg-white transition-colors last:border-0 hover:bg-[#f5f8fb]",
                       target && "cursor-pointer",
                     )}
                   >
@@ -353,7 +395,7 @@ export function DataTable<T>({
                         </td>
                       );
                     })}
-                    {actions && <td className="sticky right-0 whitespace-nowrap bg-white px-3 py-1.5 text-right group-hover:bg-canvas">{actions(row)}</td>}
+                    {actions && <td className="sticky right-0 whitespace-nowrap bg-white px-3 py-1.5 text-right transition-colors group-hover:bg-[#f5f8fb]">{actions(row)}</td>}
                   </tr>
                 );
               })}
@@ -405,7 +447,7 @@ const KPI_ACCENTS = [
 
 export function Kpis({ items }: { items: { label: string; value: React.ReactNode; hint?: string }[] }) {
   return (
-    <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <dl className={cn("grid gap-3 sm:grid-cols-2 xl:grid-cols-4", items.length === 5 && "xl:grid-cols-5")}>
       {items.map((item, index) => {
         const accent = KPI_ACCENTS[index % KPI_ACCENTS.length];
         return (
@@ -480,7 +522,7 @@ export function History({ record }: { record: DocBase }) {
         <li key={index} className="flex justify-between gap-3">
           <span>
             {entry.action}
-            {entry.by && <span className="text-muted"> by {entry.by}</span>}
+            {(entry.by ?? entry.actor?.name) && <span className="text-muted"> by {entry.by ?? entry.actor?.name}</span>}
           </span>
           <span className="shrink-0 text-xs text-muted">{formatDate(entry.at.slice(0, 10))}</span>
         </li>

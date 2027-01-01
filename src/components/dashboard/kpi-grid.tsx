@@ -22,9 +22,21 @@ function comparison(metric: FlowMetric) {
 export function KpiGrid({
   summary,
   production,
+  manufacturing,
+  quality,
+  sales,
+  receivables,
 }: {
   summary: DashboardSummary;
   production: ProductionOverview | undefined;
+  /** Figures from recorded work orders; replaces the two sample production cards. */
+  manufacturing?: { active: number; delayed: number; unitsInProduction: number; completedUnits: number; plannedUnits: number; stagePercents: number[] };
+  /** Finished goods from quality inspection; replaces the sample finished goods card. */
+  quality?: { available: number; productTypes: number; awaitingUnits: number };
+  /** Sales records exist: order value and readiness replace the two sample sales cards. */
+  sales?: { confirmedOrders: number; readyForDispatch: number; pendingQuantity: number };
+  /** From sales invoices and receipts; replaces the sample receivable once there are sales records. */
+  receivables?: { outstanding: number; invoices: number; overdue: number };
 }) {
   const {
     totalSales,
@@ -38,24 +50,31 @@ export function KpiGrid({
   } = summary.kpis;
   const statusCount = (status: string) => summary.orderStatus.find((item) => item.status === status)?.count ?? 0;
   const healthyMaterials = rawMaterialStock.materialCount - rawMaterialStock.belowMinimumCount;
-  const unitsDone = workInProgress.plannedUnits - workInProgress.units;
+  const inProgress = manufacturing?.unitsInProduction ?? workInProgress.units;
+  const planned = manufacturing?.plannedUnits ?? workInProgress.plannedUnits;
+  const unitsDone = manufacturing?.completedUnits ?? planned - inProgress;
   const freeUnits = Math.max(finishedGoods.units - pendingDispatches.units, 0);
 
+  // A sample receivable is never set against real order value.
   const outstandingShare =
-    totalSales.value > 0 ? Math.round((customerOutstanding.value / totalSales.value) * 100) : null;
+    !sales && totalSales.value > 0 ? Math.round((customerOutstanding.value / totalSales.value) * 100) : null;
 
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <KpiCard
         index={0}
         tone="commercial"
-        label="Total Sales"
+        sample={!sales}
+        label={sales ? "Confirmed Order Value" : "Total Sales"}
         value={formatMoney(totalSales.value)}
         icon={IndianRupee}
         {...comparison(totalSales)}
+        {...(sales && {
+          caption: totalSales.changePercent === null ? "Orders incl. GST, not invoiced revenue" : "vs previous period · not invoiced revenue",
+        })}
         visual={
           <Sparkline
-            label="Monthly sales over the last 12 months"
+            label={sales ? "Monthly confirmed order value over the last 12 months" : "Monthly sales over the last 12 months"}
             color={TONES.commercial.color}
             values={summary.salesTrend.map((point) => point.sales)}
           />
@@ -82,10 +101,10 @@ export function KpiGrid({
         label="Raw Material Stock Value"
         value={formatMoney(rawMaterialStock.value)}
         icon={Boxes}
-        caption={`${rawMaterialStock.belowMinimumCount} of ${rawMaterialStock.materialCount} materials below minimum`}
+        caption={`${rawMaterialStock.belowMinimumCount} of ${rawMaterialStock.materialCount} materials need reordering`}
         visual={
           <SplitBar
-            label={`${healthyMaterials} materials at or above minimum, ${rawMaterialStock.belowMinimumCount} below`}
+            label={`${healthyMaterials} materials sufficiently stocked, ${rawMaterialStock.belowMinimumCount} to reorder`}
             segments={[
               { value: healthyMaterials, color: "#93a7b3" },
               { value: rawMaterialStock.belowMinimumCount, color: TONES.stock.color },
@@ -96,17 +115,22 @@ export function KpiGrid({
       <KpiCard
         index={3}
         tone="production"
+        sample={!manufacturing}
         label="Active Production Orders"
-        value={formatNumber(activeProductionOrders.count)}
+        value={formatNumber(manufacturing?.active ?? activeProductionOrders.count)}
         unit="Orders"
         icon={Factory}
-        caption={`${activeProductionOrders.salesOrderCount} sales orders · progress by stage`}
+        caption={
+          manufacturing
+            ? `${manufacturing.delayed} past their required date · progress by stage`
+            : `${activeProductionOrders.salesOrderCount} sales orders · progress by stage`
+        }
         visual={
-          production && (
+          (manufacturing || production) && (
             <ColumnStrip
-              label="Completion of each of the eight production stages"
+              label="Completion of each production stage"
               color={TONES.production.color}
-              percents={production.stages.map((stage) => stage.progressPercent)}
+              percents={manufacturing?.stagePercents ?? production!.stages.map((stage) => stage.progressPercent)}
             />
           )
         }
@@ -114,17 +138,22 @@ export function KpiGrid({
       <KpiCard
         index={4}
         tone="production"
+        sample={!manufacturing}
         label="Work in Progress"
-        value={formatNumber(workInProgress.units)}
+        value={formatNumber(inProgress)}
         unit="Units"
         icon={Hammer}
-        caption={`${formatNumber(unitsDone)} of ${formatNumber(workInProgress.plannedUnits)} units past quality check`}
+        caption={
+          manufacturing
+            ? `${formatNumber(unitsDone)} of ${formatNumber(planned)} units manufactured`
+            : `${formatNumber(unitsDone)} of ${formatNumber(planned)} units past quality check`
+        }
         visual={
           <SplitBar
-            label={`${unitsDone} units finished, ${workInProgress.units} in progress`}
+            label={`${unitsDone} units finished, ${inProgress} in progress`}
             segments={[
               { value: unitsDone, color: TONES.production.color },
-              { value: workInProgress.units, color: "#d6dde1" },
+              { value: inProgress, color: "#d6dde1" },
             ]}
           />
         }
@@ -132,42 +161,93 @@ export function KpiGrid({
       <KpiCard
         index={5}
         tone="fulfilment"
+        sample={!quality}
         label="Finished Goods"
-        value={formatNumber(finishedGoods.units)}
+        value={formatNumber(quality?.available ?? finishedGoods.units)}
         unit="Units"
         icon={Package}
-        caption={`${finishedGoods.lotCount} lots · ${formatNumber(pendingDispatches.units)} units awaiting dispatch`}
+        caption={
+          quality
+            ? `${quality.productTypes} product type${quality.productTypes === 1 ? "" : "s"} · ${formatNumber(quality.awaitingUnits)} units awaiting inspection`
+            : `${finishedGoods.lotCount} lots · ${formatNumber(pendingDispatches.units)} units awaiting dispatch`
+        }
         visual={
           <SplitBar
-            label={`${pendingDispatches.units} units awaiting dispatch, ${freeUnits} held for orders in production`}
+            label={
+              quality
+                ? `${quality.available} units in stock, ${quality.awaitingUnits} awaiting inspection`
+                : `${pendingDispatches.units} units awaiting dispatch, ${freeUnits} held for orders in production`
+            }
             segments={[
-              { value: pendingDispatches.units, color: TONES.fulfilment.color },
-              { value: freeUnits, color: "#b5c9be" },
+              { value: quality?.available ?? pendingDispatches.units, color: TONES.fulfilment.color },
+              { value: quality?.awaitingUnits ?? freeUnits, color: "#b5c9be" },
             ]}
           />
         }
       />
-      <KpiCard
-        index={6}
-        tone="fulfilment"
-        label="Pending Dispatches"
-        value={formatNumber(pendingDispatches.orders)}
-        unit="Orders"
-        icon={Truck}
-        caption={`${statusCount("ready_for_dispatch")} ready · ${statusCount("partially_dispatched")} partly dispatched`}
-        visual={
-          <SplitBar
-            label="Ready for dispatch against partially dispatched orders"
-            segments={[
-              { value: statusCount("ready_for_dispatch"), color: TONES.fulfilment.color },
-              { value: statusCount("partially_dispatched"), color: "#b5c9be" },
-            ]}
-          />
-        }
-      />
+      {sales ? (
+        <KpiCard
+          index={6}
+          tone="fulfilment"
+          label="Orders Ready for Dispatch"
+          value={formatNumber(sales.readyForDispatch)}
+          unit="Orders"
+          icon={Truck}
+          caption={`of ${sales.confirmedOrders} to deliver · ${formatNumber(sales.pendingQuantity)} units pending`}
+          visual={
+            <SplitBar
+              label={`${sales.readyForDispatch} of ${sales.confirmedOrders} orders to deliver have goods ready`}
+              segments={[
+                { value: sales.readyForDispatch, color: TONES.fulfilment.color },
+                { value: Math.max(sales.confirmedOrders - sales.readyForDispatch, 0), color: "#b5c9be" },
+              ]}
+            />
+          }
+        />
+      ) : (
+        <KpiCard
+          index={6}
+          tone="fulfilment"
+          sample
+          label="Pending Dispatches"
+          value={formatNumber(pendingDispatches.orders)}
+          unit="Orders"
+          icon={Truck}
+          caption={`${statusCount("ready_for_dispatch")} ready · ${statusCount("partially_dispatched")} partly dispatched`}
+          visual={
+            <SplitBar
+              label="Ready for dispatch against partially dispatched orders"
+              segments={[
+                { value: statusCount("ready_for_dispatch"), color: TONES.fulfilment.color },
+                { value: statusCount("partially_dispatched"), color: "#b5c9be" },
+              ]}
+            />
+          }
+        />
+      )}
+      {receivables ? (
+        <KpiCard
+          index={7}
+          tone="receivable"
+          label="Customer Outstanding"
+          value={formatMoney(receivables.outstanding)}
+          icon={WalletCards}
+          caption={`Unpaid on ${receivables.invoices} invoice${receivables.invoices === 1 ? "" : "s"} · ${receivables.overdue} overdue`}
+          visual={
+            <SplitBar
+              label={`${receivables.overdue} of ${receivables.invoices} unpaid invoices are overdue`}
+              segments={[
+                { value: receivables.overdue, color: TONES.receivable.color },
+                { value: Math.max(receivables.invoices - receivables.overdue, 0), color: "#ecd6d3" },
+              ]}
+            />
+          }
+        />
+      ) : (
       <KpiCard
         index={7}
         tone="receivable"
+        sample
         label="Customer Outstanding"
         value={formatMoney(customerOutstanding.value)}
         icon={WalletCards}
@@ -187,6 +267,7 @@ export function KpiGrid({
           )
         }
       />
+      )}
     </div>
   );
 }

@@ -1,6 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { currentUser, demand, recordAudit } from "@/auth/access-provider";
+import { attribute, authorizeOperation, PermissionError, type AuditItem } from "@/auth/action-guard";
+import { actorOf } from "@/auth/user-profiles";
 import { toBusinessDate } from "@/lib/date";
 import { toast } from "@/lib/toast";
 import type { OperationsData } from "@/types/operations";
@@ -70,28 +73,43 @@ export async function run(
   saving = true;
   let id = "";
   try {
+    const user = currentUser();
+    // Nothing is saved without a signed-in person.
+    if (!user) throw new PermissionError();
+    const actor = actorOf(user);
+    const ctx = context();
+    let audit: AuditItem[] = [];
     const data = await repository.transact((current) => {
-      const result = service(current, context());
+      const result = service(current, ctx);
       id = result.id;
-      return result.data;
+      // Every save passes here, so a role cannot write what it may not, whichever screen asked.
+      audit = authorizeOperation(user, current, result.data);
+      return attribute(result.data, current, actor, ctx.now);
     });
+    recordAudit(actor, audit, ctx.now);
     savedAt = Date.now();
     if (state.status === "ready") publish({ ...state, data });
-    toast.success(typeof success === "string" ? success : success(data, id));
+    // An empty message saves quietly, for bookkeeping the user did not ask for.
+    const message = typeof success === "string" ? success : success(data, id);
+    if (message) toast.success(message);
     return id;
   } catch (error) {
-    toast.error("Not saved", messageOf(error));
+    toast.error(error instanceof PermissionError ? "Not allowed" : "Not saved", messageOf(error));
     return null;
   } finally {
     saving = false;
   }
 }
 
+/** Returns `false` when the role may not reset, so that nothing else is restored either. */
 export async function resetOperations() {
+  if (!demand("settings", "manage")) return false;
   try {
     const data = await repository.reset();
     publish({ status: "ready", data, persistent: state.status === "ready" ? state.persistent : true });
+    return true;
   } catch (error) {
     toast.error("Reset failed", messageOf(error));
+    return false;
   }
 }

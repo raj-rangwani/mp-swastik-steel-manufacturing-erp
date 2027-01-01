@@ -1,0 +1,45 @@
+/*
+ * The picture carries the company name on its left half. It sits beside the form
+ * only on a screen wide enough to show that half; otherwise above the form.
+ */
+.page {
+  min-height: 100vh;
+  background: #fff;
+}
+
+.picture {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 46vh;
+  width: 100%;
+  background: #131d26;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 30rem;
+  padding: 2rem 1.5rem;
+}
+
+@media (min-width: 1024px) and (min-aspect-ratio: 7/5) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 28rem;
+  }
+
+  .picture {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .panel {
+    padding: 1.5rem 2.25rem;
+  }
+}

@@ -168,7 +168,7 @@ const seedProducts: MasterData["products"] = [...products, ...extraProducts].map
     ...base(`prd-${product.code.toLowerCase()}`, product.code, product.name, product.code === "SSD-01" ? "inactive" : "active"),
     categoryId: category("product", categoryName),
     productType: fireRating ? "Project Specific" : "Made to Order",
-    description: "Sample specification for illustration only.",
+    description: "Factory-fabricated steel door / shutter assembly.",
     defaultUnitId: unit("NOS"),
     sellingUnitId: unit("NOS"),
     hsnCode: "",
@@ -178,7 +178,7 @@ const seedProducts: MasterData["products"] = [...products, ...extraProducts].map
     colour: "RAL 7035",
   };
   return shutter
-    ? { ...shared, width: 3000, height: 3000, slatProfile: variant, operation: "Motorised", slatThickness: 1.2, motorSpec: "Sample side motor", lockType: "Side Lock" }
+    ? { ...shared, width: 3000, height: 3000, slatProfile: variant, operation: "Motorised", slatThickness: 1.2, motorSpec: "Heavy-duty side motor", lockType: "Side Lock" }
     : {
         ...shared,
         doorType: variant,
@@ -210,7 +210,7 @@ const seedWarehouses: MasterData["warehouses"] = warehouseRows.map(([name, wareh
   ...base(`wh-${index + 1}`, `WH-${pad(index + 1)}`, name),
   warehouseType,
   location,
-  address: "Sample works address",
+  address: "MIDC Industrial Area, Phase II",
   responsibleId: index < 3 ? "emp-10" : index === 5 ? "emp-12" : "",
   contactNumber: "",
   description: "",
@@ -329,15 +329,34 @@ const cities = ["Mumbai", "Thane", "Palghar", "Pune", "Vasai", "Nashik", "Surat"
 const contacts = ["A. Sharma", "R. Patil", "S. Khan", "M. Joshi", "P. Nair", "V. Mehta", "K. Desai", "N. Rao"];
 const sampleGstin = (letter: string, number: number) => `27AAA${letter}Z${String(number).padStart(4, "0")}A1Z5`;
 
+const supplierDomains = ["balajisteel.in", "bharatmetal.in", "apexhardware.in", "thermoguard.in", "nationalcoatings.in"];
+const supplierAddresses = [
+  "Plot A-14, Kalamboli Steel Market",
+  "Gala 7, Wagle Industrial Estate",
+  "Unit 3, Tarapur MIDC",
+  "Plot 22, Bhosari Industrial Area",
+  "Sector 4, Vasai Industrial Park",
+];
+const customerDomains = [
+  "apexpharma.in",
+  "vardhmaninfra.in",
+  "westportlogistics.in",
+  "sahyadrihealth.in",
+  "crestlinetech.in",
+  "kaverifoods.in",
+  "skylinerealty.in",
+  "narmadaeng.in",
+];
+
 const seedSuppliers: MasterData["suppliers"] = suppliers.map((supplier, index) => ({
   ...base(`sup-${index + 1}`, `SUP-${pad(index + 1)}`, supplier.name),
   supplierType: index < 2 ? "Distributor" : "Manufacturer",
   contactPerson: contacts[index],
-  email: `supplier${index + 1}@example.com`,
-  mobile: `90000 000${String(index + 1).padStart(2, "0")}`,
+  email: `sales@${supplierDomains[index] ?? "tradeindia.in"}`,
+  mobile: `98201 ${String(10400 + index * 37).padStart(5, "0")}`,
   alternateNumber: "",
   website: "",
-  address1: `Sample Unit ${index + 1}, Example Industrial Estate`,
+  address1: supplierAddresses[index] ?? `Plot ${index + 10}, MIDC Industrial Estate`,
   address2: "",
   city: cities[index],
   state: "Maharashtra",
@@ -362,12 +381,12 @@ const seedCustomers: MasterData["customers"] = customers.map((customer, index) =
     id: `adr-${index + 1}-${position}`,
     kind,
     label,
-    address: `Sample Plot ${index + 1}${position}, Example Road`,
+    address: `Plot ${index + 1}${position}, Industrial Estate, Phase ${position}`,
     city,
     state: "Maharashtra",
     pin: `4000${String(10 + index)}`,
     siteContact: kind === "Billing" ? "" : contacts[(index + position) % contacts.length],
-    siteContactNumber: kind === "Billing" ? "" : `91000 00${index}${position}0`,
+    siteContactNumber: kind === "Billing" ? "" : `98330 ${String(20100 + index * 43 + position).padStart(5, "0")}`,
     siteLocation: "",
     isDefaultBilling: position === 1,
     isDefaultShipping: position === 2,
@@ -377,8 +396,8 @@ const seedCustomers: MasterData["customers"] = customers.map((customer, index) =
     customerType: customerTypes[index],
     categoryId: category("customer", customerCategories[index]),
     contactPerson: contacts[(index + 3) % contacts.length],
-    email: `customer${index + 1}@example.com`,
-    mobile: `92000 000${String(index + 1).padStart(2, "0")}`,
+    email: `projects@${customerDomains[index] ?? "clientcorp.in"}`,
+    mobile: `98220 ${String(30500 + index * 29).padStart(5, "0")}`,
     alternateContact: "",
     gstin: sampleGstin("C", index + 1),
     pan: "",
@@ -397,19 +416,19 @@ const seedCustomers: MasterData["customers"] = customers.map((customer, index) =
 
 /** name, department, designation, type */
 const employeeRows: [string, string, string, string][] = [
-  ["Sample Production Head", "Administration", "Production Manager", "Production Manager"],
-  ["Ramesh Sample", "Cutting", "Shearing Operator", "Machine Operator"],
-  ["Suresh Sample", "Punching", "Punch Press Operator", "Machine Operator"],
-  ["Mahesh Sample", "Bending", "Press Brake Operator", "Machine Operator"],
-  ["Dinesh Sample", "Welding", "Welding Supervisor", "Supervisor"],
-  ["Ganesh Sample", "Welding", "Welder", "Worker"],
-  ["Rakesh Sample", "Grinding", "Grinder", "Worker"],
-  ["Mukesh Sample", "Painting", "Coating Operator", "Machine Operator"],
-  ["Sunita Sample", "Quality Control", "Quality Inspector", "Quality Inspector"],
-  ["Anita Sample", "Stores", "Storekeeper", "Storekeeper"],
-  ["Kavita Sample", "Assembly", "Assembly Supervisor", "Supervisor"],
-  ["Vijay Sample", "Dispatch", "Dispatch Supervisor", "Supervisor"],
-  ["Ajay Sample", "Packing", "Packer", "Worker"],
+  ["Rajesh Menon", "Administration", "Production Manager", "Production Manager"],
+  ["Ramesh Nair", "Cutting", "Shearing Operator", "Machine Operator"],
+  ["Suresh Patil", "Punching", "Punch Press Operator", "Machine Operator"],
+  ["Mahesh Verma", "Bending", "Press Brake Operator", "Machine Operator"],
+  ["Dinesh Yadav", "Welding", "Welding Supervisor", "Supervisor"],
+  ["Ganesh Pawar", "Welding", "Welder", "Worker"],
+  ["Rakesh Kulkarni", "Grinding", "Grinder", "Worker"],
+  ["Mukesh Joshi", "Painting", "Coating Operator", "Machine Operator"],
+  ["Sunita Desai", "Quality Control", "Quality Inspector", "Quality Inspector"],
+  ["Anita Patel", "Stores", "Storekeeper", "Storekeeper"],
+  ["Kavita Joshi", "Assembly", "Assembly Supervisor", "Supervisor"],
+  ["Vijay Deshmukh", "Dispatch", "Dispatch Supervisor", "Supervisor"],
+  ["Ajay More", "Packing", "Packer", "Worker"],
 ];
 
 const seedEmployees: MasterData["employees"] = employeeRows.map(([name, department, designation, employeeType], index) => ({
@@ -454,7 +473,7 @@ const seedMachines: MasterData["machines"] = machineRows.map(
     capacityUnit,
     location: "Shop floor",
     operatorId,
-    maintenanceNotes: status === "maintenance" ? "Sample note: awaiting electrode arm service." : "",
+    maintenanceNotes: status === "maintenance" ? "Awaiting electrode arm service." : "",
   }),
 );
 

@@ -2,15 +2,25 @@ import {
   Boxes,
   ClipboardList,
   Database,
+  Factory,
   FileText,
+  Handshake,
   LayoutDashboard,
+  MessageSquare,
   Settings,
   ShoppingCart,
   BarChart3,
   ArrowLeftRight,
+  Columns3,
+  HandCoins,
+  Layers,
+  Package,
   PackageCheck,
   ScrollText,
   Undo2,
+  UserRound,
+  ReceiptText,
+  Truck,
   type LucideIcon,
 } from "lucide-react";
 import { masterModules, masterPath } from "@/masters/config";
@@ -38,6 +48,17 @@ export const mainNavigation: NavGroup[] = [
     label: "Operations",
     items: [
       {
+        label: "Sales & Orders",
+        href: "/sales",
+        icon: Handshake,
+        children: [
+          { label: "Overview", href: "/sales", icon: LayoutDashboard },
+          { label: "Enquiries", href: "/sales/enquiries", icon: MessageSquare },
+          { label: "Quotations", href: "/sales/quotations", icon: FileText },
+          { label: "Sales Orders", href: "/sales/orders", icon: ClipboardList },
+        ],
+      },
+      {
         label: "Purchase",
         href: "/purchase",
         icon: ShoppingCart,
@@ -47,7 +68,6 @@ export const mainNavigation: NavGroup[] = [
           { label: "Goods Receipts", href: "/purchase/receipts", icon: PackageCheck },
           { label: "Supplier Invoices", href: "/purchase/invoices", icon: FileText },
           { label: "Returns", href: "/purchase/returns", icon: Undo2 },
-          { label: "Requests", href: "/purchase/requisitions", icon: ClipboardList },
         ],
       },
       {
@@ -76,6 +96,39 @@ export const mainNavigation: NavGroup[] = [
           },
         ],
       },
+      {
+        label: "Manufacturing",
+        href: "/manufacturing",
+        icon: Factory,
+        children: [
+          { label: "Overview", href: "/manufacturing", icon: LayoutDashboard },
+          { label: "BOM & Routing", href: "/manufacturing/bom", icon: Layers },
+          { label: "Work Orders", href: "/manufacturing/work-orders", icon: ClipboardList },
+          { label: "Production Board", href: "/manufacturing/board", icon: Columns3 },
+          { label: "Finished Goods", href: "/manufacturing/finished-goods", icon: Package },
+          { label: "Production Reports", href: "/manufacturing/reports", icon: BarChart3 },
+        ],
+      },
+      {
+        label: "Dispatch",
+        href: "/dispatch/records",
+        icon: Truck,
+        matchPaths: ["/dispatch"],
+        children: [
+          { label: "Dispatch Records", href: "/dispatch/records", icon: ClipboardList },
+          { label: "Ready for Dispatch", href: "/dispatch/ready", icon: PackageCheck },
+        ],
+      },
+      {
+        label: "Billing & Accounts",
+        href: "/billing/invoices",
+        icon: ReceiptText,
+        matchPaths: ["/billing"],
+        children: [
+          { label: "Sales Invoices", href: "/billing/invoices", icon: ScrollText },
+          { label: "Payments & Outstanding", href: "/billing/payments", icon: HandCoins },
+        ],
+      },
       { label: "Reports", href: "/reports", icon: BarChart3 },
     ],
   },
@@ -92,6 +145,7 @@ export const utilityNavigation: NavItem[] = [
     ],
   },
   { label: "Settings", href: "/settings", icon: Settings },
+  { label: "Profile", href: "/profile", icon: UserRound },
 ];
 
 /** Every page once: a submenu entry that repeats its parent's address is left out. */
@@ -109,4 +163,18 @@ export const pageLabels: Record<string, string> = {
   "/inventory/valuation": "Stock Valuation",
   "/reports/stock": "Stock Report",
   "/reports/history": "Stock History",
+  "/manufacturing/bom": "BOM & Routing",
+  "/manufacturing/work-orders": "Work Orders",
+  "/manufacturing/board": "Production Board",
+  "/manufacturing/reports": "Manufacturing Reports",
+  "/manufacturing/finished-goods": "Finished Goods",
+  "/sales/enquiries": "Enquiries",
+  "/sales/quotations": "Quotations",
+  "/sales/orders": "Sales Orders",
+  "/dispatch/records": "Dispatch Records",
+  "/dispatch/ready": "Ready for Dispatch",
+  "/billing/invoices": "Sales Invoices",
+  "/billing/payments": "Payments & Outstanding",
+  "/billing/eway": "E-Way Bill",
+  "/purchase/requisitions": "Material Requests",
 };

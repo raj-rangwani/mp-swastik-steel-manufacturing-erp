@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { usePermissions } from "@/auth/use-permissions";
 import { ClipboardList, Pencil, Plus, Printer, ShoppingCart, Trash2 } from "lucide-react";
 import { ConfirmDialog, type Confirmation } from "@/components/masters/confirm-dialog";
 import { PageHeader } from "@/components/masters/page-header";
@@ -12,7 +13,8 @@ import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { toBusinessDate, addDays } from "@/lib/date";
 import { formatDate } from "@/lib/format";
-import { newId, qty, sum } from "@/operations/core";
+import { shortageRequest } from "@/operations/manufacturing";
+import { newId, qty } from "@/operations/core";
 import {
   closeRequisition,
   decideRequisition,
@@ -28,7 +30,6 @@ import type { Priority, Requisition } from "@/types/operations";
 import {
   ApproveDialog,
   Cell,
-  DataTable,
   ErpGate,
   Facts,
   FormGrid,
@@ -41,8 +42,6 @@ import {
   SampleTag,
   SelectField,
   StatusPill,
-  statusLabel,
-  statusOptions,
   TextField,
   toNumber,
   useFormRound,
@@ -55,52 +54,19 @@ const USUAL = "__usual";
 const PRIORITIES = ["low", "normal", "high", "urgent"].map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }));
 /** "Low" priority must not borrow the Low Stock badge. */
 const PriorityPill = ({ priority }: { priority: Priority }) => (priority === "low" ? <span className="text-xs text-muted">Low</span> : <StatusPill status={priority} />);
-const totalOf = (r: Requisition) => qty(sum(r.lines, (l) => l.quantity));
-/** Units differ between materials, so a mixed total is shown per unit. */
-const quantityText = (r: Requisition) => {
-  const units = new Map<string, number>();
-  for (const l of r.lines) units.set(l.unit, qty((units.get(l.unit) ?? 0) + l.quantity));
-  return [...units].map(([unit, total]) => `${num(total)} ${unit}`).join(", ");
-};
 
-function List({ masters, data }: Erp) {
+import { MaterialRequestsQueue } from "./material-requests-queue";
+
+function List(erp: Erp) {
   return (
     <div className="space-y-4">
       <PageHeader
         icon={ClipboardList}
         eyebrow="Purchase Management"
-        title="Purchase Requisitions"
-        description="Internal requests for raw material, before anything is ordered."
-        actions={
-          <Button asChild>
-            <Link href={`${BASE}/new`}>
-              <Plus /> New Requisition
-            </Link>
-          </Button>
-        }
+        title="Material Requests"
+        description="Review incoming department material requests, check stock, and convert shortages into Purchase Orders."
       />
-      <DataTable
-        rows={data.requisitions}
-        rowKey={(r) => r.id}
-        href={(r) => `${BASE}/view?id=${r.id}`}
-        searchLabel="Search requisitions"
-        initialSort={{ key: "number", descending: true }}
-        filters={[
-          { label: "Status", value: (r) => requisitionState(data, r), options: statusOptions("draft", "submitted", "approved", "partially_ordered", "ordered", "rejected", "closed") },
-          { label: "Priority", value: (r) => r.priority, options: PRIORITIES },
-        ]}
-        columns={[
-          { key: "number", label: "Requisition No.", value: (r) => r.number, mono: true },
-          { key: "date", label: "Date", value: (r) => r.date, render: (r) => formatDate(r.date) },
-          { key: "by", label: "Requested By", value: (r) => nameIn(masters.employees, r.requestedById) },
-          { key: "dept", label: "Department", value: (r) => nameIn(masters.categories, r.departmentId) },
-          { key: "count", label: "Materials", value: (r) => r.lines.length, align: "right" },
-          { key: "qty", label: "Total Quantity", value: totalOf, render: quantityText, align: "right" },
-          { key: "priority", label: "Priority", value: (r) => r.priority, render: (r) => <PriorityPill priority={r.priority} /> },
-          { key: "required", label: "Required", value: (r) => r.requiredDate, render: (r) => formatDate(r.requiredDate) },
-          { key: "status", label: "Status", value: (r) => statusLabel(requisitionState(data, r)), render: (r) => <StatusPill status={requisitionState(data, r)} /> },
-        ]}
-      />
+      <MaterialRequestsQueue erp={erp} />
     </div>
   );
 }
@@ -109,6 +75,7 @@ function View({ masters, data }: Erp) {
   const id = useSearchParams().get("id");
   const router = useRouter();
   const [decision, setDecision] = useState<boolean | null>(null);
+  const { can } = usePermissions();
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const doc = data.requisitions.find((r) => r.id === id);
   if (!doc) return <NotFound back={BASE} label="Back to requisitions" />;
@@ -148,7 +115,7 @@ function View({ masters, data }: Erp) {
                 <Button onClick={() => void run((d, ctx) => submitRequisition(d, ctx, doc.id), `${doc.number} submitted`)}>Submit</Button>
               </>
             )}
-            {doc.status === "submitted" && (
+            {doc.status === "submitted" && can("purchase.requisition", "approve") && (
               <>
                 <Button variant="outline" onClick={() => setDecision(false)}>
                   Reject
@@ -244,7 +211,9 @@ function View({ masters, data }: Erp) {
 
 type Line = { key: string; id?: string; materialId: string; quantity: string; warehouseId: string; reason: string };
 
-function Editor({ masters, data, existing, materialId, onSaved }: Erp & { existing?: Requisition; materialId?: string; onSaved: () => void }) {
+type Shortage = { number: string; lines: { materialId: string; quantity: number; reason: string }[] };
+
+function Editor({ masters, data, existing, materialId, shortage, onSaved }: Erp & { existing?: Requisition; materialId?: string; shortage?: Shortage; onSaved: () => void }) {
   const router = useRouter();
   const today = toBusinessDate(new Date());
   const usualWarehouse = (material: string) => masters.materials.find((m) => m.id === material)?.warehouseId ?? "";
@@ -268,10 +237,13 @@ function Editor({ masters, data, existing, materialId, onSaved }: Erp & { existi
     requestedById: existing?.requestedById ?? defaultReceiver(masters),
     requiredDate: existing?.requiredDate ?? addDays(today, 7),
     priority: (existing?.priority ?? "normal") as Priority,
-    remarks: existing?.remarks ?? "",
+    remarks: existing?.remarks ?? (shortage ? `Material shortage for ${shortage.number}` : ""),
   });
   const [lines, setLines] = useState<Line[]>(
-    existing?.lines.map((l) => ({ key: l.id, id: l.id, materialId: l.materialId, quantity: String(l.quantity), warehouseId: l.warehouseId, reason: l.reason })) ?? [lineFor(materialId)],
+    existing?.lines.map((l) => ({ key: l.id, id: l.id, materialId: l.materialId, quantity: String(l.quantity), warehouseId: l.warehouseId, reason: l.reason })) ??
+      (shortage?.lines.length
+        ? shortage.lines.map((s) => ({ ...lineFor(s.materialId), quantity: String(s.quantity), reason: s.reason }))
+        : [lineFor(materialId)]),
   );
   const [adding, setAdding] = useState(false);
   const set = (key: keyof typeof head) => (value: string) => setHead((h) => ({ ...h, [key]: value }));
@@ -394,7 +366,10 @@ function Form(erp: Erp) {
   if (existing && existing.status !== "draft") {
     return <NotFound back={`${BASE}/view?id=${existing.id}`} label="View requisition" title={`${existing.number} can no longer be edited`} note="Only draft requisitions can be changed." />;
   }
-  return <Editor key={`${params.toString()}|${saved}`} {...erp} onSaved={next} existing={existing} materialId={params.get("material") ?? undefined} />;
+  // A link from a work order brings its shortages with it.
+  const order = erp.data.workOrders.find((o) => o.id === params.get("wo"));
+  const shortage = order && { number: order.number, lines: shortageRequest(erp.data, erp.masters, order) };
+  return <Editor key={`${params.toString()}|${saved}`} {...erp} onSaved={next} existing={existing} materialId={params.get("material") ?? undefined} shortage={shortage} />;
 }
 
 export const RequisitionList = () => <ErpGate>{(erp) => <List {...erp} />}</ErpGate>;

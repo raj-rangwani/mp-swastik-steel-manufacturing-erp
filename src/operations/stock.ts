@@ -84,7 +84,9 @@ export function lastPurchaseCost(movements: Movement[], materialId: string) {
   return receipt && receipt.quantity > 0 ? receipt.value / receipt.quantity : undefined;
 }
 
-const PREFIX: Record<SourceType, string> = { opening: "OPN", grn: "STK", return: "STK", adjustment: "STK", transfer: "STK" };
+const PREFIX: Record<SourceType, string> = {
+  opening: "OPN", grn: "STK", return: "STK", adjustment: "STK", transfer: "STK", material_issue: "STK", material_return: "STK",
+};
 
 /**
  * Posts all movements of one source document, or none of them. A source can be
